@@ -75,7 +75,7 @@
 <li>결과는 <code>Temp/SelfTest/result.txt</code> 마지막 줄에 나와요 (<code>[SelfTest] 전체 PASS (n개)</code>). 화면 사진도 같은 폴더에 찍혀요.</li>
 <li>작업 중에는 고친 곳의 그룹만 돌리고, 전체는 커밋 전에 한 번 돌려요.</li>
 <li>Unity 창이 뒤에 있으면 늦게 시작할 수 있어요. 요청 파일이 사라지면 시작된 거예요.</li>
-<li>로비(시작 · 챕터 선택) 화면은 자동 테스트가 Play 하지 않아요. <code>Temp/mvp_lobbyshots.flag</code> 파일을 만들면 (또는 메뉴 <strong>로비 사진 찍기</strong>) 1챕터만 깬 상태로 챕터 선택(잠김) · 설정 창 · 챕터 모두 열기 · 큰 사진 4장을 <code>Temp/LobbyShots/</code>에 찍고, 진행 저장 값은 원래대로 돌려놔요.</li>
+<li>로비(시작 · 챕터 선택) 화면은 자동 테스트가 Play 하지 않아요. <code>Temp/mvp_lobbyshots.flag</code> 파일을 만들면 (또는 메뉴 <strong>로비 사진 찍기</strong>) 1챕터만 깬 상태로 챕터 선택(잠김) · 설정 창(개발자 모드 꺼짐) · 설정 창(개발자 모드 · 챕터 모두 열기 켬) · 챕터 모두 열기 · 큰 사진 5장을 <code>Temp/LobbyShots/</code>에 찍고, 진행 저장 값과 개발자 모드는 원래대로 돌려놔요.</li>
 </ul>
 <h2 id="문서-사이트">문서 사이트</h2>
 <p><a href="../2_제작/판정_그림_대응표.html">판정·그림 대응표</a>와 <a href="../2_제작/판정_그림_비교.html">그림 비교</a>는 사이트의 <strong>제작</strong> 목록에 있어요. 현재 판정을 받는 17개 물건의 94가지 조합을 보여 줘요. 기준이나 그림을 바꾸면 Unity에서 물건 데이터를 반영한 뒤 <code>py Tools/art_temp/build_judge_variant_manifest.py</code>, <code>py Tools/art_temp/build_judge_variant_review.py</code> 순서로 갱신해요. 일반 문서 갱신에도 이 두 도구가 포함돼요. 사이트 생성기는 대응표에서 참조하는 그림을 함께 복사하므로, 공개 사이트에서도 그림이 보여요.</p>
