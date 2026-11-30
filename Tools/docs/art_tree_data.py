@@ -1,6 +1,8 @@
 # 아트 트리 데이터 : 게임 그림이 어느 화면 · 오브젝트에 들어가고 어디서 왔는지 (3번 · 4번 문서가 같이 써요)
 G9, G10, G11 = "기획서 그림 9", "기획서 그림 10", "기획서 그림 11과 BG_Start의 차이로 오림"
 TEAM, CODEX, CODE, TEMP = "아트팀", "Codex", "코드로 그림", "개발 임시 그림"
+# 부적 (C-73) : 사용자가 Gemini 앱으로 그린 네모 · 동그라미 2장을 Claude 스크립트로 8장(색 맞춤 · 무늬 지움 · 파란 테두리)
+BUJEOK = "임시 그림 : 사용자 Gemini 앱 그림 2장 + Claude 스크립트(Tools/art_temp/make_bujeok_variants.py) (C-73, 11/30)"
 LV = TEAM + " 챕터 선택 화면 그림 (11/30 수령 C-69, 화면 연결 C-70)"
 LU = TEAM + " 챕터 선택 화면 그림 (11/30 수령 C-69). C-70 에서는 쓰지 않기로 함"
 
@@ -204,7 +206,7 @@ TREE = [
         ("Jipsin Wrong1", "Chapter5/Ch5_Jipsin_Wrong1", CODEX + " 임시 그림"),
         ("Jipsin Wrong2", "Chapter5/Ch5_Jipsin_Wrong2", CODEX + " 임시 그림"),
         ("Jipsin Wrong3", "Chapter5/Ch5_Jipsin_Wrong3", CODEX + " 임시 그림"),
-        ("Bujeok Original", "Chapter5/Ch5_Bujeok_Original", CODEX + " 임시 그림"),
+        ("Bujeok Original", "Chapter5/Ch5_Bujeok_Original", BUJEOK),
         ("Bujeok Wrong1", "Chapter5/Ch5_Bujeok_Wrong1", CODEX + " 임시 그림"),
         ("Bujeok Wrong2", "Chapter5/Ch5_Bujeok_Wrong2", CODEX + " 임시 그림"),
         ("Bujeok Wrong3", "Chapter5/Ch5_Bujeok_Wrong3", CODEX + " 임시 그림"),
@@ -240,7 +242,8 @@ def _judge_variant_rows():
             name = os.path.basename(v["file"])[:-4]
             if v.get("exists") and v.get("status") != "original" and "_Wrong_" in name:
                 folder = os.path.basename(os.path.dirname(v["file"]))
-                rows.append((f"{item['item']} 판정 {v['mask']}", f"{folder}/{name}", CODEX + " 임시 그림 (판정 조합별, C-57)"))
+                method = BUJEOK if item["item"] == "Ch5_Bujeok" else CODEX + " 임시 그림 (판정 조합별, C-57)"
+                rows.append((f"{item['item']} 판정 {v['mask']}", f"{folder}/{name}", method))
     return rows
 
 
