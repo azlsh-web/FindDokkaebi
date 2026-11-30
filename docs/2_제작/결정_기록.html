@@ -1,6 +1,6 @@
 <!doctype html><html lang='ko'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>결정 기록 · 찾아라! 도깨비</title><link rel='stylesheet' href='../style.css'></head><body><div class='wrap'><a class='back' href='../index.html'>← 문서 목록</a><article class='doc'><h1 id="결정-기록">결정 기록</h1>
 <blockquote>
-<p><strong>상태</strong> 최신 · <strong>담당</strong> 개발 · 기획자와 합의 · <strong>마지막 갱신</strong> 2026-11-25</p>
+<p><strong>상태</strong> 최신 · <strong>담당</strong> 개발 · 기획자와 합의 · <strong>마지막 갱신</strong> 2026-11-30</p>
 </blockquote>
 <p>기획서와 달라진 점을 모은 문서예요. 기획서를 기준으로 두고, 바꿔야 하는 내용은 먼저 협의한 뒤 이곳에 남겨요.</p>
 <h2 id="변경-요약">변경 요약</h2>
@@ -619,6 +619,24 @@
 <td><strong>도깨비불 : 파란 부분만 붉게 바꾼 불(<code>Chapter5/Jam_RedFire</code>, Claude 임시 가공) + 붉은 빛, 약 2.5배 크게, 쪽지 가운데를 중심으로 쪽지 안에서 천천히 맴돌고, 차례가 오면 하나가 내가 방금 그린 자리로 날아와 1.8초 동안 크게 일렁이며 가림. 리듬 : 방해는 한 번에 하나씩(낙서 → 도깨비불 → 글씨 → 얼룩 → 도깨비불), 사이에 약 2초 조용한 틈, 놀래키기는 10~14초 뒤부터 16~22초마다. 낙서 · 얼룩 · 도깨비불은 방금 그린 자리를 노리고 더 굵고 크게. 글씨 : 좁은 폭에 여러 줄로, 글자마다 크기 · 기울기 · 높이 · 진하기가 제각각이고 다 쓰면 부들부들 떨림. 그림 · 판정 · 터치는 그대로(C-47). 이유 : 사용자 피드백 "도깨비불이 뭔지 모르겠다, 확실히 보이고 방해하는 것 같게, 정신없지 않되 진짜 방해가 되게, 글자는 기괴하게"</strong></td>
 <td>✅</td>
 <td>임시</td>
+</tr>
+<tr>
+<td><strong>C-69</strong></td>
+<td>2026-11-30</td>
+<td>5챕터 흑화 도깨비 그림 (C-64 임시 그림 교체)</td>
+<td>흑화 도깨비 빈손 · 방망이는 codex가 기존 그림 색만 바꾼 임시, 판정 대기는 빈손 흑화가 움찔, 결과는 방망이 든 흑화(휘두르는 그림 없음), 대사 얼굴 3장은 아트팀 얼굴 색만 바꾼 임시</td>
+<td><strong>아트팀 흑화 그림 4장으로 교체: 빈손 = Dokkaebi_EmptyHand, 방망이 = DarkDokkaebi, 판정 대기 = DarkDokkaebi_Think(쪽지 들여다봄, 새로), 결과 휘두르기 = DarkDokkaebi_Swing(새로). 예전 그림과 같은 980×956 캔버스 · 같은 키 · 같은 머리 자리로 맞춰 씬 배치 값은 그대로(<code>Tools/art_temp/fit_dark_dokkaebi_art.py</code>, 원본은 <code>Tools/art_temp/source/DarkDokkaebi_1130/</code>). 대사 얼굴은 몸 그림에서 머리를 오리고 목도리 · 손 · 방망이에 가린 턱은 피부색으로 채운 뒤 옆 선을 이어 닫음. 표정이 따로 없어서 보통 = DarkDokkaebi(송곳니 · 찡그린 눈썹, 가장 기본 흑화 얼굴), 뿌듯 = Dokkaebi_EmptyHand(혀를 살짝 내밈), 놀림 = DarkDokkaebi_Swing(입을 벌리고 혀를 내밀어 약 올리는 얼굴. Think는 입을 삐죽이고 갸웃하는 얼굴이라 놀림과 안 맞음). 1~4챕터 그림은 그대로. 같이 받은 챕터 선택 화면 그림 10장은 <code>Sprites/LevelSelect/</code>에 넣어만 둠(연결은 다음 작업)</strong></td>
+<td>✅</td>
+<td>확인 전</td>
+</tr>
+<tr>
+<td><strong>C-70</strong></td>
+<td>2026-11-30</td>
+<td>챕터 선택 화면 그림 (C-43 · C-51 모양 변경)</td>
+<td>방 배경(BG_Room) 위에 챕터 사진 카드 5장을 끈으로 엮음, 못 연 챕터는 흑백 사진</td>
+<td><strong>아트팀 그림으로 교체: 배경 = 물 위 구불구불한 나무 다리(<code>LevelSelect/BG_Level_Select</code>, 화면 꽉 채움), 사진 카드 = 숫자 버튼 <code>Level_Button_1~5</code>를 다리 길을 따라 1(아래) → 5(위, 등불 쪽)로 놓음(폭 290). 다리 그림과 버튼을 한 묶음으로 늘리고 줄여서 긴 폰에서도 버튼이 길 위에 있음. 못 연 챕터는 버튼을 회색으로 + 오른쪽 위에 자물쇠 <code>UI_Lock_Badge</code>. 흐름(버튼 → 큰 사진 팝업 → 다시 누르면 시작)과 팝업 사진은 그대로. 로비 설정 창에 '챕터 모두 열기' 켜짐/꺼짐 버튼(개발자 모드와 같은 모양, 저장됨, 테스트용): 켜면 깬 기록과 상관없이 모든 챕터에 들어가고, 끄면 원래 진행도대로(깬 기록은 안 바꿈). 그림 손질: 배경 왼쪽 가장자리의 투명한 검은 세로 줄(0~7px)은 왼쪽 10px를 화면 밖으로 밀어 안 보이게, 원본이 대부분 알파 245(살짝 투명)라 시작 화면이 비쳐 보여서 불투명으로 가져옴. 배경은 원본 크기 그대로(최대 4096, 다른 배경과 같은 압축) 쓰고 줄인 사본은 만들지 않음(웹 빌드 크기는 다음 배포 때 확인). 뒤로 가기 · 불꽃 제목판 · 시작 버튼 그림은 이번엔 안 씀. 이유 : 아트팀이 챕터 선택 화면 그림을 보내 줌(11/30), 사용자가 흐름은 그대로 두고 배경 · 버튼만 바꾸기로 정함</strong></td>
+<td>✅</td>
+<td>확인 전</td>
 </tr>
 </tbody>
 </table>
