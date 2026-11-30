@@ -98,6 +98,8 @@ static partial class MvpSelfTest
         Add(1.0f, "5챕터 판정 대기", () =>
         {
             Check(IsOn("JudgePanel/CurseJudge") && !IsOn("JudgePanel/DokkaebiEnter"), "5챕터 판정 대기 : 찾아다니는 도깨비 대신 빛나는 쪽지");
+            Check(Find("JudgePanel/CurseJudge/Dokkaebi").GetComponent<Image>().sprite.name == "Char_Dokkaebi_DarkThink",
+                  "5챕터 판정 대기 : 흑화 도깨비가 쪽지를 들여다본다 (C-69 아트팀 그림)");
             Shot("c5_judge");
         }, () => { PassGive(); return IsOn("JudgePanel"); });
         Add(0.3f, "5챕터 맞설 물건 성공", () =>
@@ -106,9 +108,24 @@ static partial class MvpSelfTest
             Check(Plain("ResultPanel/DialogueBox/Line") == GameScript.CurseCounterHitLine(0), "도깨비가 \"제법이군\"");
             Check(Find("ResultPanel/ReturnedItem").GetComponent<Image>().sprite == ChapterOf(5).counterItems[0].originalSprite, "진짜 맞설 물건이 나왔다");
             Check(!IsOn("ResultPanel/ChoiceRow"), "다시 · 포기 버튼이 없다");
+            // C-69 : 결과에서 흑화 도깨비는 방망이를 휘둘러요. 1챕터 방망이를 못 찾았으면(batLost) 빈손이에요.
+            //   검사 진행 상태는 방망이를 못 찾은 쪽이라, 이 화면만 방망이를 찾은 경우로 바꿔 사진을 찍고 되돌려요.
+            FieldInfo batLostField = typeof(GameManager).GetField("batLost", BindingFlags.NonPublic | BindingFlags.Instance);
+            MethodInfo dokSprite = typeof(GameManager).GetMethod("DokkaebiSprite", BindingFlags.NonPublic | BindingFlags.Instance);
+            Image resultDok = Find("ResultPanel/Dokkaebi").GetComponent<Image>();
+            bool batLostBefore = GetBool("batLost");
+            Check(resultDok.sprite.name == (batLostBefore ? "Char_Dokkaebi_Dark" : "Char_Dokkaebi_DarkSwing"),
+                  "5챕터 결과 도깨비 : 방망이가 없으면 빈손, 있으면 휘두르기 (C-69)");
+            batLostField.SetValue(Gm(), false);
+            Sprite batSwing = (Sprite)dokSprite.Invoke(Gm(), new object[] { true });
+            Check(batSwing != null && batSwing.name == "Char_Dokkaebi_DarkSwing", "방망이를 찾았으면 흑화 도깨비가 방망이를 휘두른다 (C-69 아트팀 그림)");
+            Sprite resultBefore = resultDok.sprite;
+            resultDok.sprite = batSwing;
             Shot("c5_counter_hit");
             Then(() =>
             {
+                batLostField.SetValue(Gm(), batLostBefore);
+                resultDok.sprite = resultBefore;
                 Next();
                 Check(Plain("ResultPanel/DialogueBox/Line") == GameScript.CurseBoyHit, "주인공이 기뻐한다");
                 Next();

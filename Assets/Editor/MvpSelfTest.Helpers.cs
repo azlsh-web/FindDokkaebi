@@ -442,7 +442,8 @@ static partial class MvpSelfTest
         {
             if (!img.enabled || img.sprite == null || img.transform.IsChildOf(compare)) continue;
             string n = img.sprite.name;
-            if (img.sprite == batItem || n == "Char_Dokkaebi_Normal" || n == "Char_Dokkaebi_Swing") count++;
+            if (img.sprite == batItem || n == "Char_Dokkaebi_Normal" || n == "Char_Dokkaebi_Swing"
+                || n == "Char_Dokkaebi_DarkBat" || n == "Char_Dokkaebi_DarkSwing") count++;
         }
         Check(count <= 1, $"방망이는 한 화면에 하나만 : {where}" + (count <= 1 ? "" : $" ({count}개 보임)"));
     }

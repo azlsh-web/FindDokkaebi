@@ -67,9 +67,11 @@ def art_inventory():
         if "/Mood/" in rel or "BG_RoomRain" in rel or "BG_RoomEvening" in rel or "BG_RoomNight" in rel:
             method = "기존 아트 색 바꾸기 (Tools/art_temp)"
         elif "Char_Dokkaebi_Dark" in rel:
-            method = "Codex CLI가 기존 아트 색 바꾸기 (finish_chapter5.ps1)"
+            method = "아트팀 흑화 도깨비 수령 (2026-11-30, C-69). 예전 그림과 같은 캔버스 · 키로 맞춤 (Tools/art_temp/fit_dark_dokkaebi_art.py)"
         elif "Char_DokkaebiFace_" in rel and rel.endswith("_Dark.png"):
-            method = "Claude가 아트팀 도깨비 얼굴을 흑화 몸 그림 색으로 바꿈. 임의 제작 (B1, Tools/art_temp/make_dokkaebi_dark_face.py)"
+            method = "아트팀 흑화 몸 그림(2026-11-30)에서 Claude가 얼굴을 오리고 가린 턱을 닫음 (C-69, Tools/art_temp/fit_dark_dokkaebi_art.py)"
+        elif rel.startswith("LevelSelect/"):
+            method = "아트팀 챕터 선택 화면 그림 수령 (2026-11-30, C-69)"
         elif "Jam_RedFire" in rel:
             method = "Claude가 푸른 도깨비불(Magnifier_DokkaebiFire)의 파란 부분만 붉게 바꾸고 빈자리를 자름. 임의 제작 (C-68, Tools/art_temp/make_jam_fire.py)"
         elif "Scare_Face" in rel:
@@ -83,6 +85,10 @@ def art_inventory():
         # 2026-11-25 (C-64) : 임시 그림은 모두 그대로 써요. 아트팀에 다시 요청하지 않아요.
         action = "완료" if received else "유지"
         note = "임시 그림으로 확정 (C-64). 아트팀에 다시 요청하지 않아요." if action == "유지" else ""
+        if "Char_Dokkaebi_Dark" in rel or ("Char_DokkaebiFace_" in rel and rel.endswith("_Dark.png")):
+            note = "아트팀 그림으로 교체 (11/30, C-69)"
+        if rel.startswith("LevelSelect/"):
+            note = "아트팀 그림 (11/30). 챕터 선택 화면 연결은 다음 작업이에요."
         if rel.endswith(("Dialogue_Box.png", "Draw_Paper.png", "Paper_Score.png", "Chapter_Picnic.png")):
             method, note = "아트팀 수령 (2026-11-17, C-22·C-25)", "게임 연결 완료. 재요청하지 않아요."
         if rel.endswith(("HUD_CandleGauge.png", "HUD_CandleFlame.png")):
