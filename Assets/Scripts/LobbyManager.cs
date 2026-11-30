@@ -5,7 +5,7 @@ using UnityEngine.UI;
 // ─────────────────────────────────────────────────────────────
 // LobbyManager : 로비 씬 (시작 화면 + 챕터 선택)
 // ─────────────────────────────────────────────────────────────
-// 시작 화면 : 아무 데나 누르면 챕터 선택으로.
+// 시작 화면 : "게임 시작하기" 버튼(UI_Start_Button)을 눌러야만 챕터 선택으로. 다른 곳을 누르면 아무 일도 없어요. (C-72)
 // 챕터 선택 : 물 위 나무 다리 그림(BG_Level_Select)에 숫자 버튼 1(아래) ~ 5(위, 등불 쪽). (C-70)
 //             앞 챕터를 깨야 다음 챕터가 열려요 (Progress.IsOpen). 설정 창에서 개발자 모드를 켜면 그 밑에 "챕터 모두 열기"가 나오고,
 //             그것까지 켜면 모두 열려요 (Progress.CanEnter, C-71). 둘 중 하나라도 꺼져 있으면 깬 기록대로예요.
@@ -19,7 +19,7 @@ public class LobbyManager : MonoBehaviour
     [SerializeField] GameObject chapterPanel;
     [SerializeField] GameObject popup;
     [SerializeField] GameObject settingsPanel;
-    [SerializeField] TMP_Text startText;            // 살살 커졌다 작아지는 "게임 시작하기"
+    [SerializeField] RectTransform startButton;     // 살살 커졌다 작아지는 "게임 시작하기" 버튼 (글자는 버튼 안 가운데)
 
     [Header("챕터 버튼")]
     [SerializeField] SimpleAnim[] cardAnims;        // 숫자 버튼 5개 (잠긴 것은 누르면 흔들려요)
@@ -61,8 +61,8 @@ public class LobbyManager : MonoBehaviour
 
     void Update()
     {
-        if (startText != null && startPanel.activeSelf)
-            startText.transform.localScale = Vector3.one * (1f + 0.04f * Mathf.Sin(Time.unscaledTime * 3f));
+        if (startButton != null && startPanel.activeSelf)
+            startButton.localScale = Vector3.one * (1f + 0.04f * Mathf.Sin(Time.unscaledTime * 3f));
     }
 
     void ShowStart()
@@ -89,7 +89,7 @@ public class LobbyManager : MonoBehaviour
         }
     }
 
-    /// <summary>[버튼] 시작 화면 어디든 누르기</summary>
+    /// <summary>[버튼] 시작 화면의 "게임 시작하기" 버튼</summary>
     public void StartTap()
     {
         Sfx.Play(Sfx.Tap);
