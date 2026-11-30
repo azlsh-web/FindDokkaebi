@@ -229,6 +229,8 @@ public static class LobbySceneBuilder
         var devButton = ToggleRow("DevMode", "개발자 모드", settingsContent, 1050, out Image devBack, out TMP_Text devState);
         var devToggle = devBack.gameObject.AddComponent<DevModeToggle>();
         UnityEventTools.AddPersistentListener(devButton.onClick, devToggle.Toggle);
+        UnityEventTools.AddPersistentListener(devButton.onClick, mgr.RefreshSettings);    // 밑의 "챕터 모두 열기" 줄을 보이기 ↔ 숨기기 (C-71)
+        UnityEventTools.AddPersistentListener(devButton.onClick, mgr.RefreshChapters);    // 개발자 모드를 끄면 깬 기록대로 다시 잠가요
         var devSo = new SerializedObject(devToggle);
         Set(devSo, "stateText", devState);
         Set(devSo, "back", devBack);
@@ -236,6 +238,7 @@ public static class LobbySceneBuilder
         Set(devSo, "offSprite", pillCream);
         devSo.ApplyModifiedPropertiesWithoutUndo();
         // 챕터 모두 열기 (C-70, 테스트용) : 같은 모양 · 방식(저장돼요). 켜면 잠긴 챕터를 모두 바로 열 수 있어요
+        //   개발자 모드가 켜졌을 때만 이 줄이 보여요 (C-71, LobbyManager.RefreshSettings)
         var allButton = ToggleRow("AllChapters", "챕터 모두 열기", settingsContent, 1190, out Image allBack, out TMP_Text allState);
         var allToggle = allBack.gameObject.AddComponent<AllChaptersToggle>();
         UnityEventTools.AddPersistentListener(allButton.onClick, allToggle.Toggle);
@@ -279,6 +282,8 @@ public static class LobbySceneBuilder
         Set(so, "popupName", popupName);
         Set(so, "bgmSlider", bgmSlider);
         Set(so, "sfxSlider", sfxSlider);
+        Set(so, "settingsCard", settingsCard.rectTransform);
+        SetArray(so, "devOnlyRows", new Object[] { settingsContent.Find("AllChaptersLabel").gameObject, allBack.gameObject });
         var tint = so.FindProperty("chapter5Tint");
         if (tint != null) tint.colorValue = forestMissing ? DarkPhoto : Color.white;
         so.ApplyModifiedPropertiesWithoutUndo();

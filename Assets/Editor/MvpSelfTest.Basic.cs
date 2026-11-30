@@ -187,28 +187,42 @@ static partial class MvpSelfTest
             Check(Uses("LevelSelect/UI_Lock_Badge.png") && scene.Contains("m_Name: Lock"), "못 연 챕터에 얹을 잠금 표시가 있다");
             Check(scene.Contains("m_Name: AllChaptersButton") && scene.Contains("m_Name: DevModeButton"), "설정 창에 개발자 모드 · 챕터 모두 열기 버튼이 있다");
             Check(scene.Contains("m_MethodName: RefreshChapters"), "챕터 모두 열기를 누르면 뒤의 버튼 색 · 잠금 표시를 바로 바꾼다");
+            Check(scene.Contains("m_MethodName: RefreshSettings") && scene.Contains("devOnlyRows:"), "개발자 모드 버튼을 누르면 챕터 모두 열기 줄이 보이거나 숨는다 (C-71)");
             var bgImporter = AssetImporter.GetAtPath("Assets/Sprites/LevelSelect/BG_Level_Select.png") as TextureImporter;
             Check(bgImporter != null && bgImporter.maxTextureSize >= 4096, "다리 그림은 흐려지지 않게 4096 까지 가져온다");
             Check(bgImporter != null && bgImporter.alphaSource == TextureImporterAlphaSource.None, "다리 그림은 불투명 (원본의 살짝 투명한 곳으로 시작 화면이 비치지 않게)");
         });
         Add(0.1f, "챕터 모두 열기", () =>
         {
-            bool before = Progress.AllOpen;
+            bool before = Progress.AllOpen, devBefore = DevMode.On;
             try
             {
                 Progress.ResetAll();        // 끝나면 RestoreProgress 가 원래 진행으로 돌려놔요
+                DevMode.On = true;
                 Progress.AllOpen = false;
                 Check(Progress.CanEnter(1) && !Progress.CanEnter(2) && !Progress.CanEnter(5), "꺼짐 : 아무것도 안 깼으면 1챕터만 열린다");
                 Progress.AllOpen = true;
                 bool all = true;
                 for (int n = 1; n <= 5; n++) all &= Progress.CanEnter(n);
-                Check(all && PlayerPrefs.GetInt("chapters_all_open") == 1, "켜짐 : 5챕터까지 모두 열리고 저장된다");
+                Check(all && PlayerPrefs.GetInt("chapters_all_open") == 1, "개발자 모드 + 켜짐 : 5챕터까지 모두 열리고 저장된다");
                 Check(!Progress.IsOpen(2) && !Progress.IsCleared(1), "켜도 깬 기록(진행도)은 그대로다");
                 Check(!Progress.CanEnter(0) && !Progress.CanEnter(6), "없는 챕터는 열리지 않는다");
+                DevMode.On = false;
+                Check(Progress.AllOpen && !Progress.AllOpenActive && Progress.CanEnter(1) && !Progress.CanEnter(2),
+                      "개발자 모드를 끄면 챕터 모두 열기가 켜져 있어도 깬 기록대로 1챕터만 열린다 (C-71)");
+                Progress.MarkCleared(1);
+                Check(Progress.CanEnter(2) && !Progress.CanEnter(3), "개발자 모드가 꺼져 있으면 1챕터를 깨야 2챕터가 열린다");
+                DevMode.On = true;
+                Check(Progress.CanEnter(5), "개발자 모드를 다시 켜면 저장해 둔 챕터 모두 열기가 다시 효과가 있다");
                 Progress.AllOpen = false;
-                Check(!Progress.CanEnter(2), "끄면 원래 진행도대로 돌아간다");
+                Check(Progress.CanEnter(2) && !Progress.CanEnter(3), "끄면 원래 진행도대로 돌아간다");
             }
-            finally { Progress.AllOpen = before; }
+            finally
+            {
+                Progress.AllOpen = before;
+                DevMode.On = devBefore;
+                Progress.ResetAll();        // 위에서 깬 1챕터를 지워요 (뒤의 1챕터 검사가 처음 하는 상태로 시작하게)
+            }
         });
     }
 

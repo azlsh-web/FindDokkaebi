@@ -7,7 +7,8 @@ using UnityEngine.UI;
 // ─────────────────────────────────────────────────────────────
 // 시작 화면 : 아무 데나 누르면 챕터 선택으로.
 // 챕터 선택 : 물 위 나무 다리 그림(BG_Level_Select)에 숫자 버튼 1(아래) ~ 5(위, 등불 쪽). (C-70)
-//             앞 챕터를 깨야 다음 챕터가 열려요 (Progress.IsOpen). 설정 창의 "챕터 모두 열기"를 켜면 모두 열려요 (Progress.CanEnter).
+//             앞 챕터를 깨야 다음 챕터가 열려요 (Progress.IsOpen). 설정 창에서 개발자 모드를 켜면 그 밑에 "챕터 모두 열기"가 나오고,
+//             그것까지 켜면 모두 열려요 (Progress.CanEnter, C-71). 둘 중 하나라도 꺼져 있으면 깬 기록대로예요.
 //             열린 챕터를 누르면 큰 사진 창이 뜨고, 창을 누르면 게임 시작.
 //             아직 못 연 챕터는 버튼이 회색 + 잠금 표시이고, 누르면 흔들리기만 해요. 오른쪽 위 톱니는 소리 설정.
 // 칸은 LobbySceneBuilder 가 씬을 조립할 때 채워요.
@@ -33,11 +34,15 @@ public class LobbyManager : MonoBehaviour
     [Header("소리 설정")]
     [SerializeField] Slider bgmSlider;
     [SerializeField] Slider sfxSlider;
+    [SerializeField] RectTransform settingsCard;    // 설정 창 카드 : 개발자 모드가 꺼지면 한 줄만큼 짧아져요
+    [SerializeField] GameObject[] devOnlyRows;      // 개발자 모드가 켜졌을 때만 보이는 줄 ("챕터 모두 열기" 이름 · 버튼)
+    [SerializeField] float devOnlyRowHeight = 140f; // 그 줄의 높이 (카드를 줄이는 만큼)
 
     static readonly string[] Names = { "소풍 준비", "비 오는 날 방 정리", "동생 생일 파티 준비", "도깨비 간식 바구니", "도깨비의 저주" };
 
     int popupChapter;
     float lastSfxSample;
+    float cardFullHeight = -1f;
 
     void Start()
     {
@@ -133,9 +138,24 @@ public class LobbyManager : MonoBehaviour
         {
             bgmSlider.SetValueWithoutNotify(Sfx.BgmVolume);
             sfxSlider.SetValueWithoutNotify(Sfx.SfxVolume);
+            RefreshSettings();
         }
         settingsPanel.SetActive(open);
         Time.timeScale = 1f;        // 로비에서는 멈출 게 없어요
+    }
+
+    /// <summary>개발자 모드가 켜졌을 때만 "챕터 모두 열기" 줄을 보여 주고, 꺼지면 그 줄만큼 카드를 줄여요.
+    /// 설정 창을 열 때와 "개발자 모드" 버튼을 누를 때 불러요 (C-71)</summary>
+    public void RefreshSettings()
+    {
+        bool dev = DevMode.On;
+        if (devOnlyRows != null)
+            foreach (var row in devOnlyRows) if (row != null) row.SetActive(dev);
+        if (settingsCard != null)
+        {
+            if (cardFullHeight < 0f) cardFullHeight = settingsCard.sizeDelta.y;
+            settingsCard.sizeDelta = new Vector2(settingsCard.sizeDelta.x, dev ? cardFullHeight : cardFullHeight - devOnlyRowHeight);
+        }
     }
 
     /// <summary>[버튼] 설정 창의 닫기 · 창 바깥 누르기</summary>
