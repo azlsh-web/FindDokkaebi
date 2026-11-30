@@ -192,6 +192,16 @@ static partial class MvpSelfTest
             Check(bgImporter != null && bgImporter.maxTextureSize >= 4096, "다리 그림은 흐려지지 않게 4096 까지 가져온다");
             Check(bgImporter != null && bgImporter.alphaSource == TextureImporterAlphaSource.None, "다리 그림은 불투명 (원본의 살짝 투명한 곳으로 시작 화면이 비치지 않게)");
         });
+        // 시작 화면 (C-72) : 화면 아무 데나 누르던 투명 터치 영역은 없고, 시작 버튼을 눌러야만 챕터 선택으로 가요
+        Add(0.1f, "시작 버튼", () =>
+        {
+            string scene = File.Exists("Assets/Scenes/Lobby.unity") ? File.ReadAllText("Assets/Scenes/Lobby.unity") : "";
+            Check(scene.Contains("guid: " + AssetDatabase.AssetPathToGUID("Assets/Sprites/LevelSelect/UI_Start_Button.png")) && scene.Contains("m_Name: StartButton"), "시작 화면에 아트팀 시작 버튼 그림이 있다");
+            Check(scene.Contains("m_Name: StartText") && !scene.Contains("m_Name: StartTap"), "글자는 버튼 안에 있고, 화면 전체 터치 영역은 없다");
+            Check(scene.Contains("m_MethodName: StartTap"), "버튼을 누르면 챕터 선택으로 간다");
+            var jua = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Fonts/Jua-Regular SDF.asset");
+            Check(jua != null && jua.HasCharacters("게임시작하기", out _, true, false), "버튼 글자 \"게임 시작하기\"가 미리 구운 글꼴(Jua)에 다 있다");
+        });
         Add(0.1f, "챕터 모두 열기", () =>
         {
             bool before = Progress.AllOpen, devBefore = DevMode.On;
