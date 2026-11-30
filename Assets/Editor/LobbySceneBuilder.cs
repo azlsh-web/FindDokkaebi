@@ -29,8 +29,14 @@ public static class LobbySceneBuilder
     static readonly Color RoomColor = new Color32(248, 241, 227, 255);
     static readonly Color OutlineColor = new Color32(74, 43, 22, 255);
     static readonly Color CreamColor = new Color32(251, 245, 231, 255);
-    static readonly Color StringColor = new Color32(138, 106, 79, 255);     // #8a6a4f
     static readonly Color DarkPhoto = new Color(0.35f, 0.35f, 0.42f, 1f);   // 5챕터 그림이 아직 없을 때
+
+    // 챕터 선택 화면 (C-70) : 아트팀 다리 그림 2248 x 3952. 왼쪽 가장자리 검은 세로 줄(0 ~ 7px)이 안 보이게 왼쪽 10px 를 잘라 보여요
+    const float LevelW = 2248f, LevelH = 3952f, LevelCrop = 10f;
+    // 숫자 버튼 1(아래) ~ 5(위, 등불 쪽) 의 가운데 자리 : 그림을 폭 1080 으로 줄였을 때(1080 x 1899)의 좌표. 다리 길을 따라 놓았어요
+    static readonly Vector2[] LevelButtonCenters = { new Vector2(330, 1575), new Vector2(470, 1360), new Vector2(650, 1145), new Vector2(540, 935), new Vector2(810, 760) };
+    static readonly Vector2 LevelButtonSize = new Vector2(290, 194);      // 그림 400 x 267 과 같은 비율. 손가락으로 누르기 넉넉하게
+    const float LockSize = 96f;                                           // 버튼 오른쪽 위에 얹는 잠금 표시
 
     static TMP_FontAsset font;
     static Sprite cardSprite, pillCoral, pillCream, circleSprite;
@@ -42,6 +48,7 @@ public static class LobbySceneBuilder
 
         font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath) ?? AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FallbackFontPath);
         EnsureSprites();
+        EnsureLevelSelectSprites();
 
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -51,7 +58,8 @@ public static class LobbySceneBuilder
         pillCream = Ui("Common_ButtonCream");
         circleSprite = Sp("UI/Common_Circle.png");
         Sprite bgStart = Sp("Background/BG_Start.png");
-        Sprite bgRoom = Sp("Background/BG_Room.png");
+        Sprite levelBg = Sp("LevelSelect/BG_Level_Select.png");
+        Sprite lockBadge = Sp("LevelSelect/UI_Lock_Badge.png");
         Sprite picnicPhoto = Sp("UI/Chapter_Picnic.png");
         Sprite forestPhoto = Sp("Chapter5/Chapter_Forest.png");
         Sprite rainPhoto = Sp("Chapter2/Chapter_Rain.png") ?? picnicPhoto;          // 2~4챕터 사진 (임시 그림, 없으면 소풍 사진)
@@ -80,7 +88,7 @@ public static class LobbySceneBuilder
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         Transform root = canvasGo.transform;
 
-        // 배경 : 화면을 꽉 채워요 (시작 화면 = BG_Start, 챕터 선택 = BG_Room 으로 LobbyManager 가 바꿔요)
+        // 시작 화면 배경 : 화면을 꽉 채워요 (챕터 선택 화면은 자기 배경을 들고 이 위를 덮어요)
         var bg = NewImage("Background", root, Color.white);
         bg.sprite = bgStart;
         Stretch(bg.rectTransform);
@@ -115,47 +123,55 @@ public static class LobbySceneBuilder
         var startText = NewText("StartText", startContent, "게임 시작하기", 64, Color.black);
         G(startText.rectTransform, 150, 1548, 780, 210);
 
-        // ── 챕터 선택 : 줄에 매달린 사진 5장 ──
-        var chapterPanel = NewPanel("ChapterPanel", frame);
-        var chapterContent = NewContent(chapterPanel);
-        var stringLine = NewImage("String", chapterContent, StringColor);
-        stringLine.raycastTarget = false;
-        G(stringLine.rectTransform, 535, 140, 3, 1720);
+        // ── 챕터 선택 (C-70) : 물 위 나무 다리 그림에 숫자 버튼 5개 ──
+        // 버튼이 다리 길 위에 그대로 있게, 화면 크기와 상관없이 그림과 버튼을 한 묶음(LevelBackground)으로 늘리고 줄여요.
+        // 그래서 이 화면은 폭 1080 Frame 이 아니라 Canvas 에 바로 두고, 시작 화면 배경 위를 통째로 덮어요.
+        var chapterPanel = NewPanel("ChapterPanel", root);
+        chapterPanel.SetSiblingIndex(bg.transform.GetSiblingIndex() + 1);      // 시작 화면 배경 바로 위, Frame(톱니) 아래
+        var levelGo = new GameObject("LevelBackground", typeof(RectTransform));
+        levelGo.transform.SetParent(chapterPanel, false);
+        var levelRt = (RectTransform)levelGo.transform;
+        Stretch(levelRt);
+        var levelFitter = levelGo.AddComponent<AspectRatioFitter>();
+        levelFitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+        levelFitter.aspectRatio = (LevelW - LevelCrop) / LevelH;
+        var levelPic = NewImage("Picture", levelRt, Color.white);
+        levelPic.sprite = levelBg;
+        levelPic.raycastTarget = false;
+        Stretch(levelPic.rectTransform);
+        levelPic.rectTransform.anchorMin = new Vector2(-LevelCrop / (LevelW - LevelCrop), 0f);     // 왼쪽 10px 는 묶음 밖(화면 밖)으로
 
         var chapterButtons = new Button[5];
         var cardAnims = new SimpleAnim[5];
-        float[] tilt = { -3f, 2.5f, -2f, 3f, -1.5f };
+        var buttonImages = new Image[5];
+        var lockBadges = new GameObject[5];
         Sprite[] photos = { picnicPhoto, rainPhoto, birthdayPhoto, snackPhoto, forestPhoto };
-        var cardPictures = new Image[5];
         for (int n = 0; n < 5; n++)
         {
-            float x = n % 2 == 0 ? 340f : 364f;
-            float y = 200f + 332f * n;
             var holder = new GameObject($"Chapter_{n + 1}", typeof(RectTransform));
-            holder.transform.SetParent(chapterContent, false);
-            var hrt = (RectTransform)holder.transform;          // 기울기는 이 껍데기가 맡고, 흔들림은 안쪽 카드가 맡아요
-            hrt.anchorMin = hrt.anchorMax = new Vector2(0.5f, 1f);
-            hrt.pivot = new Vector2(0.5f, 0.5f);
-            hrt.anchoredPosition = new Vector2(x + 194f - 540f, -(y + 146f));
-            hrt.sizeDelta = new Vector2(388, 292);
-            hrt.localRotation = Quaternion.Euler(0f, 0f, tilt[n]);
+            holder.transform.SetParent(levelRt, false);
+            LevelBox((RectTransform)holder.transform, LevelButtonCenters[n], LevelButtonSize);
 
-            var card = NewImage("Card", holder.transform, Color.white);
-            card.sprite = cardSprite;
-            card.type = Image.Type.Sliced;
-            card.pixelsPerUnitMultiplier = 1f / K;
-            Stretch(card.rectTransform);
-            chapterButtons[n] = card.gameObject.AddComponent<Button>();
+            // 버튼 그림은 늘 넣고, 아직 못 연 챕터는 LobbyManager 가 회색 재질 + 잠금 표시로 바꿔요 (깬 기록은 실행할 때 읽어요)
+            var img = NewImage("Button", holder.transform, Color.white);
+            img.sprite = Sp($"LevelSelect/Level_Button_{n + 1}.png");
+            img.preserveAspect = true;
+            Stretch(img.rectTransform);
+            chapterButtons[n] = img.gameObject.AddComponent<Button>();
             chapterButtons[n].transition = Selectable.Transition.None;
-            cardAnims[n] = Anim(card.gameObject, SimpleAnim.Kind.None, 0.4f, 0f, 18f);
+            cardAnims[n] = Anim(img.gameObject, SimpleAnim.Kind.None, 0.4f, 0f, 18f);
+            buttonImages[n] = img;
 
-            // 사진은 늘 넣고, 아직 못 연 챕터는 LobbyManager 가 흑백 재질로 바꿔요 (깬 기록은 실행할 때 읽어요)
-            var pic = NewImage("Picture", card.transform, Color.white);
-            pic.sprite = photos[n];
-            pic.raycastTarget = false;
-            Stretch(pic.rectTransform, 24);
-            if (n == 4 && forestMissing) pic.color = DarkPhoto;
-            cardPictures[n] = pic;
+            var lockImg = NewImage("Lock", img.transform, Color.white);
+            lockImg.sprite = lockBadge;
+            lockImg.preserveAspect = true;
+            lockImg.raycastTarget = false;
+            var lrt = lockImg.rectTransform;          // 버튼 오른쪽 위 모서리에 살짝 걸쳐요
+            lrt.anchorMin = lrt.anchorMax = new Vector2(0.86f, 0.9f);
+            lrt.pivot = new Vector2(0.5f, 0.5f);
+            lrt.anchoredPosition = Vector2.zero;
+            lrt.sizeDelta = new Vector2(LockSize, LockSize);
+            lockBadges[n] = lockImg.gameObject;
         }
 
         // ── 위 줄 톱니 (두 화면 모두) ──
@@ -204,20 +220,13 @@ public static class LobbySceneBuilder
         settingsCard.sprite = cardSprite;
         settingsCard.type = Image.Type.Sliced;
         settingsCard.pixelsPerUnitMultiplier = 1f / K;
-        G(settingsCard.rectTransform, 60, 770, 960, 500);
+        G(settingsCard.rectTransform, 60, 700, 960, 640);
         var closeButton = NewCloseButton("CloseHolder", settingsContent, Sp("UI/Mix_CloseIcon.png"));
-        G((RectTransform)closeButton.transform.parent, 890, 790, 110, 110);
-        var bgmSlider = VolumeRow("BgmSlider", "배경음", settingsContent, 840);
-        var sfxSlider = VolumeRow("SfxSlider", "효과음", settingsContent, 980);
+        G((RectTransform)closeButton.transform.parent, 890, 720, 110, 110);
+        var bgmSlider = VolumeRow("BgmSlider", "배경음", settingsContent, 770);
+        var sfxSlider = VolumeRow("SfxSlider", "효과음", settingsContent, 910);
         // 개발자 모드 (C-66) : 누를 때마다 켜짐 ↔ 꺼짐. 켜면 판정을 AI 대신 O · X 로 골라요
-        var devLabel = NewText("DevModeLabel", settingsContent, "개발자 모드", 52, OutlineColor);
-        G(devLabel.rectTransform, 110, 1125, 340, 90);
-        var devBack = NewImage("DevModeButton", settingsContent, Color.white);
-        devBack.sprite = pillCream; devBack.type = Image.Type.Sliced; devBack.pixelsPerUnitMultiplier = pillCream.rect.height / 100f;
-        G(devBack.rectTransform, 560, 1120, 300, 100);
-        var devButton = devBack.gameObject.AddComponent<Button>();
-        var devState = NewText("Label", devBack.transform, "꺼짐", 40, OutlineColor);
-        Stretch(devState.rectTransform);
+        var devButton = ToggleRow("DevMode", "개발자 모드", settingsContent, 1050, out Image devBack, out TMP_Text devState);
         var devToggle = devBack.gameObject.AddComponent<DevModeToggle>();
         UnityEventTools.AddPersistentListener(devButton.onClick, devToggle.Toggle);
         var devSo = new SerializedObject(devToggle);
@@ -226,8 +235,19 @@ public static class LobbySceneBuilder
         Set(devSo, "onSprite", pillCoral);
         Set(devSo, "offSprite", pillCream);
         devSo.ApplyModifiedPropertiesWithoutUndo();
+        // 챕터 모두 열기 (C-70, 테스트용) : 같은 모양 · 방식(저장돼요). 켜면 잠긴 챕터를 모두 바로 열 수 있어요
+        var allButton = ToggleRow("AllChapters", "챕터 모두 열기", settingsContent, 1190, out Image allBack, out TMP_Text allState);
+        var allToggle = allBack.gameObject.AddComponent<AllChaptersToggle>();
+        UnityEventTools.AddPersistentListener(allButton.onClick, allToggle.Toggle);
+        UnityEventTools.AddPersistentListener(allButton.onClick, mgr.RefreshChapters);     // 뒤에 있는 버튼 색 · 잠금 표시를 바로 바꿔요
+        var allSo = new SerializedObject(allToggle);
+        Set(allSo, "stateText", allState);
+        Set(allSo, "back", allBack);
+        Set(allSo, "onSprite", pillCoral);
+        Set(allSo, "offSprite", pillCream);
+        allSo.ApplyModifiedPropertiesWithoutUndo();
 
-        // 겹치는 순서 : 톱니 < 사진 창 < 소리 설정 창
+        // 겹치는 순서 : 시작 배경 < 챕터 선택 < Frame(시작 화면 · 톱니) < 사진 창 < 소리 설정 창
         topRt.SetAsLastSibling();
         popup.SetAsLastSibling();
         settings.SetAsLastSibling();
@@ -249,13 +269,11 @@ public static class LobbySceneBuilder
         Set(so, "chapterPanel", chapterPanel.gameObject);
         Set(so, "popup", popup.gameObject);
         Set(so, "settingsPanel", settings.gameObject);
-        Set(so, "background", bg);
-        Set(so, "startBackground", bgStart);
-        Set(so, "roomBackground", bgRoom);
         Set(so, "startText", startText);
         SetArray(so, "cardAnims", cardAnims);
         SetArray(so, "chapterPhotos", photos);
-        SetArray(so, "cardPictures", cardPictures);
+        SetArray(so, "chapterButtons", buttonImages);
+        SetArray(so, "lockBadges", lockBadges);
         Set(so, "grayMaterial", grayMaterial);
         Set(so, "popupPhoto", popupPhoto);
         Set(so, "popupName", popupName);
@@ -313,6 +331,39 @@ public static class LobbySceneBuilder
             importer.filterMode = FilterMode.Trilinear;
             importer.maxTextureSize = path.Contains("Chapter_") ? 1024 : 4096;
             importer.alphaIsTransparency = true;
+            importer.SaveAndReimport();
+        }
+    }
+
+    // 챕터 선택 그림 (C-70) : 배경은 흐려지지 않게 4096 까지(원본 2248 x 3952 그대로, 다른 배경과 같은 압축).
+    //   배경 원본은 대부분 알파 245(살짝 투명)라 뒤의 시작 화면이 비쳐 보여서, 알파를 버리고 불투명으로 가져와요 (투명한 곳은 잘라 낸 왼쪽 검은 줄뿐).
+    // 숫자 버튼은 원본 크기 그대로 압축 없이(또렷하게), 잠금 표시는 작게 띄우니 256 으로 줄여요. 바뀐 것만 다시 가져와요
+    static void EnsureLevelSelectSprites()
+    {
+        string[] files =
+        {
+            "BG_Level_Select.png", "UI_Lock_Badge.png",
+            "Level_Button_1.png", "Level_Button_2.png", "Level_Button_3.png", "Level_Button_4.png", "Level_Button_5.png",
+        };
+        foreach (string f in files)
+        {
+            var importer = AssetImporter.GetAtPath(SpriteFolder + "/LevelSelect/" + f) as TextureImporter;
+            if (importer == null) continue;
+            bool bg = f.StartsWith("BG_");
+            int max = bg ? 4096 : f.StartsWith("UI_Lock") ? 256 : 512;
+            var compression = bg ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
+            var alpha = bg ? TextureImporterAlphaSource.None : TextureImporterAlphaSource.FromInput;
+            if (importer.textureType == TextureImporterType.Sprite && importer.spriteImportMode == SpriteImportMode.Single
+                && importer.maxTextureSize == max && importer.textureCompression == compression && importer.mipmapEnabled
+                && importer.alphaSource == alpha) continue;
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.textureCompression = compression;
+            importer.mipmapEnabled = true;
+            importer.filterMode = FilterMode.Trilinear;
+            importer.maxTextureSize = max;
+            importer.alphaSource = alpha;
+            importer.alphaIsTransparency = !bg;
             importer.SaveAndReimport();
         }
     }
@@ -468,6 +519,33 @@ public static class LobbySceneBuilder
         iconImg.preserveAspect = true;
         iconImg.raycastTarget = false;
         Stretch(iconImg.rectTransform, 110 * 0.14f);
+        return button;
+    }
+
+    // 챕터 선택 그림 묶음 안의 자리 : center 는 그림을 폭 1080 으로 줄였을 때의 가운데, size 도 같은 기준. 그림과 같이 늘고 줄어요
+    static void LevelBox(RectTransform rt, Vector2 center, Vector2 size)
+    {
+        float scale = LevelW / 1080f;                       // 1080 기준 → 원본 픽셀
+        float shownW = LevelW - LevelCrop, frameH = LevelH / scale;
+        float u = (center.x * scale - LevelCrop) / shownW, v = 1f - center.y / frameH;
+        float hw = size.x * scale / shownW * 0.5f, hh = size.y / frameH * 0.5f;
+        rt.anchorMin = new Vector2(u - hw, v - hh);
+        rt.anchorMax = new Vector2(u + hw, v + hh);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.offsetMin = rt.offsetMax = Vector2.zero;
+    }
+
+    // 설정 창의 켜짐/꺼짐 한 줄 : 이름 글자 + 크림색 알약 버튼 (개발자 모드 · 챕터 모두 열기)
+    static Button ToggleRow(string name, string label, Transform parent, float y, out Image back, out TMP_Text state)
+    {
+        var text = NewText(name + "Label", parent, label, 52, OutlineColor);
+        G(text.rectTransform, 90, y + 5, 440, 90);
+        back = NewImage(name + "Button", parent, Color.white);
+        back.sprite = pillCream; back.type = Image.Type.Sliced; back.pixelsPerUnitMultiplier = pillCream.rect.height / 100f;
+        G(back.rectTransform, 560, y, 300, 100);
+        var button = back.gameObject.AddComponent<Button>();
+        state = NewText("Label", back.transform, "꺼짐", 40, OutlineColor);
+        Stretch(state.rectTransform);
         return button;
     }
 

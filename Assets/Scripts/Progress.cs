@@ -10,6 +10,7 @@ public static class Progress
     const string ClearedKey = "chapter_cleared_";
     const string BatFoundKey = "bat_found";
     const string BatKnownKey = "bat_known";
+    const string AllOpenKey = "chapters_all_open";
 
     /// <summary>이 챕터를 끝까지 깼는지</summary>
     public static bool IsCleared(int chapter) => PlayerPrefs.GetInt(ClearedKey + chapter, 0) == 1;
@@ -39,7 +40,17 @@ public static class Progress
     /// <summary>들어갈 수 있는 챕터인지. 1챕터는 늘 열려 있고, 다른 챕터는 바로 앞 챕터를 깨야 열려요 (5챕터도).</summary>
     public static bool IsOpen(int chapter) => chapter == 1 || (chapter >= 2 && chapter <= 5 && IsCleared(chapter - 1));
 
-    /// <summary>저장한 진행을 모두 지워요 (테스트용)</summary>
+    /// <summary>설정 창의 "챕터 모두 열기" (테스트용, C-70). 켜면 깬 기록과 상관없이 모든 챕터에 들어가요. 켠 상태는 저장되고, 깬 기록은 바꾸지 않아요.</summary>
+    public static bool AllOpen
+    {
+        get => PlayerPrefs.GetInt(AllOpenKey, 0) == 1;
+        set { PlayerPrefs.SetInt(AllOpenKey, value ? 1 : 0); PlayerPrefs.Save(); }
+    }
+
+    /// <summary>로비에서 이 챕터를 시작할 수 있는지 : 진행대로 열렸거나, "챕터 모두 열기"가 켜져 있으면</summary>
+    public static bool CanEnter(int chapter) => chapter >= 1 && chapter <= 5 && (AllOpen || IsOpen(chapter));
+
+    /// <summary>저장한 진행을 모두 지워요 (테스트용). "챕터 모두 열기" 설정은 그대로 둬요</summary>
     public static void ResetAll()
     {
         for (int i = 1; i <= 5; i++) PlayerPrefs.DeleteKey(ClearedKey + i);
