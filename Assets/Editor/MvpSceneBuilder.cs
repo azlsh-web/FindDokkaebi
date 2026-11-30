@@ -978,6 +978,8 @@ public static partial class MvpSceneBuilder
         Sprite friendSpirit = Chap5("Char_Friend_Spirit.png", friend);
         Sprite dokkaebiDark = Chap5("Char_Dokkaebi_Dark.png", dokkaebiNoBat);
         Sprite dokkaebiDarkBat = Chap5("Char_Dokkaebi_DarkBat.png", dokkaebi);
+        Sprite dokkaebiDarkThink = Chap5("Char_Dokkaebi_DarkThink.png", dokkaebiDark);   // 판정 대기 : 쪽지를 들여다봐요 (C-69)
+        Sprite dokkaebiDarkSwing = Chap5("Char_Dokkaebi_DarkSwing.png", dokkaebiDarkBat); // 결과 : 방망이를 휘둘러요 (C-69)
         Sprite forestBright = Chap5("BG_ForestBright.png", room);
         Sprite forestDark = Chap5("BG_ForestDark.png", room);
 
@@ -1086,7 +1088,7 @@ public static partial class MvpSceneBuilder
         var judgeGlow = MImage("Glow", judgeCurse, T("Common_SoftPuff"), 60, 50, 240, 260);
         judgeGlow.preserveAspect = false;
         judgeGlow.color = new Color32(255, 214, 102, 210);
-        var judgeCurseDok = MImage("Dokkaebi", judgeCurse, dokkaebiDark, 105, 330, 150, 146);
+        var judgeCurseDok = MImage("Dokkaebi", judgeCurse, dokkaebiDarkThink, 105, 330, 150, 146);
         PivotBottom(judgeCurseDok.rectTransform);
         Anim(judgeCurseDok.gameObject, SimpleAnim.Kind.Sway, 0.5f, 0f, 0f, 6f);
         judgeCurse.gameObject.SetActive(false);
@@ -1303,6 +1305,7 @@ public static partial class MvpSceneBuilder
                                          Chap5("Char_DokkaebiFace_Proud_Dark.png", faceDokkaebiProud),
                                          Chap5("Char_DokkaebiFace_Tease_Dark.png", faceDokkaebiTease) });
         Set(so, "dokkaebiDarkBat", dokkaebiDarkBat);
+        Set(so, "dokkaebiDarkSwing", dokkaebiDarkSwing);
         Set(so, "forestBright", forestBright);
         Set(so, "forestDark", forestDark);
         Set(so, "scareOverlay", scareOverlay.gameObject);
