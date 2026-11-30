@@ -399,14 +399,17 @@ static class PlayDoodles
 
             // ── 5챕터 (자유 섞기) ──
             case "Ch5_Bujeok/OOO":
-                Shape("paper", RoundRectPts(170, 40, 342, 470, 8));
-                Fill("fillPaper", Mix(1, 3, 0), InRect(170, 40, 342, 470), new Rect(170, 40, 172, 430), vertical: true);
-                var brown = Mix(3, 1, 1);
-                Thick("main", brown, V(256, 428), V(250, 300), V(258, 170), V(253, 80));
-                Thick("cross", brown, V(200, 390), V(312, 378));
-                Thick("diag1", brown, V(208, 334), V(302, 268));
-                Thick("diag2", brown, V(304, 334), V(212, 262));
-                Thick("zig", brown, V(204, 205), V(250, 232), V(300, 196), V(256, 160), V(306, 122));
+                // C-73 : 노란 종이(판정 안 함) → 갈색 네모 테두리 → 같은 갈색으로 간단한 무늬 (동그라미 + 세로 획 + 가로 획 셋)
+                Fill("fillPaper", Mix(0, 1, 0), InRect(170, 40, 342, 470), new Rect(170, 40, 172, 430), vertical: true);
+                var brown = Mix(2, 2, 1);
+                var paper = RoundRectPts(170, 40, 342, 470, 8);
+                paper.Add(paper[0]);
+                ColorLine("paper", brown, paper);
+                ColorLine("ring", brown, EllPts(256, 400, 26, 26, 100f, 14));
+                ColorLine("main", brown, new List<Vector2> { V(256, 372), V(256, 90) });
+                ColorLine("bar1", brown, new List<Vector2> { V(212, 320), V(300, 320) });
+                ColorLine("bar2", brown, new List<Vector2> { V(212, 240), V(300, 240) });
+                ColorLine("bar3", brown, new List<Vector2> { V(212, 160), V(300, 160) });
                 return true;
             case "Ch5_DakpiBowl/OOX":
                 Bowl();

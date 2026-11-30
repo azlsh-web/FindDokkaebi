@@ -172,7 +172,7 @@ public static class GameScript
     {
         new[] { new Line(Face.Dokkaebi, "짚신을 내놔! 한 걸음에 널 따라잡아 주지!"),
                 new Line(Face.Friend, "(속닥) 네가 말해 줬잖아. 부적을 싫어한다고!"),
-                new Line(Face.BoyNormal, "(맞아! 황토빛 종이에 붉은 갈색 무늬였지…)") },
+                new Line(Face.BoyNormal, "(맞아! 갈색 네모 테두리에 간단한 무늬였지…)") },
         new[] { new Line(Face.Dokkaebi, "도깨비 부채를 내놔! 숲길을 꽁꽁 막아 주지!"),
                 new Line(Face.Friend, "(속닥) 닭피 얘기에 떨었다며? 같이 떠올려 보자."),
                 new Line(Face.BoyNormal, "(그래, 닭피 그릇! 이번엔 내가 친구를 지킬 거야!)") },
