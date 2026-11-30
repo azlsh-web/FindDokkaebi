@@ -173,7 +173,42 @@ static partial class MvpSelfTest
             Check(inBuild.Count > 0 && inBuild[0] == ChapterSelect.LobbyScene, "로비 씬이 맨 앞 (처음 열리는 씬)");
             Check(Progress.IsOpen(1) && Progress.IsOpen(2) == Progress.IsCleared(1) && Progress.IsOpen(5) == Progress.IsCleared(4), "앞 챕터를 깨야 다음 챕터가 열린다");
             var lobbyMgr = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/UI_Grayscale.mat");
-            Check(lobbyMgr != null && lobbyMgr.shader != null && lobbyMgr.shader.name == "FindDokkaebi/UI Grayscale", "못 연 챕터 사진을 흑백으로 그리는 재질이 있다");
+            Check(lobbyMgr != null && lobbyMgr.shader != null && lobbyMgr.shader.name == "FindDokkaebi/UI Grayscale", "못 연 챕터 버튼을 회색으로 그리는 재질이 있다");
+        });
+        // 챕터 선택 화면 (C-70) : 다리 그림 배경 + 숫자 버튼 5개 + 잠금 표시, 설정 창에 "챕터 모두 열기". 씬 파일 글자로 확인해요 (Play 중에도 돌아요)
+        Add(0.1f, "챕터 선택 그림", () =>
+        {
+            string scene = File.Exists("Assets/Scenes/Lobby.unity") ? File.ReadAllText("Assets/Scenes/Lobby.unity") : "";
+            bool Uses(string sprite) => scene.Contains("guid: " + AssetDatabase.AssetPathToGUID("Assets/Sprites/" + sprite));
+            Check(Uses("LevelSelect/BG_Level_Select.png") && !Uses("Background/BG_Room.png"), "챕터 선택 배경은 아트팀 다리 그림 (방 배경 안 씀)");
+            bool buttons = true;
+            for (int n = 1; n <= 5; n++) buttons &= Uses($"LevelSelect/Level_Button_{n}.png") && scene.Contains($"m_Name: Chapter_{n}");
+            Check(buttons, "숫자 버튼 1 ~ 5 가 씬에 있다");
+            Check(Uses("LevelSelect/UI_Lock_Badge.png") && scene.Contains("m_Name: Lock"), "못 연 챕터에 얹을 잠금 표시가 있다");
+            Check(scene.Contains("m_Name: AllChaptersButton") && scene.Contains("m_Name: DevModeButton"), "설정 창에 개발자 모드 · 챕터 모두 열기 버튼이 있다");
+            Check(scene.Contains("m_MethodName: RefreshChapters"), "챕터 모두 열기를 누르면 뒤의 버튼 색 · 잠금 표시를 바로 바꾼다");
+            var bgImporter = AssetImporter.GetAtPath("Assets/Sprites/LevelSelect/BG_Level_Select.png") as TextureImporter;
+            Check(bgImporter != null && bgImporter.maxTextureSize >= 4096, "다리 그림은 흐려지지 않게 4096 까지 가져온다");
+            Check(bgImporter != null && bgImporter.alphaSource == TextureImporterAlphaSource.None, "다리 그림은 불투명 (원본의 살짝 투명한 곳으로 시작 화면이 비치지 않게)");
+        });
+        Add(0.1f, "챕터 모두 열기", () =>
+        {
+            bool before = Progress.AllOpen;
+            try
+            {
+                Progress.ResetAll();        // 끝나면 RestoreProgress 가 원래 진행으로 돌려놔요
+                Progress.AllOpen = false;
+                Check(Progress.CanEnter(1) && !Progress.CanEnter(2) && !Progress.CanEnter(5), "꺼짐 : 아무것도 안 깼으면 1챕터만 열린다");
+                Progress.AllOpen = true;
+                bool all = true;
+                for (int n = 1; n <= 5; n++) all &= Progress.CanEnter(n);
+                Check(all && PlayerPrefs.GetInt("chapters_all_open") == 1, "켜짐 : 5챕터까지 모두 열리고 저장된다");
+                Check(!Progress.IsOpen(2) && !Progress.IsCleared(1), "켜도 깬 기록(진행도)은 그대로다");
+                Check(!Progress.CanEnter(0) && !Progress.CanEnter(6), "없는 챕터는 열리지 않는다");
+                Progress.AllOpen = false;
+                Check(!Progress.CanEnter(2), "끄면 원래 진행도대로 돌아간다");
+            }
+            finally { Progress.AllOpen = before; }
         });
     }
 

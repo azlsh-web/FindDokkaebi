@@ -22,7 +22,7 @@ using Object = UnityEngine.Object;
 //   - 또는 flag 파일에 그룹 이름을 적어요 (예: stage3 ending). 비어 있으면 전체예요.
 //   logic  : 조사 · 색 섞기 · 단계 데이터         judge  : 손그림 판정
 //            (이 둘만 고르면 Play 에 들어가지 않아요)
-//   lobby  : 로비 씬 파일이 빌드에 들어 있는지 (Play 에 들어가지 않아요)
+//   lobby  : 로비 씬 파일이 빌드에 들어 있는지 · 챕터 선택 그림 · 챕터 모두 열기 (Play 에 들어가지 않아요)
 //   start  : 게임 시작 · 설정 창 · 대사 줄바꿈
 //   stage1 ~ stage5 : 1챕터의 물건 1 ~ 5 의 화면 흐름
 //   ending : 1챕터 이야기 종료 · 방망이를 못 찾은 경우

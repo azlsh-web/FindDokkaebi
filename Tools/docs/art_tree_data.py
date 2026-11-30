@@ -1,6 +1,8 @@
 # 아트 트리 데이터 : 게임 그림이 어느 화면 · 오브젝트에 들어가고 어디서 왔는지 (3번 · 4번 문서가 같이 써요)
 G9, G10, G11 = "기획서 그림 9", "기획서 그림 10", "기획서 그림 11과 BG_Start의 차이로 오림"
 TEAM, CODEX, CODE, TEMP = "아트팀", "Codex", "코드로 그림", "개발 임시 그림"
+LV = TEAM + " 챕터 선택 화면 그림 (11/30 수령 C-69, 화면 연결 C-70)"
+LU = TEAM + " 챕터 선택 화면 그림 (11/30 수령 C-69). C-70 에서는 쓰지 않기로 함"
 
 # 화면 > 오브젝트 > (파일, 출처). 오브젝트 이름은 Unity Hierarchy 이름이에요.
 TREE = [
@@ -33,25 +35,25 @@ TREE = [
         ("TitleLogo", "UI/Title_Logo", G11 + ", 문구를 지움"),
         ("StartButton", "UI/Common_ButtonCoral", G10),
     ]),
-    ("1-2. 챕터 선택 (로비 씬)", "Lobby/Frame/ChapterScreen", [
-        ("Chapter_1/Picture (소풍 카드 그림)", "UI/Chapter_Picnic", TEAM),
-        ("Chapter_5/Picture (도깨비의 저주 사진)", "Chapter5/Chapter_Forest", CODEX + " 임시 그림 (11/18)"),
-        ("Chapter_2/Picture (비 오는 날 방 정리 사진)", "Chapter2/Chapter_Rain", CODEX + " 임시 그림 (11/18)"),
-        ("Chapter_3/Picture (동생 생일 파티 사진)", "Chapter3/Chapter_Birthday", CODEX + " 임시 그림 (11/18)"),
-        ("Chapter_4/Picture (도깨비 간식 바구니 사진)", "Chapter4/Chapter_Snack", CODEX + " 임시 그림 (11/18)"),
-        ("(지금은 안 씀) 자물쇠", "UI/Chapter_Lock", TEMP + ". 11/18 못 연 챕터를 흑백 사진으로 바꾸며 뺐어요 (재질 UI_Grayscale)"),
+    ("1-2. 챕터 선택 (로비 씬, C-70 다리 그림 + 숫자 버튼)", "Lobby/ChapterPanel/LevelBackground", [
+        ("Picture (물 위 나무 다리, 화면 꽉 채움)", "LevelSelect/BG_Level_Select", TEAM + " (11/30 수령 C-69, 연결 C-70). 왼쪽 가장자리 투명한 검은 줄은 10px 잘라 안 보이게, 원본이 살짝 투명(알파 245)해서 불투명으로 가져옴"),
+        ("Chapter_1/Button (1챕터, 다리 맨 아래)", "LevelSelect/Level_Button_1", LV),
+        ("Chapter_2/Button", "LevelSelect/Level_Button_2", LV),
+        ("Chapter_3/Button", "LevelSelect/Level_Button_3", LV),
+        ("Chapter_4/Button", "LevelSelect/Level_Button_4", LV),
+        ("Chapter_5/Button (5챕터, 등불 쪽 맨 위)", "LevelSelect/Level_Button_5", LV),
+        ("Chapter_1~5/Button/Lock (못 연 챕터만, 버튼은 회색 재질 UI_Grayscale)", "LevelSelect/UI_Lock_Badge", LV),
+        ("(지금은 안 씀) 뒤로 버튼", "LevelSelect/UI_Back_Button", LU),
+        ("(지금은 안 씀) 불꽃 제목 판", "LevelSelect/UI_Flame_Title_Panel", LU),
+        ("(지금은 안 씀) 시작 버튼", "LevelSelect/UI_Start_Button", LU),
+        ("(지금은 안 씀) 예전 자물쇠", "UI/Chapter_Lock", TEMP + ". 11/18 못 연 챕터를 흑백 사진으로 바꾸며 뺐어요"),
     ]),
-    ("1-3. 새 챕터 선택 그림 (아트팀 11/30, 화면 연결 전)", "Lobby/Frame/ChapterScreen (연결 예정)", [
-        ("배경", "LevelSelect/BG_Level_Select", TEAM + " 챕터 선택 화면 그림 (11/30 수령, C-69). 화면 연결은 다음 작업"),
-        ("1챕터 버튼", "LevelSelect/Level_Button_1", TEAM + " 챕터 선택 화면 그림 (11/30 수령, C-69). 화면 연결은 다음 작업"),
-        ("2챕터 버튼", "LevelSelect/Level_Button_2", TEAM + " 챕터 선택 화면 그림 (11/30 수령, C-69). 화면 연결은 다음 작업"),
-        ("3챕터 버튼", "LevelSelect/Level_Button_3", TEAM + " 챕터 선택 화면 그림 (11/30 수령, C-69). 화면 연결은 다음 작업"),
-        ("4챕터 버튼", "LevelSelect/Level_Button_4", TEAM + " 챕터 선택 화면 그림 (11/30 수령, C-69). 화면 연결은 다음 작업"),
-        ("5챕터 버튼", "LevelSelect/Level_Button_5", TEAM + " 챕터 선택 화면 그림 (11/30 수령, C-69). 화면 연결은 다음 작업"),
-        ("잠금 표시", "LevelSelect/UI_Lock_Badge", TEAM + " 챕터 선택 화면 그림 (11/30 수령, C-69). 화면 연결은 다음 작업"),
-        ("뒤로 버튼", "LevelSelect/UI_Back_Button", TEAM + " 챕터 선택 화면 그림 (11/30 수령, C-69). 화면 연결은 다음 작업"),
-        ("불꽃 제목 판", "LevelSelect/UI_Flame_Title_Panel", TEAM + " 챕터 선택 화면 그림 (11/30 수령, C-69). 화면 연결은 다음 작업"),
-        ("시작 버튼", "LevelSelect/UI_Start_Button", TEAM + " 챕터 선택 화면 그림 (11/30 수령, C-69). 화면 연결은 다음 작업"),
+    ("1-3. 챕터 큰 사진 창 (로비 씬, 숫자 버튼을 누르면)", "Lobby/Popup/PopupCard/Photo", [
+        ("1챕터 소풍 사진", "UI/Chapter_Picnic", TEAM),
+        ("2챕터 비 오는 날 방 정리 사진", "Chapter2/Chapter_Rain", CODEX + " 임시 그림 (11/18)"),
+        ("3챕터 동생 생일 파티 사진", "Chapter3/Chapter_Birthday", CODEX + " 임시 그림 (11/18)"),
+        ("4챕터 도깨비 간식 바구니 사진", "Chapter4/Chapter_Snack", CODEX + " 임시 그림 (11/18)"),
+        ("5챕터 도깨비의 저주 사진", "Chapter5/Chapter_Forest", CODEX + " 임시 그림 (11/18)"),
     ]),
     ("2. 대화 + 오프닝 + 건네기", "Frame/DialoguePanel", [
         ("Boy", "Characters/Char_Boy_Normal", TEAM),

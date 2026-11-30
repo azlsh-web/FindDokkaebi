@@ -6,9 +6,10 @@ using UnityEngine.UI;
 // LobbyManager : 로비 씬 (시작 화면 + 챕터 선택)
 // ─────────────────────────────────────────────────────────────
 // 시작 화면 : 아무 데나 누르면 챕터 선택으로.
-// 챕터 선택 : 줄에 매달린 사진 5장. 앞 챕터를 깨야 다음 챕터가 열려요 (Progress.IsOpen).
+// 챕터 선택 : 물 위 나무 다리 그림(BG_Level_Select)에 숫자 버튼 1(아래) ~ 5(위, 등불 쪽). (C-70)
+//             앞 챕터를 깨야 다음 챕터가 열려요 (Progress.IsOpen). 설정 창의 "챕터 모두 열기"를 켜면 모두 열려요 (Progress.CanEnter).
 //             열린 챕터를 누르면 큰 사진 창이 뜨고, 창을 누르면 게임 시작.
-//             아직 못 연 챕터는 흑백이고, 누르면 흔들리기만 해요. 오른쪽 위 톱니는 소리 설정.
+//             아직 못 연 챕터는 버튼이 회색 + 잠금 표시이고, 누르면 흔들리기만 해요. 오른쪽 위 톱니는 소리 설정.
 // 칸은 LobbySceneBuilder 가 씬을 조립할 때 채워요.
 public class LobbyManager : MonoBehaviour
 {
@@ -17,16 +18,14 @@ public class LobbyManager : MonoBehaviour
     [SerializeField] GameObject chapterPanel;
     [SerializeField] GameObject popup;
     [SerializeField] GameObject settingsPanel;
-    [SerializeField] Image background;
-    [SerializeField] Sprite startBackground;
-    [SerializeField] Sprite roomBackground;
     [SerializeField] TMP_Text startText;            // 살살 커졌다 작아지는 "게임 시작하기"
 
-    [Header("챕터 사진")]
-    [SerializeField] SimpleAnim[] cardAnims;        // 5장 (잠긴 것은 누르면 흔들려요)
-    [SerializeField] Sprite[] chapterPhotos;        // 5장
-    [SerializeField] Image[] cardPictures;          // 줄에 매달린 사진 5장 (못 연 챕터는 흑백)
-    [SerializeField] Material grayMaterial;         // 흑백으로 그리는 재질 (FindDokkaebi/UI Grayscale)
+    [Header("챕터 버튼")]
+    [SerializeField] SimpleAnim[] cardAnims;        // 숫자 버튼 5개 (잠긴 것은 누르면 흔들려요)
+    [SerializeField] Sprite[] chapterPhotos;        // 큰 사진 창에 띄울 챕터 사진 5장
+    [SerializeField] Image[] chapterButtons;        // 다리 위 숫자 버튼 5개 (못 연 챕터는 회색)
+    [SerializeField] GameObject[] lockBadges;       // 버튼 위 작은 잠금 표시 5개 (못 연 챕터만 보여요)
+    [SerializeField] Material grayMaterial;         // 회색으로 그리는 재질 (FindDokkaebi/UI Grayscale)
     [SerializeField] Color chapter5Tint = Color.white;  // 5챕터 그림이 아직 없으면 어둡게
     [SerializeField] Image popupPhoto;
     [SerializeField] TMP_Text popupName;
@@ -65,23 +64,24 @@ public class LobbyManager : MonoBehaviour
     {
         startPanel.SetActive(true);
         chapterPanel.SetActive(false);
-        if (background != null && startBackground != null) background.sprite = startBackground;
     }
 
     void ShowChapters()
     {
         startPanel.SetActive(false);
-        chapterPanel.SetActive(true);
-        RefreshCards();
-        if (background != null && roomBackground != null) background.sprite = roomBackground;
+        chapterPanel.SetActive(true);       // 챕터 선택 화면은 자기 배경(다리 그림)을 들고 시작 화면 위를 덮어요
+        RefreshChapters();
     }
 
-    /// <summary>열린 챕터는 컬러, 아직 못 연 챕터는 흑백</summary>
-    void RefreshCards()
+    /// <summary>열린 챕터는 컬러 버튼, 아직 못 연 챕터는 회색 버튼 + 잠금 표시. "챕터 모두 열기" 버튼을 누를 때도 불러요</summary>
+    public void RefreshChapters()
     {
-        if (cardPictures == null) return;
-        for (int i = 0; i < cardPictures.Length; i++)
-            if (cardPictures[i] != null) cardPictures[i].material = Progress.IsOpen(i + 1) ? null : grayMaterial;
+        for (int i = 0; i < 5; i++)
+        {
+            bool open = Progress.CanEnter(i + 1);
+            if (chapterButtons != null && i < chapterButtons.Length && chapterButtons[i] != null) chapterButtons[i].material = open ? null : grayMaterial;
+            if (lockBadges != null && i < lockBadges.Length && lockBadges[i] != null) lockBadges[i].SetActive(!open);
+        }
     }
 
     /// <summary>[버튼] 시작 화면 어디든 누르기</summary>
@@ -91,11 +91,11 @@ public class LobbyManager : MonoBehaviour
         ShowChapters();
     }
 
-    /// <summary>[버튼] 챕터 사진 누르기 (index = 0 ~ 4)</summary>
+    /// <summary>[버튼] 챕터 숫자 버튼 누르기 (index = 0 ~ 4)</summary>
     public void ChapterTap(int index)
     {
         int chapter = index + 1;
-        if (!Progress.IsOpen(chapter))
+        if (!Progress.CanEnter(chapter))
         {
             if (cardAnims != null && index < cardAnims.Length && cardAnims[index] != null)
                 cardAnims[index].Play(SimpleAnim.Kind.Shake);

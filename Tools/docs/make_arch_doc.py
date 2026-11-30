@@ -53,7 +53,7 @@ arch = [
     "  Assets/Editor/      에디터 도구 : 씬 만들기 · 자동 테스트 · 판정 검사 · 웹 빌드 · 글꼴 굽기\n"
     "  Assets/Data/        단계 데이터 Stage1~5 (.asset, 씬 만들 때 MvpSceneBuilder 가 채움)\n"
     "  Assets/Sprites/     게임 그림 전부 : Background · Characters · Stage1~5(물건 원본 · 조합 그림) · UI(화면 부품). 파일별 연결은 Docs/4_기술/아트_구조.pdf\n"
-    "  (배경)              맨 뒤 Background 한 장 : 시작 BG_Start, 게임 중 BG_Room, 이야기 종료 BG_Picnic. 물건은 그 위에 따로 올려요\n"
+    "  (배경)              맨 뒤 Background 한 장 : 시작 BG_Start, 게임 중 BG_Room, 이야기 종료 BG_Picnic. 물건은 그 위에 따로 올려요. 챕터 선택은 다리 그림(LevelSelect/BG_Level_Select)과 숫자 버튼을 한 묶음으로 덮어요\n"
         "  Assets/Resources/Sound/   소리 파일. 이름이 맞으면 코드 없이 바로 나요 (Sfx)\n"
     "  Assets/Fonts/      Jua(시안 글꼴, 구운 SDF) · Noto Sans KR(없는 기호 대신)\n"
     "  ArtSource/          기획서 그림 · 첨부 사진 원본 (게임에서 안 씀)\n"

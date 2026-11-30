@@ -88,7 +88,8 @@ def art_inventory():
         if "Char_Dokkaebi_Dark" in rel or ("Char_DokkaebiFace_" in rel and rel.endswith("_Dark.png")):
             note = "아트팀 그림으로 교체 (11/30, C-69)"
         if rel.startswith("LevelSelect/"):
-            note = "아트팀 그림 (11/30). 챕터 선택 화면 연결은 다음 작업이에요."
+            unused = rel.endswith(("UI_Back_Button.png", "UI_Flame_Title_Panel.png", "UI_Start_Button.png"))
+            note = "아트팀 그림 (11/30). 이번엔 쓰지 않아요 (C-70)." if unused else "아트팀 그림 (11/30). 챕터 선택 화면에 연결했어요 (C-70)."
         if rel.endswith(("Dialogue_Box.png", "Draw_Paper.png", "Paper_Score.png", "Chapter_Picnic.png")):
             method, note = "아트팀 수령 (2026-11-17, C-22·C-25)", "게임 연결 완료. 재요청하지 않아요."
         if rel.endswith(("HUD_CandleGauge.png", "HUD_CandleFlame.png")):
