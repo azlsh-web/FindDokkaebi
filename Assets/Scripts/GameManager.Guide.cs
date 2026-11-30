@@ -9,7 +9,7 @@ public partial class GameManager
     // ───────────── 챕터 안내 : 펜 (1챕터) · 색 (3챕터) ─────────────
     //   홀수 단계 = 도깨비가 말해요 (화면을 누르면 다음). 짝수 단계 = 대사가 사라지고 도깨비불이 누를 곳 둘레를 돌아요.
     //   펜 : 1 "그려 봐" → 2 쪽지 (그리면 다음) → 3 "되돌려" → 4 되돌리기 (누르면 다음) → 5 "다 그렸으면" → 6 다 그렸어! (화면을 누르면 끝)
-    //   색 : 1 "붓을 눌러 봐" → 2 붓 (팔레트가 열리면 다음) → 3 "하나만 써도, 섞어도 돼" (누르면 끝)
+    //   색 : 1 "붓을 눌러 봐" → 2 붓 (팔레트가 열리면 다음) → 3 "삼원색을 하나씩 골라 칠해 봐" (누르면 끝)
     //   안내하는 동안은 시간이 흐르지 않아요.
 
     void StartToolGuide()
@@ -100,6 +100,15 @@ public partial class GameManager
         peekGuideBox.gameObject.SetActive(true);
         ((RectTransform)peekGuideBox.transform).anchoredPosition = peekBoxPos;
         guideHighlight.gameObject.SetActive(false);
+    }
+
+    /// <summary>5챕터 흑화 : 대사 상자 얼굴도 흑화 얼굴로 (몸 그림과 맞아요). 챕터를 새로 시작하면 ApplyMood 가 되돌려요</summary>
+    void ApplyDarkFaces()
+    {
+        if (faceDark == null || faceDark.Length < 3) return;
+        if (faceDark[0] != null) faceDokkaebi = faceDark[0];
+        if (faceDark[1] != null) faceDokkaebiProud = faceDark[1];
+        if (faceDark[2] != null) faceDokkaebiTease = faceDark[2];
     }
 
     /// <summary>도깨비 기분(머리 불 색)에 맞는 그림으로 바꿔요 : 0 보통, 1 주황 (3챕터), 2 붉음 (4챕터)</summary>

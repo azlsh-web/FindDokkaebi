@@ -1,5 +1,6 @@
-# 대사 트리 (paths.DIALOGUE_TREE) 와 선택적 .pdf : 현재 챕터의 대사를 흐름대로 정리해요.
-#   python Tools/docs/make_dialogue_tree.py --no-pdf
+# 대사 트리 (paths.DIALOGUE_TREE) : 현재 챕터의 대사를 흐름대로 정리해요.
+#   python Tools/docs/make_dialogue_tree.py         글 문서만 (2026-11-20 부터 기본, PDF 는 같은 내용이라 뺐어요)
+#   python Tools/docs/make_dialogue_tree.py --pdf   PDF 도 Temp 에 따로 만들어요
 #   python Tools/docs/make_dialogue_tree.py          PDF 도 함께 만들어요
 # 대사와 번호는 수정표와 같은 read_lines() 에서 읽어요.
 import html as esc
@@ -65,19 +66,16 @@ def curse_step(i, requested, counter):
     return N(f"{i}단계 · {requested} / {counter}",
              N("시작 대화 (순서대로)", *matching(f"C5-단계{i}-")),
              f"글 없는 그림 두 장 중 하나를 고름 (좌우는 무작위): {requested} / {counter}",
-             "떠올리기 → 그리기 → 쪽지와 간식 건네기 (건네기 앞 두 대사는 1챕터와 공통)",
-             N("결과",
-               N("맞설 물건 성공 — 도깨비가 아파하고 하트 하나를 잃음",
-                 say("C5-맞섬-성공"), say("C5-주인공-맞섬")),
-               N("요청 물건 성공 — 도깨비가 얻은 힘을 자랑함",
-                 say(f"C5-자랑-{i}"), say("C5-주인공-자랑")),
-               N("맞설 물건 실패", say("C5-맞섬-실패"), say("C5-주인공-실패")),
-               N("같은 요청 물건 첫 실패 — 무서운 얼굴이 나타나고 친구 영혼을 빼앗김",
-                 say("C5-요청-실패"), say("C5-주인공-실패")),
-               N("같은 요청 물건 두 번째 실패 — 바로 게임오버",
-                 say("C5-게임오버"), "도깨비 뒤에 의식을 잃은 사람들의 실루엣")),
-             "사탕을 다 쓰고 틀렸다면 주인공 반응은 공통 간식 없음 대사로 바뀜 (게임오버는 제외)",
-             "다시 또는 포기 → 채점표 → 다음 단계나 엔딩")
+             N(f"{requested}을 고름 — 그리지 않고 도깨비가 가져감, 주인공 하트 -1",
+               say(f"C5-요청-{i}"), say("C5-주인공-요청"), "같은 단계 고르기로 돌아감"),
+             N(f"{counter}을 고름 — 떠올리기 → 그리기 (방해 연출) → 쪽지를 들이밂 (사탕 없음)",
+               say("C5-건네기"),
+               N("성공 — 도깨비가 \"제법이군\" 하고 다음 단계로",
+                 say(f"C5-맞섬-성공-{i}"), say("C5-주인공-맞섬")),
+               N("실패 — 점프스케어, 주인공 하트 -1",
+                 say("C5-맞섬-실패"), say("C5-주인공-실패"), "같은 단계 고르기로 돌아감")),
+             N("하트가 0이 됨 (어느 쪽이든) — 친구가 쓰러지고 영혼을 빼앗김",
+               say("C5-영혼"), "다음 터치 → 게임오버"))
 
 
 tree = [
@@ -100,17 +98,16 @@ tree = [
       curse_step(2, "도깨비 부채", "닭피 그릇"),
       curse_step(3, "도깨비 감투", "팥주머니"),
       N("엔딩",
-        N("하트 3개가 모두 사라짐 — 도깨비가 정화되어 도망감",
+        N("3단계를 모두 이김 — 착해진 도깨비가 도망감",
           N("1챕터에서 방망이를 찾음 — 마법 방망이를 남김", say("C5-해피-방망이")),
           N("1챕터에서 방망이를 못 찾음 — 남기는 방망이 없음", say("C5-해피-방망이없음"))),
-        N("3단계 뒤 하트가 남음 — 감투를 쓰고 사라지는 불안한 끝", say("C5-배드")),
-        N("같은 요청 물건을 두 번 틀림", say("C5-게임오버"),
+        N("하트가 0이 됨 — 게임오버", say("C5-게임오버"),
           "도깨비 뒤에 의식을 잃은 사람들의 실루엣"),
         "엔딩 대사 뒤 터치 → 챕터 선택")),
     N("챕터 공통 대사",
-      N("사탕을 다 쓰고 틀렸을 때 (게임오버는 제외)", say("주인공-간식없음")),
+      N("사탕을 다 쓰고 틀렸을 때 (1~3챕터)", say("주인공-간식없음")),
       N("판정 서버 오류 — 간식을 돌려줌", say("도깨비-오류")),
-      N("한 물건에서 두 번째 실패 — 사탕이 남고 게임오버가 아닐 때",
+      N("한 물건에서 두 번째 실패 — 사탕이 남았을 때 (2 · 3챕터)",
         say("도깨비-무료돋보기"), "무료 돋보기는 그 물건에서만 쓸 수 있음")),
 ]
 
@@ -120,7 +117,7 @@ screen = [
       N("그리기", "남은 초 숫자 (향 옆)", "버튼: 다 그렸어!", "모든 물건에서 같은 팔레트 사용"),
       N("판정 대기", "도깨비 머리 위: ?"),
       N("결과 버튼", "다시", "포기"),
-      N("5챕터", "사탕과 돋보기 사이에 도깨비 하트 3개", "고르기 화면에는 글 없이 물건 그림 두 장"),
+      N("5챕터", "사탕 대신 주인공 하트 3개", "고르기 화면에는 글 없이 물건 그림 두 장", "결과 버튼(다시 · 포기)과 채점표 없음"),
       N("설정", "배경음", "효과음", "게임 씬: 나가기 → 취소 / 나가기 → 챕터 선택", "로비: 나가기 없음")),
 ]
 
@@ -130,10 +127,10 @@ text = f"""# 대사 트리
 
 게임에 나오는 대사를 챕터와 분기별로 정리했어요. [대사 수정표](../3_전달/대사_수정표.xlsx)와 같은 `GameScript.cs`의 대사를 읽어요. 번호와 대사는 수정표와 같아요.
 
-이 문서는 코드에서 자동으로 만들어요. Markdown만 갱신하려면:
+이 문서는 코드에서 자동으로 만들어요. 이 문서만 다시 만들려면:
 
 ```bash
-python Tools/docs/make_dialogue_tree.py --no-pdf
+python Tools/docs/make_dialogue_tree.py
 ```
 
 ## 읽는 법
@@ -161,7 +158,7 @@ python Tools/docs/make_dialogue_tree.py --no-pdf
 ## 참고
 
 - 1챕터의 다섯 물건은 형태 기준 하나로 통과 또는 실패를 결정해요.
-- 5챕터는 요청 물건과 맞설 물건을 고르는 세 단계예요. 판정 기준은 물건마다 세 개예요.
+- 5챕터는 요청 물건과 맞설 물건을 고르는 세 단계예요. 판정은 맞설 물건만 하고, 기준은 물건마다 세 개예요.
 - 5챕터 시작 대사 C5-시작-3에서 간식 이야기를 꺼내며 숲이 어두워져요. 코드의 `CurseDarkFrom = 2`는 0부터 세는 위치예요.
 - 5챕터의 쪽지 글과 건네기 마지막 대사는 `ItemNote(name)`, `ItemRead(name)`으로 고른 물건 이름에 맞춰 만들어요.
 - 돋보기 기본 기회는 챕터마다 한 번이고, 시범은 1챕터 첫 물건에서만 나와요.
@@ -173,8 +170,8 @@ with open(out, "w", encoding="utf-8", newline="\n") as f:
     f.write(text)
 print(paths.DIALOGUE_TREE, len(text))
 
-if "--no-pdf" in sys.argv:
-    print("PDF 생략 (--no-pdf)")
+if "--pdf" not in sys.argv:
+    print("PDF 는 만들지 않아요 (사이트에서 글 문서로 봐요). 필요하면 --pdf")
 else:
     from doc_pdf import BASE_CSS, EDGE, write_pdf
 
@@ -195,4 +192,4 @@ pre { background: #f7f4ef; border: 1px solid #e3dcd2; padding: 10px 12px; white-
 {"".join(branch(label, kids) for label, kids in tree)}
 {"".join(branch(label, kids) for label, kids in screen)}
 </body></html>"""
-        print(paths.DIALOGUE_TREE[:-3] + ".pdf", write_pdf(html, os.path.splitext(out)[0] + ".pdf"))
+        print(paths.DIALOGUE_TREE[:-3] + ".pdf", write_pdf(html, os.path.join(ROOT, "Temp", "대사_트리.pdf")))

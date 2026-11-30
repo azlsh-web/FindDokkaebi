@@ -17,10 +17,13 @@ using UnityEngine.UI;
 //        ↑ 다시 (이전 그림에 이어 그리기) ← (틀림 + 사탕 남음)          맞음 / 포기 / 사탕 없음 → [채점표] → 다음 물건
 //   5번째 물건 뒤 → [끝 장면] → 로비의 챕터 선택
 //
-//   저주 챕터 (5) : 3단계, 하트 3개
-//   [시작 장면] → 단계마다 [단계 대화] → [고르기: 요청 물건 · 맞설 물건] → 떠올리기 … 결과 → 채점표
-//   맞설 물건 성공 → 하트 -1 (0이면 해피 엔딩). 요청 물건 실패 → 점프스케어 + 친구 영혼. 같은 물건 두 번 실패 → 게임오버.
-//   3단계 끝에 하트가 남으면 배드 엔딩. 엔딩 · 게임오버도 깬 것으로 쳐요.
+//   저주 챕터 (5) : 3단계, 주인공 하트 3개 (챕터 전체), 사탕 없음, 기회는 한 번씩
+//   [시작 장면] → 단계마다 [단계 대화] → [고르기: 요청 물건 · 맞설 물건]
+//     요청 물건 → 그리지 않고 도깨비가 가져가요 (하트 -1) → 같은 단계 고르기
+//     맞설 물건 → 떠올리기 → 그리기 (방해 연출) → 쪽지를 들이밀기 → 판정 대기 → 결과 (채점표 · 다시 · 포기 없음)
+//       성공 → "제법이군" → 다음 단계 (3단계를 다 이기면 해피 엔딩)
+//       실패 → 점프스케어 (하트 -1) → 같은 단계 고르기
+//   하트가 0이 되면 친구가 쓰러지고 영혼을 빼앗겨요 → 게임오버. 엔딩 · 게임오버도 깬 것으로 쳐요.
 //
 // 쪽지는 주인공이 도깨비에게 써 주는 것이에요. 판정 기준은 시작 대화의 생김새 대사로 알려 줘요.
 // 오프닝은 준비물이 사라지는 그림과 함께 보여 줘요. 모든 대사는 터치해야 넘어가요. 떠올리기는 2단계부터 주인공, 1단계는 도깨비가 해요.
@@ -50,7 +53,7 @@ using UnityEngine.UI;
 //   GameManager.Draw.cs      그리기 · 돋보기 · 건네기 · 판정 대기
 //   GameManager.Result.cs    결과 · 채점표 · 이야기 종료 · 2~4챕터 끝 장면
 //   GameManager.Guide.cs     챕터 안내 (펜 · 색) · 도깨비 기분
-//   GameManager.Chapter5.cs  5챕터 엔딩
+//   GameManager.Chapter5.cs  5챕터 빼앗기기 · 결과 · 엔딩
 public partial class GameManager : MonoBehaviour
 {
     enum State { Title, Chapter, Dialogue, Observe, Draw, Give, Judge, Result, Compare, Ending }
@@ -64,7 +67,7 @@ public partial class GameManager : MonoBehaviour
     [Header("규칙 (기획서 수치)")]
     [SerializeField] int candiesPerStage = 3;       // 쪽지를 건넬 때 쓰는 사탕 (단계마다)
     [SerializeField] int magnifierPerChapter = 1;   // 돋보기 (챕터마다. 시범과 무료 기회는 따로)
-    [SerializeField] int heartsPerCurse = 3;        // 5챕터 도깨비 하트
+    [SerializeField] int heartsPerCurse = 3;        // 5챕터 주인공 하트 (챕터 전체)
     [SerializeField] float observeSeconds = 3f;
     [SerializeField] float drawSeconds = 60f;
     [SerializeField] float peekSeconds = 5f;        // 돋보기로 둘러보는 시간
@@ -103,6 +106,7 @@ public partial class GameManager : MonoBehaviour
     [SerializeField] GameObject observePanel;
     [SerializeField] GameObject drawPanel;
     [SerializeField] GameObject judgePanel;
+    [SerializeField] DevJudgePanel devJudge;        // 개발자 모드 : 판정 기준마다 O · X 고르기 (C-66)
     [SerializeField] GameObject resultPanel;
     [SerializeField] GameObject comparePanel;
     [SerializeField] GameObject endingPanel;
@@ -113,6 +117,7 @@ public partial class GameManager : MonoBehaviour
     [SerializeField] Sprite faceBoyNormal;          // 물건 생김새를 차분히 설명할 때
     [SerializeField] Sprite faceBoySad;             // 틀렸을 때 · 간식이 떨어졌을 때 : 우는 얼굴
     [SerializeField] Sprite faceDokkaebi;
+    [SerializeField] Sprite faceFriend;            // 5챕터 친구 귓속말 (Friend_Original 에서 얼굴만 오린 임시 그림)
     [SerializeField] Sprite faceDokkaebiProud;     // 맞았을 때 : 뿌듯한 얼굴
     [SerializeField] Sprite faceDokkaebiTease;     // 틀렸을 때 : 놀리는 얼굴
     [SerializeField] Sprite dokkaebiNormal;
@@ -198,6 +203,8 @@ public partial class GameManager : MonoBehaviour
     [SerializeField] Image[] roomEndItems;
     [SerializeField] DialogueBox roomEndBox;
     [SerializeField] GameObject roomEndEyes;        // 4챕터 독백 : 창 안의 빨간 눈
+    [SerializeField] Sprite roomEndAwkward;         // 4챕터 끝 장면 : 어색하게 웃는 도깨비 몸 (codex 임시, C-64)
+    [SerializeField] Sprite faceDokkaebiAwkward;    // 4챕터 끝 장면 : 어색하게 웃는 대사 얼굴 (codex 임시, C-64)
     [SerializeField] Image judgeDokkaebi;           // 판정 대기 도깨비 (기분에 따라 그림이 달라요)
 
     [Header("도깨비 기분 (머리 불 색) : [0 보통, 1 주황, 2 붉음]")]
@@ -232,11 +239,18 @@ public partial class GameManager : MonoBehaviour
     [SerializeField] Sprite friendSpiritSprite;     // 요청 물건을 틀리면 친구 영혼을 빼앗겨 흐려져요
     [SerializeField] Sprite dokkaebiDark;           // 흑화한 도깨비 (빈손)
     [SerializeField] Sprite dokkaebiDarkBat;        // 흑화한 도깨비 (방망이)
+    [SerializeField] Sprite dokkaebiDarkSwing;      // 흑화한 도깨비 (결과 : 방망이를 휘둘러요, C-69)
+    [SerializeField] Sprite[] faceDark;             // 흑화한 도깨비 대사 얼굴 : 보통 · 뿌듯 · 놀림 (C-69, 아트팀 흑화 몸 그림에서 오림)
     [SerializeField] Sprite forestBright;
     [SerializeField] Sprite forestDark;
     [SerializeField] GameObject scareOverlay;       // 점프스케어 (화면에 덮기만)
     [SerializeField] GameObject jamOverlay;         // 맞설 물건을 그릴 때 방해 연출 (쪽지 위에 덮기만. 그림 · 판정은 안 바뀌어요)
-    [SerializeField] RectTransform[] jamFires;
+    [SerializeField] JamDoodler jamDoodler;         // 방해 : 흑화 도깨비가 실시간으로 낙서 · 글씨 · 지우기 · 도깨비불, 가끔 놀래키기
+    [SerializeField] GameObject judgeRoam;          // 판정 대기 : 찾아다니는 도깨비 (5챕터는 숨겨요)
+    [SerializeField] GameObject judgeCurse;         // 5챕터 판정 대기 : 빛나는 쪽지 + 움찔거리는 흑화 도깨비
+    [SerializeField] Image judgeGlow;
+    [SerializeField] Image soulFriend;              // 5챕터 하트 0 : 결과 화면에서 쓰러지는 친구
+    [SerializeField] Image soulSpirit;              //   빠져나가 도깨비에게 날아가는 영혼
     [SerializeField] GameObject curseEndPanel;      // 게임오버 · 해피 · 배드 엔딩
     [SerializeField] Image curseEndBoy;
     [SerializeField] Image curseEndFriend;
@@ -244,6 +258,16 @@ public partial class GameManager : MonoBehaviour
     [SerializeField] GameObject curseEndSilhouette;
     [SerializeField] GameObject curseEndBat;
     [SerializeField] DialogueBox curseEndBox;
+    // 끝 장면 사탕 통 (11/23) : 1챕터 소풍 · 2~4챕터 방 · 5챕터 해피 엔딩
+    [SerializeField] CandyJar endingJar;
+    [SerializeField] CandyJar roomEndJar;
+    [SerializeField] CandyJar curseEndJar;
+    // 5챕터 연출 (C1 흑화 · 쪽지가 물건으로)
+    [SerializeField] Image darkFlash;               // 흑화 순간 화면이 번쩍
+    [SerializeField] GameObject curseNote;          // 결과 화면 : 빛나는 쪽지가 번쩍 하며 물건으로 바뀌어요
+    [SerializeField] RawImage curseNoteDrawing;
+    [SerializeField] Image curseNoteGlow;
+    [SerializeField] GameObject curseEndSoul;       // 게임오버 : 사람 더미 위에 희미하게 떠 있는 친구 영혼
 
     static readonly Color UsedSnackColor = new Color(0.55f, 0.55f, 0.55f, 0.35f);
 
@@ -276,17 +300,19 @@ public partial class GameManager : MonoBehaviour
 
     Coroutine giftRoutine;
     // 5챕터
-    int hearts;             // 도깨비 하트 (맞설 물건을 맞히면 -1)
+    int hearts;             // 주인공 하트 (요청 물건을 고르거나 맞설 물건을 틀리면 -1, 0이면 게임오버)
     StageData chosen;       // 이번 단계에 고른 물건
     bool chosenCounter;     // 고른 것이 맞설 물건인지
+    bool curseTaken;        // 이번 결과는 요청 물건을 골라 빼앗긴 것인지
     bool leftIsCounter;     // 고르기 화면 왼쪽이 맞설 물건인지 (좌우를 섞어요)
-    int[] requestFails;     // 단계별 요청 물건 실패 횟수 (두 번이면 게임오버)
     bool friendLost;        // 친구 영혼을 빼앗겼는지
     bool dark;              // 숲이 어두워지고 도깨비가 흑화했는지
     bool gameOverPending;   // 결과 대사를 넘기면 게임오버
-    int curseEnd;           // 0 없음, 1 게임오버, 2 해피, 3 배드
+    int curseEnd;           // 0 없음, 1 게임오버, 2 해피
     bool curseEndTalking;
     Coroutine scareRoutine;
+    Coroutine darkRoutine, noteItemRoutine, curseEndRoutine;
+    int jarCandies;         // 끝 장면 사탕 통 : 물건마다 남은 사탕을 더해요
     float timeLeft;
     float savedDrawTime;    // AI 오류로 그리기로 돌아갈 때 쓸 남은 시간
     int[] attempts;
@@ -311,6 +337,8 @@ public partial class GameManager : MonoBehaviour
     bool IsCurse => chapter != null && chapter.rule == ChapterRule.Curse;
     bool BatItem => chapter != null && chapter.number == 1 && stageIndex == 0;    // 1챕터 첫 물건 = 도깨비 방망이
     bool RoomChapter => chapter != null && !IsCurse && chapter.number != 1;        // 2~4챕터 : 방 시작 · 끝 장면
+    // 방 대화 배경음 : 3챕터 저녁, 4챕터 밤 (C-65, 임시 곡), 나머지는 아침 방
+    string RoomBgm => chapter == null ? Sfx.BgmRoom : chapter.number == 3 ? Sfx.BgmEvening : chapter.number == 4 ? Sfx.BgmNight : Sfx.BgmRoom;
     bool PenGuide => chapter.guide == ChapterGuide.Pen;
     StageData Stage => IsCurse ? chosen : stages[stageIndex];
 
@@ -340,6 +368,10 @@ public partial class GameManager : MonoBehaviour
             }
             if (timeLeft <= 0f) StartDraw(false);
         }
+        else if (state == State.Judge && IsCurse)
+        {
+            PulseGlow();
+        }
         else if (state == State.Draw)
         {
             if (toolGuideStep != 0)
@@ -357,7 +389,6 @@ public partial class GameManager : MonoBehaviour
                 if (peekGuideStep == 4 && !magnifierPeek.Active) SayPeekRule();
                 return;
             }
-            if (jamOverlay.activeSelf) SpinFires(jamFires, 300f, 380f);    // 방해 연출 : 도깨비불이 쪽지 위를 맴돌아요
             timeLeft -= Time.deltaTime;
             incense.Show(timeLeft / drawSeconds, timeLeft);         // 향이 타들어 감
             submitButton.interactable = board.HasDrawn;             // 빈 쪽지면 제출 불가
@@ -373,7 +404,6 @@ public partial class GameManager : MonoBehaviour
         attempts = new int[stages.Length];
         cleared = new bool[stages.Length];
         itemsFound = new Sprite[stages.Length];
-        requestFails = new int[stages.Length];
         // 방망이 : 1챕터에서는 찾기 전까지 빈손. 다른 챕터는 1챕터 결과대로 (기록이 없으면 들고 있어요)
         batLost = chapter.number != 1 && Progress.BatKnown && !Progress.BatFound;
         magnifiers = chapter.hasMagnifier ? magnifierPerChapter : 0;
@@ -384,6 +414,8 @@ public partial class GameManager : MonoBehaviour
         friendLost = false;
         dark = false;
         curseEnd = 0;
+        jarCandies = 0;
+        StopMotion();
         peekShown = chapter.guide != ChapterGuide.Magnifier;     // 돋보기 시범은 2챕터 첫 물건에서만
         backgroundImage.sprite = PlayBackground;
         int first = 0;
@@ -410,7 +442,7 @@ public partial class GameManager : MonoBehaviour
     Sprite DokkaebiSprite(bool swing = false)
     {
         bool noBat = BatItem || batLost;
-        if (dark) return noBat ? dokkaebiDark : dokkaebiDarkBat;
+        if (dark) return noBat ? dokkaebiDark : swing && dokkaebiDarkSwing != null ? dokkaebiDarkSwing : dokkaebiDarkBat;
         return noBat ? dokkaebiNoBat : swing ? dokkaebiSwing : dokkaebiNormal;
     }
 
@@ -485,7 +517,8 @@ public partial class GameManager : MonoBehaviour
     // ───────────── 도우미 함수 ─────────────
 
     Sprite FaceOf(GameScript.Face face) =>
-        face == GameScript.Face.BoySurprised ? faceBoySurprised : face == GameScript.Face.BoyHappy ? faceBoyHappy
+        face == GameScript.Face.Friend && faceFriend != null ? faceFriend
+        : face == GameScript.Face.BoySurprised ? faceBoySurprised : face == GameScript.Face.BoyHappy ? faceBoyHappy
         : face == GameScript.Face.BoySad ? faceBoySad : face == GameScript.Face.BoyNormal ? faceBoyNormal : faceDokkaebi;
 
     // (에디터에서만) 제출한 그림과 판정 결과를 Temp/Submissions 에 저장 → 판정 기준을 조절할 때 참고해요.
@@ -525,12 +558,14 @@ public partial class GameManager : MonoBehaviour
         magnifierButton.interactable = ready > 0 || peekGuideStep == 1 || peekGuideStep == 2;
         magnifierBadge.SetActive(ready > 0);
         magnifierBadgeText.text = ready.ToString();
-        // 5챕터 하트 : 남은 만큼 또렷하게
+        // 5챕터 : 사탕 대신 주인공 하트. 남은 만큼 또렷하게
+        candyIcons[0].transform.parent.gameObject.SetActive(!IsCurse);
         heartGroup.SetActive(IsCurse && dark);
         for (int i = 0; i < heartIcons.Length; i++) heartIcons[i].color = i < hearts ? Color.white : UsedSnackColor;
     }
 
-    string NoteText() => chapter.number != 1 ? GameScript.ItemNote(Stage.targetName) : GameScript.NoteText(stageIndex);
+    string NoteText() => IsCurse ? GameScript.CurseNote
+                       : chapter.number != 1 ? GameScript.ItemNote(Stage.targetName) : GameScript.NoteText(stageIndex);
 
     // 무료 기회 : 도깨비가 대사를 시작할 때부터 오른손(화면에서 오른쪽)에 돋보기를 쥐고 있다가,
     //   잠깐 뒤 손을 떠나 포물선으로 맨 위 돋보기 자리에 날아가 반짝여요.

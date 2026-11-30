@@ -33,6 +33,7 @@ static partial class MvpSelfTest
                 StartChapter(2);
                 st = ChapterOf(2).items[0];
                 Check(GetChapterNumber() == 2 && Bg() == "BG_RoomRain", "2챕터는 비 오는 방에서 시작한다");
+                Check(Sfx.CurrentBgm == Sfx.BgmRoom && Sfx.CurrentAmbient == Sfx.AmbRain, "2챕터 방은 아침 곡 위에 빗소리 (C-65)");
                 Check(IsOn("DialoguePanel") && !IsOn("DialoguePanel/Dokkaebi") && !IsOn("DialogueDim") && !IsOn("HUD"), "첫 대사는 주인공 혼자 (어둡게 하지 않는다)");
                 Check(IsOn("DialoguePanel/WindowFire"), "첫 대사 때 창밖에 도깨비불이 보인다 (복선)");
                 Check(!IsOn("DialoguePanel/Opening"), "1챕터 오프닝 그림은 나오지 않는다");
@@ -99,7 +100,7 @@ static partial class MvpSelfTest
                         });
                     });
                 });
-                Add(1.5f, "2챕터 돋보기 시범 남은 시간", () =>
+                Add(0.4f, "2챕터 돋보기 시범 남은 시간", () =>
                 {
                     var peek = Find("DrawPanel/MagnifierPeek").GetComponent<MagnifierPeek>();
                     Check(peek.Active && peek.RingFill > 0.01f && peek.RingFill < 0.85f, $"시간이 지나면 띠가 줄어든다 ({peek.RingFill:0.00})");
@@ -109,7 +110,7 @@ static partial class MvpSelfTest
                 Add(2.0f, "2챕터 돋보기 시범 끝", () =>
                 {
                     Check(!IsOn("DrawPanel/MagnifierPeek"), "5초 뒤 저절로 닫힌다");
-                    Check(IsOn("DrawPanel/PeekGuide") && Text("DrawPanel/PeekGuide/DialogueBox/Line") == GameScript.MagnifierRule, "닫히면 도깨비가 한 번만 더 빌려준다고 말한다");
+                    Check(IsOn("DrawPanel/PeekGuide") && Plain("DrawPanel/PeekGuide/DialogueBox/Line") == GameScript.MagnifierRule, "닫히면 도깨비가 한 번만 더 빌려준다고 말한다");
                     Check(Mathf.Abs(GetFloat("timeLeft") - timeAtGuide) < 0.01f, "시범으로 둘러보는 동안에도 향이 타지 않는다");
                     Shot("c2_peek_rule");
                     Then(() =>
@@ -154,11 +155,11 @@ static partial class MvpSelfTest
                     Check((Find("DrawPanel/MagnifierPeek/Lens/Hole/View").position - view).sqrMagnitude < 0.01f, "렌즈를 움직여도 원본은 그림판 자리에 그대로");
                     Shot("c2_magnifier");
                 });
-                Add(5.0f, "2챕터 돋보기 끝", () =>
+                Add(5.0f / PeekSpeed + 0.4f, "2챕터 돋보기 끝", () =>
                 {
                     float now = GetFloat("timeLeft");
                     Check(!IsOn("DrawPanel/MagnifierPeek"), "5초 뒤 저절로 닫힌다");
-                    Check(drawTimeAtPeek - now > 4.5f, $"둘러보는 동안에도 향이 탄다 ({drawTimeAtPeek - now:0.0}초)");
+                    Check(drawTimeAtPeek - now > 5f / PeekSpeed * 0.9f, $"둘러보는 동안에도 향이 탄다 ({drawTimeAtPeek - now:0.0}초)");
                     Check(IsOn("DrawPanel") && Board().HasDrawn, "그리던 그림 그대로 그리기로 돌아온다");
                     Gm().MagnifierTap();
                     Check(!IsOn("DrawPanel/MagnifierPeek"), "다 쓰면 더 누를 수 없다");
@@ -172,7 +173,7 @@ static partial class MvpSelfTest
             });
             Add(0.3f, "2챕터 1번째 실패", () =>
             {
-                Check(Find("ResultPanel/ReturnedItem").GetComponent<Image>().sprite == st.WrongSpriteFor(1), "1번째 틀림 : 오답 그림 1번");
+                Check(Find("ResultPanel/ReturnedItem").GetComponent<Image>().sprite == st.AllWrongSprite, "1번째 틀림 : 오답 그림 1번");
                 Check(Find("ResultPanel/DialogueBox/Face").GetComponent<Image>().sprite.name == "Char_DokkaebiFace_Tease", "틀리면 도깨비는 놀리는 얼굴");
                 TapResult();
                 Check(Plain("ResultPanel/DialogueBox/Line") == GameScript.RoomBoyResult(2, 0, false), "주인공 대사 : 2챕터 양말 틀림");
@@ -188,7 +189,7 @@ static partial class MvpSelfTest
                     TapResult();
                     Gm().ResultTap();
                     Gm().ResultTap();
-                    Check(Find("ResultPanel/ReturnedItem").GetComponent<Image>().sprite == st.WrongSpriteFor(2), "2번째 틀림 : 오답 그림 2번");
+                    Check(Find("ResultPanel/ReturnedItem").GetComponent<Image>().sprite == st.AllWrongSprite, "2번째 틀림 : 오답 그림 2번");
                     Check(Text("ResultPanel/DialogueBox/Line") == GameScript.MagnifierGift, "두 번째로 틀리면 도깨비가 돋보기를 빌려준다");
                     Check(IsOn("ResultPanel/GiftMagnifier") && !IsOn("ResultPanel/ChoiceRow"), "돋보기가 도깨비에게서 나타난다");
                     var gift = Find("ResultPanel/GiftMagnifier");
@@ -231,9 +232,11 @@ static partial class MvpSelfTest
             {
                 SkipToEnd();
                 Check(IsOn("RoomEndPanel") && !IsOn("HUD") && !IsOn("RoomEndPanel/DialogueBox"), "물건을 다 거치면 방 끝 장면 (처음엔 대사 없이)");
-                Check(IsOn("RoomEndPanel/Item_0") && IsOn("RoomEndPanel/Item_2") && Find("RoomEndPanel/Item_0").GetComponent<Image>().sprite == st.WrongSpriteFor(3),
+                Check(IsOn("RoomEndPanel/Item_0") && IsOn("RoomEndPanel/Item_2") && Find("RoomEndPanel/Item_0").GetComponent<Image>().sprite == st.AllWrongSprite,
                       "찾은 물건 3개가 놓이고, 포기한 물건은 받은 엉뚱한 물건");
                 Check(Progress.IsCleared(2) && Progress.IsOpen(3), "2챕터를 깨면 3챕터가 열린다");
+                Check(IsOn("RoomEndPanel/CandyJar") && Find("RoomEndPanel/CandyJar").GetComponent<CandyJar>().Shown == GetInt("jarCandies"),
+                      "방 끝 장면에도 사탕 통 : 남은 사탕이 모인다");
                 Shot("c2_end");
                 Then(() =>
                 {
@@ -249,6 +252,7 @@ static partial class MvpSelfTest
                 StartChapter(3);
                 st = ChapterOf(3).items[0];
                 Check(Bg() == "BG_RoomEvening", "3챕터는 저녁 방");
+                Check(Sfx.CurrentBgm == Sfx.BgmEvening && Sfx.CurrentAmbient == null, "3챕터 방은 저녁 곡, 빗소리는 꺼짐 (C-65)");
                 Then(() =>
                 {
                     for (int k = 0; k < 20 && !IsOn("DialoguePanel/Dokkaebi"); k++) Gm().DialogueTap();
@@ -271,8 +275,8 @@ static partial class MvpSelfTest
             }, () => IsOn("DrawPanel"));
             Add(0.3f, "3챕터 색 안내 : 팔레트", () =>
             {
-                Check(IsOn("DrawPanel/ToolBar/Palette") && IsOn("DrawPanel/ToolBar/Palette/Card/Color_빨강") && !IsOn("DrawPanel/ToolBar/Palette/Card/Color_검정"),
-                      "붓을 누르면 빨강 · 노랑 · 파랑 팔레트 (검정 없음)");
+                Check(IsOn("DrawPanel/ToolBar/Palette") && IsOn("DrawPanel/ToolBar/Palette/Card/Color_빨강") && IsOn("DrawPanel/ToolBar/Palette/Card/Color_검정")
+                      && !IsOn("DrawPanel/ToolBar/Palette/Card/PaintUndo"), "3챕터는 검정 윤곽선과 삼원색 선택 (혼색 없음)");
                 var box = (RectTransform)Find("DrawPanel/PeekGuide/DialogueBox");
                 var palette = (RectTransform)Find("DrawPanel/ToolBar/Palette");
                 Check(box.position.y > palette.position.y + 100f, "마지막 안내 대사는 열린 팔레트를 가리지 않게 위쪽에");
@@ -287,7 +291,7 @@ static partial class MvpSelfTest
             }, () => IsOn("DrawPanel/PeekGuide") && Plain("DrawPanel/PeekGuide/DialogueBox/Line") == GameScript.MixHow);
             Add(0.5f, "3챕터 그리기", () =>
             {
-                DrawStage("c3", true);
+                DrawStage("c3", false);
                 Expect(st, -2);
                 Gm().Submit();
             });
@@ -311,6 +315,7 @@ static partial class MvpSelfTest
                 StartChapter(4);
                 st = ChapterOf(4).items[0];
                 Check(Bg() == "BG_RoomNight", "4챕터는 밤 방");
+                Check(Sfx.CurrentBgm == Sfx.BgmNight, "4챕터 방은 밤 곡 (C-65)");
                 Then(TapToObserve);
             });
             Add(3.2f, "4챕터 그리기", () =>
@@ -335,7 +340,7 @@ static partial class MvpSelfTest
             }, () => IsOn("DialoguePanel/GiveNote"));
             Add(0.3f, "4챕터 틀림 → 바로 채점표", () =>
             {
-                Check(Find("ResultPanel/ReturnedItem").GetComponent<Image>().sprite == st.WrongSpriteFor(1), "틀리면 오답 그림");
+                Check(Find("ResultPanel/ReturnedItem").GetComponent<Image>().sprite == st.AllWrongSprite, "틀리면 오답 그림");
                 TapResult();
                 Check(Plain("ResultPanel/DialogueBox/Line") == GameScript.RoomBoyResult(4, 0, false), "주인공 대사 : 사탕이 없어 다시 그릴 수 없다");
                 Shot("c4_wrong");
@@ -352,9 +357,16 @@ static partial class MvpSelfTest
                 Check(IsOn("RoomEndPanel") && !IsOn("RoomEndPanel/RedEyes"), "방 끝 장면 (빨간 눈은 아직)");
                 Gm().EndingTap();
                 Check(Plain("RoomEndPanel/DialogueBox/Line") == GameScript.RoomEndLines(4)[0].text, "도깨비가 약속을 말한다");
+                Check(Find("RoomEndPanel/Dokkaebi").GetComponent<Image>().sprite?.name == "Char_Dokkaebi_Awkward"
+                      && Find("RoomEndPanel/DialogueBox/Face").GetComponent<Image>().sprite?.name == "Char_DokkaebiFace_Awkward",
+                      "4챕터 끝 장면 도깨비는 어색하게 웃는다 (C-64)");
                 Gm().EndingTap();
                 Gm().EndingTap();
-                Check(Plain("RoomEndPanel/DialogueBox/Line") == GameScript.RoomEndLines(4)[1].text, "주인공 속마음 (간식을 숨기자)");
+                Check(Plain("RoomEndPanel/DialogueBox/Line") == GameScript.RoomEndLines(4)[1].text && !IsOn("RoomEndPanel/RedEyes"),
+                      "도깨비가 팥은 싫다고 흘린다 (5챕터 복선)");
+                Gm().EndingTap();
+                Gm().EndingTap();
+                Check(Plain("RoomEndPanel/DialogueBox/Line") == GameScript.RoomEndLines(4)[2].text, "주인공 속마음 (간식을 숨기자)");
                 Check(IsOn("RoomEndPanel/RedEyes"), "속마음 때 창 안에 빨간 눈 (복선)");
                 Check(Progress.IsCleared(4) && Progress.IsOpen(5), "4챕터를 깨면 5챕터가 열린다");
             });

@@ -30,7 +30,7 @@ public partial class GameManager
         drawTitle.maxVisibleCharacters = keepDrawing ? int.MaxValue : 0;
         hud.SetActive(true);
         timerGroup.SetActive(true);
-        Sfx.Bgm(Sfx.BgmDraw);
+        Sfx.Bgm(IsCurse ? Sfx.BgmCurse : Sfx.BgmDraw);
         ShowPanel(drawPanel);
         magnifierPeek.Stop();
         StopGift();
@@ -58,6 +58,8 @@ public partial class GameManager
         }
 
         // 5챕터 맞설 물건 : 방해 연출 (쪽지 위에 덮기만)
+        if (IsCurse && chosenCounter)
+            jamDoodler.Phrases = GameScript.CurseJamLines(Stage.targetName, Josa(Stage.targetName, "을", "를"));
         jamOverlay.SetActive(IsCurse && chosenCounter);
 
         UpdateSnacks();
@@ -197,7 +199,8 @@ public partial class GameManager
         giveNoteAnim.Play(SimpleAnim.Kind.Float);
         dialogueBoyAnim.Play(SimpleAnim.Kind.Gentle);
         dialogueDokkaebiAnim.Play(SimpleAnim.Kind.None);
-        dialogueBox.Say(chapter.candies > 0 ? GameScript.GiveBoy : GameScript.GiveBoyNoCandy, faceBoyHappy);
+        dialogueBox.Say(IsCurse ? GameScript.CurseGiveBoy : chapter.candies > 0 ? GameScript.GiveBoy : GameScript.GiveBoyNoCandy,
+                        IsCurse ? faceBoySurprised : faceBoyHappy);
     }
 
     // 주인공이 건네면 쪽지와 간식이 날아가고, 도깨비가 먹고 읽은 뒤 찾으러 가요
@@ -205,7 +208,15 @@ public partial class GameManager
     {
         if (dialogueBox.FinishTyping()) return;
         Sfx.Play(giveStep == 0 ? Sfx.Give : Sfx.Tap);     // 쪽지와 사탕이 날아갈 때는 건네는 소리
-        if (giveStep == 0 && chapter.candies <= 0)
+        if (IsCurse)
+        {
+            // 5챕터 : 사탕 없이 쪽지를 들이밀어요. 도깨비는 먹거나 읽지 않고 움찔한 뒤 바로 판정해요
+            if (giveStep != 0) return;
+            giveStep = 2;
+            attempts[stageIndex]++;
+            StartCoroutine(ThrustNote());
+        }
+        else if (giveStep == 0 && chapter.candies <= 0)
         {
             // 4챕터 : 사탕 없이 쪽지만 건네요. 도깨비는 먹지 않고 바로 읽어요
             giveStep = 2;
@@ -248,8 +259,10 @@ public partial class GameManager
     {
         state = State.Judge;
         giveNote.SetActive(false);
+        judgeRoam.SetActive(!IsCurse);              // 5챕터는 찾아다니지 않고, 쪽지가 빛나요
+        judgeCurse.SetActive(IsCurse);
         giveSnackOut.gameObject.SetActive(false);
-        Sfx.Bgm(Sfx.BgmJudge);
+        Sfx.Bgm(IsCurse ? Sfx.BgmCurse : Sfx.BgmJudge);
 
         judgeDrawing.texture = board.Texture;
         judgeNoteText.text = NoteText();
@@ -257,9 +270,15 @@ public partial class GameManager
         ShowPanel(judgePanel);
 
         int ticket = ++judgeTicket;
+        if (devJudge != null) devJudge.Hide();
         //   AI 판정이 안 되면(서버·키·인터넷 문제) 간식을 돌려주고 다시 제출하게 해요 (OnJudgeError).
         //   계산식 자동 판정(LocalJudge)은 자동 테스트(OpenAIJudge.DisableAI)에서만 써요.
-        if (OpenAIJudge.DisableAI)
+        //   개발자 모드(C-66)는 AI 를 부르지 않고 기준마다 O · X 를 손으로 골라요.
+        if (DevMode.JudgeByHand && devJudge != null)
+        {
+            StartCoroutine(DevJudgeRoutine(ticket));
+        }
+        else if (OpenAIJudge.DisableAI)
         {
             StartCoroutine(LocalJudgeRoutine(ticket));
         }
@@ -290,6 +309,16 @@ public partial class GameManager
         yield return new WaitForSeconds(thinkSeconds);
         if (ticket == judgeTicket && state == State.Judge)
             yield return FinishLoopThen(ticket, () => OnJudgeError("AI 판정 설정이 없어요 (키 또는 판정 서버 주소)"));
+    }
+
+    // 개발자 모드 : 도깨비가 들어온 뒤 O · X 고르기 창을 띄우고, 고른 대로 바로 결과로
+    IEnumerator DevJudgeRoutine(int ticket)
+    {
+        yield return new WaitForSeconds(judgeEnterSeconds);
+        if (ticket != judgeTicket || state != State.Judge) yield break;
+        judgeRoam.SetActive(false);     // 찾아다니는 도깨비 · 빛나는 쪽지는 숨기고 고르기 창만 (다음 판정 때 StartJudge 가 다시 켜요)
+        judgeCurse.SetActive(false);
+        devJudge.Show(Stage, v => { if (ticket == judgeTicket && state == State.Judge) OnVerdict(v); });
     }
 
     // (자동 테스트용) 고민하는 시간만큼 기다렸다가 LocalJudge 로 판정

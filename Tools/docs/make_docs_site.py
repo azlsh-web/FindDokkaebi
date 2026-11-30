@@ -10,7 +10,6 @@
 #   - Docs 밖 문서(paths.EXTERNAL_PAGES)도 사이트 페이지로 만들고, 옛 주소(paths.LEGACY)도 남겨요.
 #   - 모양은 site_style.css 예요.
 #   시작 문서가 없는 파일을 가리키면 경고하고 1 로 끝나요.
-import csv
 import html
 import os
 import re
@@ -25,6 +24,7 @@ from markdown.extensions.toc import slugify_unicode
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paths
+from pdf_redirect import write_redirect
 
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = paths.ROOT
@@ -103,13 +103,12 @@ class Guide:
 
 
 class Site:
-    """Docs 폴더 하나 → 사이트 하나. 순서 : 복사 → 글 페이지 → 사진 페이지 → 옛 주소 → 홈"""
+    """Docs 폴더 하나 → 사이트 하나. 순서 : 복사 → 글 페이지 → 옛 주소 → 홈"""
 
     def __init__(self, out):
         self.out = out
         self.titles = {}       # 사이트 기준 .md 경로 → 제목
         self.states = {}       # 사이트 기준 .md 경로 → 상태
-        self.photo_count = 0
         # Docs 밖 문서로 가는 링크 → 그 문서의 사이트 페이지 (예: BACKLOG.md → 2_제작/백로그.md)
         self.external = {src: site for site, src in paths.EXTERNAL_PAGES.items()}
 
@@ -123,10 +122,28 @@ class Site:
         """문서끼리 이은 .md 링크를 .html 로, Docs 밖 문서 링크는 그 사이트 페이지로 (#앵커는 그대로)"""
         base = os.path.dirname(site_rel)
 
+        def sprite_link(target):
+            """Docs 밖의 조합 그림도 사이트 안에 복사해 공개 페이지에서 보여 줘요."""
+            source = os.path.normpath(os.path.join("Docs", base, unquote(target))).replace(os.sep, "/")
+            if not source.startswith("Assets/Sprites/"):
+                return None
+            absolute = os.path.join(ROOT, *source.split("/"))
+            if not os.path.isfile(absolute):
+                raise FileNotFoundError(f"판정 대응표 그림이 없어요: {source}")
+            destination = "_assets/judge-variants/" + source[len("Assets/Sprites/"):]
+            output = os.path.join(self.out, *destination.split("/"))
+            os.makedirs(os.path.dirname(output), exist_ok=True)
+            if not os.path.exists(output):
+                shutil.copyfile(absolute, output)
+            return quote(os.path.relpath(destination, base or ".").replace(os.sep, "/"))
+
         def fix(m):
             target = m.group(2)
             if re.match(r"(https?:|mailto:|#)", target):
                 return m.group(0)
+            image = sprite_link(target)
+            if image:
+                return f"{m.group(1)}{image})"
             path, _, anchor = target.partition("#")
             in_repo = os.path.normpath(os.path.join("Docs", base, unquote(path))).replace(os.sep, "/")
             if in_repo in self.external:
@@ -135,7 +152,13 @@ class Site:
                 path = path[:-3] + ".html"
             return f"{m.group(1)}{path}{'#' + anchor if anchor else ''})"
 
-        return re.sub(r"(\]\()([^)\s]+)\)", fix, text)
+        text = re.sub(r"(\]\()([^)\s]+)\)", fix, text)
+
+        def fix_image(m):
+            image = sprite_link(m.group(2))
+            return m.group(1) + (image or m.group(2)) + m.group(3)
+
+        return re.sub(r'(\bsrc=")([^"]+)(")', fix_image, text)
 
     def render_md(self, src_file, site_rel):
         """글 문서 하나 → 사이트의 site_rel 자리에 .html 로"""
@@ -159,29 +182,17 @@ class Site:
         for site_rel, src in paths.EXTERNAL_PAGES.items():
             self.render_md(os.path.join(ROOT, src), site_rel)
 
-    # ---- 플로우 사진 ----
-    def photo_page(self):
-        """플로우 사진 모음 : 화면 흐름 순서대로 구역별 사진과 설명"""
-        rows = list(csv.reader(open(paths.doc(paths.PHOTOS + "/manifest.tsv"), encoding="utf-8", newline=""), delimiter="\t", quotechar=None))
-        depth = paths.PHOTOS.count("/") + 1
-        body = [f"<a class='back' href='{'../' * depth}index.html'>← 문서 목록</a>",
-                "<header class='top'><h1>플로우 사진</h1></header>",
-                f"<p class='meta'>자동 플레이로 찍은 화면 {len(rows)}장이에요. 사진을 누르면 크게 보여요.</p><div class='shots'>"]
-        current = None
-        for row in rows:
-            file, section, caption = row[0], row[1], row[2]
-            line = row[3] if len(row) > 3 else ""
-            if section != current:
-                if current is not None:
-                    body.append("</div>")
-                body.append(f"<h2>{html.escape(section)}</h2><div class='row'>")
-                current = section
-            l = f"<span class='l'>{html.escape(line)}</span>" if line else ""
-            body.append(f"<figure><a href='{quote(file)}'><img loading='lazy' src='{quote(file)}' alt='{html.escape(caption)}'></a>"
-                        f"<figcaption>{html.escape(caption)}{l}</figcaption></figure>")
-        body.append("</div></div>")
-        self.write(paths.PHOTOS + "/index.html", page("플로우 사진", "".join(body), depth))
-        self.photo_count = len(rows)
+    def prepare_judge_preview(self):
+        """채팅용 작은 그림 대신 사이트에 복사한 원본 PNG로 비교해요."""
+        target = os.path.join(self.out, *paths.JUDGE_PREVIEW.split("/"))
+        if not os.path.isfile(target):
+            return
+        preview = open(target, encoding="utf-8").read()
+        base = os.path.relpath("_assets/judge-variants", os.path.dirname(paths.JUDGE_PREVIEW)).replace(os.sep, "/")
+        script = ("Object.keys(DATA.images).forEach(file => { DATA.images[file] = "
+                  + repr(base + "/") + " + file.slice('Assets/Sprites/'.length); });")
+        preview = preview.replace("// SITE_FULL_RES_IMAGES", script)
+        self.write(paths.JUDGE_PREVIEW, preview)
 
     # ---- 옛 주소 ----
     def legacy(self):
@@ -197,6 +208,9 @@ class Site:
                 dst = os.path.join(self.out, *old.split("/"))
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
                 shutil.copyfile(paths.doc(new), dst)
+        for old, new in paths.PDF_REDIRECTS.items():
+            write_redirect(os.path.join(self.out, *old.split("/")),
+                           "https://azlsh-web.github.io/FindDokkaebi/docs/" + quote(new[:-3] + ".html"))
 
     # ---- 홈 ----
     def card(self, label, target, desc, chips=(), extra=()):
@@ -226,10 +240,7 @@ class Site:
             how = row.get("만드는 법", "")
             chips = [chip(how) if how == "자동" else "", chip(row.get("받는 곳", ""))]
             cards.append(self.card(label, target, row.get("내용", "").replace("`", ""), chips, extra))
-        if paths.PHOTOS.startswith(folder + "/"):
-            cards.insert(1, f"<a class='card' href='{quote(paths.PHOTOS)}/index.html'><div class='t'>플로우 사진 {chip('사진 %d장' % self.photo_count)}{chip('자동')}</div>"
-                            f"<div class='d'>자동 플레이로 찍은 화면을 흐름 순서대로</div></a>")
-        # 표에 없는 파일도 빠짐없이 (하위 폴더 포함, 사진 폴더는 빼요)
+        # 표에 없는 파일도 빠짐없이 (하위 폴더 포함, 사진 폴더는 게임 플로우 문서가 보여 줘서 빼요)
         others = []
         for sub, dirs, files in os.walk(paths.doc(folder)):
             dirs[:] = sorted(d for d in dirs if rel_to_docs(os.path.join(sub, d)) != paths.PHOTOS)
@@ -274,10 +285,10 @@ class Site:
         shutil.copytree(DOCS, self.out, dirs_exist_ok=True)
         shutil.copyfile(STYLE, os.path.join(self.out, "style.css"))
         self.render_all_md()
-        self.photo_page()
+        self.prepare_judge_preview()
         self.legacy()
         missing = self.home()
-        print(f"문서 사이트 {self.out} (글 {len(self.titles)}개, 사진 {self.photo_count}장, 옛 주소 {len(paths.LEGACY)}개)")
+        print(f"문서 사이트 {self.out} (글 {len(self.titles)}개, 옛 주소 {len(paths.LEGACY)}개)")
         return 1 if missing else 0
 
 

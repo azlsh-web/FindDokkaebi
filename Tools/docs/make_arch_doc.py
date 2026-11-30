@@ -45,7 +45,7 @@ arch = [
     "<tr><td class='k'>엔진</td><td>Unity 6.3 LTS (6000.3.11f1), uGUI + TextMeshPro, Input System. 씬 1개 <code>Assets/Scenes/Game.unity</code></td></tr>"
     "<tr><td class='k'>씬 만들기</td><td>씬은 손으로 만들지 않고 <code>MvpSceneBuilder</code>가 코드로 전부 만들어요 (메뉴 Tools → 찾아라도깨비 → MVP 씬 만들기). 배치를 바꾸려면 이 파일을 고치고 다시 만들기</td></tr>"
     "<tr><td class='k'>화면</td><td>패널 8개 (시작 · 대화 · 관찰 · 그리기 · 판정 · 결과 · 채점표 · 종료) 중 하나만 켜고, 그리기부터 채점표까지 위에 HUD. 화면 기준 1080×1899 = 팀 시안(2248×3952)을 줄인 크기, 시안 픽셀 좌표 그대로 배치</td></tr>"
-    "<tr><td class='k'>판정</td><td>멀티모달 LLM = Google Gemini (<code>gemini-3-flash-preview</code>, 무료 등급 : 한도는 AI Studio 에서 확인). 웹 · 에디터 모두 판정 중계 서버(Cloudflare Worker)를 거쳐요 (키는 서버에만). 프롬프트는 기획서 부록 B 문장 기준 (달라진 점은 <code>Docs/2_제작/결정_기록.md</code>). 실패하면 사탕을 돌려주고 다시 제출</td></tr>"
+    "<tr><td class='k'>판정</td><td>멀티모달 LLM = Google Gemini (<code>gemini-3-flash-preview</code>, 무료 등급 : 한도는 AI Studio 에서 확인). 웹 · 에디터 모두 판정 중계 서버(Cloudflare Worker)를 거쳐요 (키는 서버에만). 프롬프트는 기획서 부록 B 문장 기준 (달라진 점은 <code>Docs/2_제작/결정_기록.md</code>). 실패하면 사탕을 돌려주고 다시 제출. 설정 창의 개발자 모드(<code>DevMode</code>, C-66)를 켜면 AI 를 부르지 않고 기준마다 O · X 를 골라요</td></tr>"
     "<tr><td class='k'>배포</td><td>웹 게임 = GitHub Pages (<code>gh-pages</code> 브랜치), 판정 서버 = <code>Server/judge</code> (wrangler), 코드 = <code>main</code> (보호 브랜치, PR 로 합침)</td></tr></table>",
     "<h2>2. 폴더</h2><pre>"
     "FindDokkaebi/\n"
@@ -53,12 +53,12 @@ arch = [
     "  Assets/Editor/      에디터 도구 : 씬 만들기 · 자동 테스트 · 판정 검사 · 웹 빌드 · 글꼴 굽기\n"
     "  Assets/Data/        단계 데이터 Stage1~5 (.asset, 씬 만들 때 MvpSceneBuilder 가 채움)\n"
     "  Assets/Sprites/     게임 그림 전부 : Background · Characters · Stage1~5(물건 원본 · 조합 그림) · UI(화면 부품). 파일별 연결은 Docs/4_기술/아트_구조.pdf\n"
-    "  (배경)              맨 뒤 Background 한 장 : 시작 BG_Start, 게임 중 BG_Room, 이야기 종료 BG_Picnic. 물건은 그 위에 따로 올려요\n"
+    "  (배경)              맨 뒤 Background 한 장 : 시작 BG_Start, 게임 중 BG_Room, 이야기 종료 BG_Picnic. 물건은 그 위에 따로 올려요. 챕터 선택은 다리 그림(LevelSelect/BG_Level_Select)과 숫자 버튼을 한 묶음으로 덮어요\n"
         "  Assets/Resources/Sound/   소리 파일. 이름이 맞으면 코드 없이 바로 나요 (Sfx)\n"
     "  Assets/Fonts/      Jua(시안 글꼴, 구운 SDF) · Noto Sans KR(없는 기호 대신)\n"
     "  ArtSource/          기획서 그림 · 첨부 사진 원본 (게임에서 안 씀)\n"
     "  Server/judge/       판정 중계 서버 (worker.js · stages.json 게임 프롬프트 · appendix_b.json 부록 B 원문 · wrangler.toml)\n"
-    "  Docs/               읽는 문서 : 기획 · 제작 · 전달 · 기술 · QA와 기록 (안내는 0_시작하기.md)\n"
+    "  Docs/               읽는 문서 : 기획 · 제작 · 전달 · 기술 (안내는 0_시작하기.md)\n"
     "  Tools/docs/         문서를 만드는 스크립트, 받은 아트 ZIP 넣기(apply_art_zip.py), 그림 도구(art_pipeline)\n"
     "  Builds/WebGL/       웹 빌드 결과 (git 에 안 올림)\n"
     "  UserSettings/OpenAI.json   (선택) 판정 서버 주소가 비어 있을 때만 쓰는 OpenAI 키 — git 에 안 올림</pre>",
@@ -71,6 +71,7 @@ arch = [
     "<tr><td><code>ColorMixer</code></td><td>붓 끝 색 : 색을 고르면 물방울이 붓 끝으로 날아가 첨벙하고 색이 바뀜. 4 · 5단계는 물감을 누를 때마다 넣어 섞고(넣은 횟수 표시) · 물감 빼기 (물방울이 물감으로 돌아감). 섞은 색으로 그린 뒤 물감을 누르면 새로 섞기. 넣은 비율로 계산한 색 (Mix)</td><td>섞는 규칙</td></tr>"
     "<tr><td><code>OpenAIJudge</code></td><td>AI 판정 요청 : 판정 서버 주소가 있으면 서버, 없으면 OpenAI.json 키로 OpenAI 직접. 프롬프트(BuildPrompt) = 부록 B 문장 기준 (검은색 단계 = 방망이 프롬프트, 색 단계 = 돗자리 프롬프트, 단계 이름 · 목표 대상 · 특징만 바꿔 넣음) · 응답 JSON 해석(특징별 present)</td><td>프롬프트 · 서버 주소</td></tr>"
     "<tr><td><code>LocalJudge</code></td><td>계산식 판정 (모양 · 색 계산). <b>자동 테스트 전용</b> — 실제 플레이에서는 안 씀</td><td>테스트</td></tr>"
+    "<tr><td><code>DevMode</code> · <code>DevModeToggle</code> · <code>DevJudgePanel</code></td><td>개발자 모드 (C-66) : 로비 · 게임 설정 창의 켜짐/꺼짐 버튼(PlayerPrefs <code>dev_mode</code>). 켜면 판정 화면에 기준마다 O · X 줄과 '결과 보기'가 떠서, 고른 대로 결과로 가요. 자동 테스트 · 녹화(AI 끔)는 영향 없음</td><td>팀 확인용 판정</td></tr>"
     "<tr><td><code>IncenseBurn</code></td><td>향 연출 : 줄기가 타고 불씨 위에 재가 쌓였다 떨어지며 불꽃이 재 위에 얹혀 따라 움직임, 연기, 10초 전 강조. 그림은 아트팀 원본을 <code>Tools/docs/art_pipeline/fit_incense_art.py</code>로 칸에 맞춤</td><td>향 움직임</td></tr>"
     "<tr><td><code>MagnifierPeek</code></td><td>돋보기 : 화면을 어둡게 덮고 렌즈 안에만 그림판 자리에 고정된 원본이 보여요. 렌즈는 손가락을 따라가고 5초 뒤 닫혀요. 남은 시간은 테두리 띠가 줄어들며 보여 줘요 (덮개가 누르기를 받아서 그동안 그릴 수 없음)</td><td>돋보기 연출</td></tr>"
     "<tr><td><code>SimpleAnim</code></td><td>코드로 만든 움직임 전부 : 등장 · 걷기 · 두리번 · 간식 · 물건 착지 · 채점 표시 · 꽃가루 (Kind 하나씩)</td><td>연출</td></tr></table>",
@@ -95,7 +96,7 @@ arch = [
     "<div class='note'>프롬프트를 바꾸면 : 특징 글은 <code>MvpSceneBuilder.CreateStageDataFiles</code>, 프롬프트 틀은 <code>OpenAIJudge.BuildPrompt</code> → 씬 만들기 → 판정 서버 프롬프트 내보내기(<code>Server/judge/stages.json</code>) → <code>Server/judge</code> 에서 <code>npx wrangler deploy</code>. 프롬프트는 서버에 있어서 웹 게임은 다시 빌드하지 않아도 돼요. "
     "서버 키 : 키를 복사한 뒤 <code>Get-Clipboard | npx wrangler secret put GEMINI_API_KEY</code>. 무료 한도는 모델 · 프로젝트마다 달라요 (미국 태평양 시간 자정에 다시 채워짐 : 한국 시간 오후 5시, 서머타임 때는 오후 4시). 모델을 바꾸려면 <code>Server/judge/wrangler.toml</code> 의 <code>GEMINI_MODEL</code> → <code>npx wrangler deploy</code>. 서버는 503 은 다시 시도하고, 429 는 바로 멈춰 Google 의 제한 내용을 보여 줘요. Gemini 가 45초 안에 답하지 않으면 끊어요.</div>"
     "<h3>판정 검증 (기획서 8장 다시 하기)</h3><p>부록 A 그림 4장 + 부록 B 프롬프트 원문(<code>Server/judge/appendix_b.json</code>)으로 그림마다 한 번씩 판정 → 2026-10-27 Gemini 로 4장 모두 기획서 표와 같은 결과. "
-    "입력 그림과 결과 : <code>Docs/5_QA와_기록/보관/기획서8장_판정_재검증.pdf</code>. "
+    "입력 그림과 결과 : 기획서 8장 판정 재검증 보고서 (2026-11-20 지움, git 기록에 있어요). "
     "※ 기획서 8장 돗자리는 십자 네 칸, 게임 3단계 돗자리는 최종 아트대로 위에서부터 색 띠 네 줄이라 프롬프트가 달라요. 게임 1단계 방망이도 최종 아트대로 돌기가 있는 머리 기준이에요.</p>"
     "<div class='note'>자동 플레이 테스트(MvpSelfTest)는 AI 를 부르지 않아요. 화면 흐름을 보려고 판정 결과를 미리 정해서 넣고, 그 결과에 맞는 손그림(HandSketch)을 제출해요.</div>",
     "<h2 class='pb'>5. 화면 만들기 (MvpSceneBuilder)</h2><table>"

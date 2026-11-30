@@ -1,6 +1,8 @@
 # 아트 트리 데이터 : 게임 그림이 어느 화면 · 오브젝트에 들어가고 어디서 왔는지 (3번 · 4번 문서가 같이 써요)
 G9, G10, G11 = "기획서 그림 9", "기획서 그림 10", "기획서 그림 11과 BG_Start의 차이로 오림"
 TEAM, CODEX, CODE, TEMP = "아트팀", "Codex", "코드로 그림", "개발 임시 그림"
+LV = TEAM + " 챕터 선택 화면 그림 (11/30 수령 C-69, 화면 연결 C-70)"
+LU = TEAM + " 챕터 선택 화면 그림 (11/30 수령 C-69). C-70 에서는 쓰지 않기로 함"
 
 # 화면 > 오브젝트 > (파일, 출처). 오브젝트 이름은 Unity Hierarchy 이름이에요.
 TREE = [
@@ -33,13 +35,25 @@ TREE = [
         ("TitleLogo", "UI/Title_Logo", G11 + ", 문구를 지움"),
         ("StartButton", "UI/Common_ButtonCoral", G10),
     ]),
-    ("1-2. 챕터 선택 (로비 씬)", "Lobby/Frame/ChapterScreen", [
-        ("Chapter_1/Picture (소풍 카드 그림)", "UI/Chapter_Picnic", TEAM),
-        ("Chapter_5/Picture (도깨비의 저주 사진)", "Chapter5/Chapter_Forest", CODEX + " 임시 그림 (11/18)"),
-        ("Chapter_2/Picture (비 오는 날 방 정리 사진)", "Chapter2/Chapter_Rain", CODEX + " 임시 그림 (11/18)"),
-        ("Chapter_3/Picture (동생 생일 파티 사진)", "Chapter3/Chapter_Birthday", CODEX + " 임시 그림 (11/18)"),
-        ("Chapter_4/Picture (도깨비 간식 바구니 사진)", "Chapter4/Chapter_Snack", CODEX + " 임시 그림 (11/18)"),
-        ("(지금은 안 씀) 자물쇠", "UI/Chapter_Lock", TEMP + ". 11/18 못 연 챕터를 흑백 사진으로 바꾸며 뺐어요 (재질 UI_Grayscale)"),
+    ("1-2. 챕터 선택 (로비 씬, C-70 다리 그림 + 숫자 버튼)", "Lobby/ChapterPanel/LevelBackground", [
+        ("Picture (물 위 나무 다리, 화면 꽉 채움)", "LevelSelect/BG_Level_Select", TEAM + " (11/30 수령 C-69, 연결 C-70). 왼쪽 가장자리 투명한 검은 줄은 10px 잘라 안 보이게, 원본이 살짝 투명(알파 245)해서 불투명으로 가져옴"),
+        ("Chapter_1/Button (1챕터, 다리 맨 아래)", "LevelSelect/Level_Button_1", LV),
+        ("Chapter_2/Button", "LevelSelect/Level_Button_2", LV),
+        ("Chapter_3/Button", "LevelSelect/Level_Button_3", LV),
+        ("Chapter_4/Button", "LevelSelect/Level_Button_4", LV),
+        ("Chapter_5/Button (5챕터, 등불 쪽 맨 위)", "LevelSelect/Level_Button_5", LV),
+        ("Chapter_1~5/Button/Lock (못 연 챕터만, 버튼은 회색 재질 UI_Grayscale)", "LevelSelect/UI_Lock_Badge", LV),
+        ("(지금은 안 씀) 뒤로 버튼", "LevelSelect/UI_Back_Button", LU),
+        ("(지금은 안 씀) 불꽃 제목 판", "LevelSelect/UI_Flame_Title_Panel", LU),
+        ("(지금은 안 씀) 시작 버튼", "LevelSelect/UI_Start_Button", LU),
+        ("(지금은 안 씀) 예전 자물쇠", "UI/Chapter_Lock", TEMP + ". 11/18 못 연 챕터를 흑백 사진으로 바꾸며 뺐어요"),
+    ]),
+    ("1-3. 챕터 큰 사진 창 (로비 씬, 숫자 버튼을 누르면)", "Lobby/Popup/PopupCard/Photo", [
+        ("1챕터 소풍 사진", "UI/Chapter_Picnic", TEAM),
+        ("2챕터 비 오는 날 방 정리 사진", "Chapter2/Chapter_Rain", CODEX + " 임시 그림 (11/18)"),
+        ("3챕터 동생 생일 파티 사진", "Chapter3/Chapter_Birthday", CODEX + " 임시 그림 (11/18)"),
+        ("4챕터 도깨비 간식 바구니 사진", "Chapter4/Chapter_Snack", CODEX + " 임시 그림 (11/18)"),
+        ("5챕터 도깨비의 저주 사진", "Chapter5/Chapter_Forest", CODEX + " 임시 그림 (11/18)"),
     ]),
     ("2. 대화 + 오프닝 + 건네기", "Frame/DialoguePanel", [
         ("Boy", "Characters/Char_Boy_Normal", TEAM),
@@ -120,6 +134,8 @@ TREE = [
         ("DialoguePanel/WindowFire (2챕터 창밖 도깨비불)", "UI/Magnifier_DokkaebiFire", TEMP + ", 돋보기 시범 도깨비불을 그대로"),
         ("DrawPanel/GuideHighlight/Orbit/Fire_0~2 (1챕터 펜 · 3챕터 색 안내 도깨비불)", "UI/Magnifier_DokkaebiFire", TEMP),
         ("RoomEndPanel/RedEyes (4챕터 창 안 빨간 눈)", "Chapter4/Room_RedEyes", CODE),
+        ("RoomEndPanel/Dokkaebi (4챕터 어색한 웃음 몸)", "Chapter4/Char_Dokkaebi_Awkward", CODEX + " 임시 그림, 붉은 머리 몸을 바탕으로 (11/25, C-64)"),
+        ("RoomEndPanel/Box 얼굴 (4챕터 어색한 웃음)", "Chapter4/Char_DokkaebiFace_Awkward", CODEX + " 임시 그림, 붉은 머리 얼굴을 바탕으로 (11/25, C-64)"),
         ("RoomEndPanel/Boy", "Characters/Char_Boy_Happy", TEAM),
         ("Char_Dokkaebi_Normal (3챕터 주황 머리)", "Characters/Mood/Char_Dokkaebi_Normal_M1", TEMP + ", Char_Dokkaebi_Normal 의 노란 머리 색만 바꿈 (make_dokkaebi_mood.py)"),
         ("Char_Dokkaebi_Normal (4챕터 붉음 머리)", "Characters/Mood/Char_Dokkaebi_Normal_M2", TEMP + ", Char_Dokkaebi_Normal 의 노란 머리 색만 바꿈 (make_dokkaebi_mood.py)"),
@@ -169,12 +185,19 @@ TREE = [
     ("5챕터 · 도깨비의 저주 (codex 임시 그림, 11/18)", "Frame (5챕터)", [
         ("Background (밝은 숲)", "Chapter5/BG_ForestBright", CODEX + " 임시 그림"),
         ("Background (어두운 숲)", "Chapter5/BG_ForestDark", CODEX + " 임시 그림"),
-        ("흑화 도깨비 (빈손)", "Chapter5/Char_Dokkaebi_Dark", CODEX + ", Char_Dokkaebi_NoBat 색을 바꿈"),
-        ("흑화 도깨비 (방망이)", "Chapter5/Char_Dokkaebi_DarkBat", CODEX + ", Char_Dokkaebi_Normal 색을 바꿈"),
+        ("흑화 도깨비 (빈손, 원본 Dokkaebi_EmptyHand)", "Chapter5/Char_Dokkaebi_Dark", TEAM + " 흑화 도깨비, 아트팀 그림으로 교체 (11/30, C-69). 예전 그림과 같은 캔버스로 맞춤 (fit_dark_dokkaebi_art.py)"),
+        ("흑화 도깨비 (방망이, 원본 DarkDokkaebi)", "Chapter5/Char_Dokkaebi_DarkBat", TEAM + " 흑화 도깨비, 아트팀 그림으로 교체 (11/30, C-69). 예전 그림과 같은 캔버스로 맞춤 (fit_dark_dokkaebi_art.py)"),
+        ("JudgePanel/CurseJudge/Dokkaebi (판정 대기 : 쪽지를 들여다봐요, 원본 DarkDokkaebi_Think)", "Chapter5/Char_Dokkaebi_DarkThink", TEAM + " 흑화 도깨비, 아트팀 그림으로 교체 (11/30, C-69). 예전 그림과 같은 캔버스로 맞춤 (fit_dark_dokkaebi_art.py)"),
+        ("ResultPanel/Dokkaebi (결과 : 방망이를 휘둘러요, 원본 DarkDokkaebi_Swing)", "Chapter5/Char_Dokkaebi_DarkSwing", TEAM + " 흑화 도깨비, 아트팀 그림으로 교체 (11/30, C-69). 예전 그림과 같은 캔버스로 맞춤 (fit_dark_dokkaebi_art.py)"),
+        ("DialogueBox/Face (친구 귓속말 얼굴)", "Characters/Char_FriendFace_Normal", "Claude 임시 가공, 친구 원본에서 얼굴만 오림 (11/23)"),
         ("DialoguePanel/Friend (영혼을 빼앗긴 친구)", "Chapter5/Char_Friend_Spirit", CODEX + ", Friend_Original 을 흐리게"),
         ("HUD/HeartGroup/Heart_0~2 (도깨비 하트)", "Chapter5/HUD_Heart", CODEX + " 임시 그림"),
         ("CurseEndPanel/Silhouette (게임오버)", "Chapter5/GameOver_Silhouette", CODEX + " 임시 그림"),
-        ("ScareOverlay/Face (점프스케어)", "Chapter5/Scare_Face", CODEX + " 임시 그림"),
+        ("DrawPanel/JamOverlay/Fire_0~2/Flame (그리기 방해 붉은 도깨비불)", "Chapter5/Jam_RedFire", "Claude 임시 가공, 푸른 도깨비불의 파란 부분만 붉게 (C-68, 11/25)"),
+        ("ScareOverlay/Face (점프스케어)", "Chapter5/Scare_Face", CODEX + ", 흑화 얼굴(아트팀 얼굴 색 바꿈)을 바탕으로 무서운 표정 (B3, 11/23)"),
+        ("DialogueBox/Face (흑화 도깨비 · 보통)", "Chapter5/Char_DokkaebiFace_Normal_Dark", TEAM + " 흑화 몸 그림(DarkDokkaebi)에서 얼굴을 오림, 아트팀 그림으로 교체 (11/30, C-69)"),
+        ("DialogueBox/Face (흑화 도깨비 · 뿌듯)", "Chapter5/Char_DokkaebiFace_Proud_Dark", TEAM + " 흑화 몸 그림(Dokkaebi_EmptyHand)에서 얼굴을 오림, 아트팀 그림으로 교체 (11/30, C-69)"),
+        ("DialogueBox/Face (흑화 도깨비 · 놀림)", "Chapter5/Char_DokkaebiFace_Tease_Dark", TEAM + " 흑화 몸 그림(DarkDokkaebi_Swing)에서 얼굴을 오림, 아트팀 그림으로 교체 (11/30, C-69)"),
         ("1챕터 방망이 오답 2 (나무 숟가락)", "Chapter5/Ch1_Bat_Wrong2", CODEX + " 임시 그림"),
         ("1챕터 방망이 오답 3 (당근)", "Chapter5/Ch1_Bat_Wrong3", CODEX + " 임시 그림"),
         ("Jipsin Original", "Chapter5/Ch5_Jipsin_Original", CODEX + " 임시 그림"),
@@ -204,6 +227,27 @@ TREE = [
     ]),
 ]
 
+
+def _judge_variant_rows():
+    """판정 O/X 조합별 오답 그림 (C-57). 목록은 ArtSource/JudgeVariants/manifest.json 에서 읽어요."""
+    import json, os
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "ArtSource", "JudgeVariants", "manifest.json")
+    if not os.path.exists(path):
+        return []
+    rows = []
+    for item in json.load(open(path, encoding="utf-8"))["items"]:
+        for v in item["variants"]:
+            name = os.path.basename(v["file"])[:-4]
+            if v.get("exists") and v.get("status") != "original" and "_Wrong_" in name:
+                folder = os.path.basename(os.path.dirname(v["file"]))
+                rows.append((f"{item['item']} 판정 {v['mask']}", f"{folder}/{name}", CODEX + " 임시 그림 (판정 조합별, C-57)"))
+    return rows
+
+
+_rows = _judge_variant_rows()
+if _rows:
+    TREE.append(("판정 조합별 오답 그림 (C-57)", "ResultPanel/ReturnedItem", _rows))
+
 STAGES = [
     ("1단계 방망이", "Stage1_Bat", "Bat", 1, "대파", TEAM),
     ("2단계 가방", "Stage2_Bag", "Bag", 2, "항아리", TEAM),
@@ -212,7 +256,8 @@ STAGES = [
     ("5단계 친구", "Stage5_Friend", "Friend", 5, "허수아비", "기획서 그림 19 캐릭터 시트"),
 ]
 
-# 아트팀에 요청하는 그림. 4번 문서(make_art_request.py)와 apply_art_zip.py 가 같이 써요.
+# 옛 종이 그림 ZIP의 검사 규격 (apply_art_zip.py 호환용). 모두 수령했어요.
+# 현재 팀 요청과 수령 상태는 request_data.py에서 관리해요.
 #   (파일, 폴더, 묶음, 크기, 자리, 그려 줄 내용)
 #   이전 요청 9장(소풍 배경, 향과 촛대, 도깨비 얼굴 3장)은 모두 받아서 넣었어요 (2026-11-08).
 REQUEST = [

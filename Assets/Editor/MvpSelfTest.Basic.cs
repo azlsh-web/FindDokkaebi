@@ -19,12 +19,30 @@ static partial class MvpSelfTest
         group = "logic";
         Add(0f, "효과음 파일", () =>
         {
-            // Sfx 의 효과음 이름마다 Resources/Sound 에 파일이 있어야 해요 (배경음은 아직 없어서 빼요)
+            // Sfx 의 효과음 · 배경음 이름마다 Resources/Sound 에 파일이 있어야 해요
             foreach (FieldInfo f in typeof(Sfx).GetFields(BindingFlags.Public | BindingFlags.Static))
             {
-                if (!(f.GetValue(null) is string name) || !name.StartsWith("sfx_")) continue;
-                Check(Resources.Load<AudioClip>("Sound/" + name) != null, "효과음 " + name);
+                if (!(f.GetValue(null) is string name) || !(name.StartsWith("sfx_") || name.StartsWith("bgm_") || name.StartsWith("amb_"))) continue;
+                Check(Resources.Load<AudioClip>("Sound/" + name) != null, (name.StartsWith("bgm_") ? "배경음 " : name.StartsWith("amb_") ? "환경음 " : "효과음 ") + name);
             }
+        });
+        Add(0f, "글꼴에 게임 글자가 다 있다", () =>
+        {
+            // 대사 · 물건 이름을 바꾸고 글꼴을 다시 굽지 않으면, 빠진 글자만 예비 글꼴(Noto)로 보여 깨져 보여요.
+            // Jua 에 있는 글자인데 구운 글꼴에 없으면 실패 → [Tools → 찾아라도깨비 → 글꼴 굽기 (Jua)]
+            var fa = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(MvpFontBake.AssetPath);
+            var ttf = AssetDatabase.LoadAssetAtPath<Font>(MvpFontBake.TtfPath);
+            Check(fa != null && ttf != null, "Jua 글꼴 파일");
+            if (fa == null || ttf == null) return;
+            UnityEngine.TextCore.LowLevel.FontEngine.LoadFontFace(ttf);
+            var baked = new HashSet<uint>();
+            foreach (var ch in fa.characterTable) baked.Add(ch.unicode);
+            string missing = "";
+            foreach (char c in MvpFontBake.CollectChars())
+                if (!baked.Contains(c) && UnityEngine.TextCore.LowLevel.FontEngine.TryGetGlyphWithUnicodeValue(c, UnityEngine.TextCore.LowLevel.GlyphLoadFlags.LOAD_NO_BITMAP, out var g) && g.index != 0)
+                    missing += c;
+            Check(missing.Length == 0, missing.Length == 0 ? "게임 글자가 모두 Jua 글꼴에 구워져 있다"
+                                                           : $"Jua 글꼴에 안 구운 글자 {missing.Length}개 : {(missing.Length > 40 ? missing.Substring(0, 40) + "…" : missing)}");
         });
         Add(1.0f, "기본 함수", () =>
         {
@@ -39,9 +57,9 @@ static partial class MvpSelfTest
                 string prompt = OpenAIJudge.BuildPrompt(s);
                 bool all = s.features.Length == 1;      // 1챕터는 물건마다 형태 하나
                 foreach (Feature f in s.features) all &= prompt.Contains("featureId: " + f.id);
-                all &= s.wrongSprites.Length == 3;      // 오답 그림 3장 (사탕이 3개라 3번까지 틀려요)
+                all &= s.wrongSprites.Length == 1;      // 형태 하나라 정답 또는 전체 오답뿐이에요.
                 for (int i = 0; i < s.wrongSprites.Length; i++) all &= s.wrongSprites[i] != null;
-                Check(all && s.originalSprite != null, $"{s.Title} 데이터 (그림 + 특징 1개 + 오답 3장 + 프롬프트)");
+                Check(all && s.originalSprite != null, $"{s.Title} 데이터 (그림 + 특징 1개 + 전체 오답 1장 + 프롬프트)");
             }
             // 5챕터 : 단계마다 요청 물건 · 맞설 물건 한 쌍
             ChapterData curse = ChapterOf(5);
@@ -64,16 +82,45 @@ static partial class MvpSelfTest
                 if (ok)
                     foreach (StageData it in c.items)
                     {
-                        ok &= it != null && it.originalSprite != null && it.features.Length == (n == 2 ? 2 : 3) && it.wrongSprites.Length == 3;
+                        ok &= it != null && it.originalSprite != null && it.features.Length == (n == 2 ? 2 : 3)
+                              && it.wrongSprites.Length == (n == 2 ? 3 : 7);
                         if (ok) foreach (Sprite w in it.wrongSprites) ok &= w != null;
                         ok &= it.ServerStageKey.StartsWith($"room-{n}-");
                     }
-                Check(ok, $"{n}챕터 데이터 (물건 3개 + 그림 + 특징 {(n == 2 ? 2 : 3)}개 + 오답 3칸 + 서버 이름 room-{n}-N)");
+                Check(ok, $"{n}챕터 데이터 (물건 3개 + 특징 {(n == 2 ? 2 : 3)}개 + 모든 O/X 조합 그림 + 서버 이름 room-{n}-N)");
             }
             ChapterData c2 = ChapterOf(2), c3 = ChapterOf(3), c4 = ChapterOf(4);
             Check(c2 != null && c2.penMode == ColorMode.BlackOnly && c2.guide == ChapterGuide.Magnifier && c2.windowFire, "2챕터 : 검정 펜, 돋보기 안내, 창밖 도깨비불");
-            Check(c3 != null && c3.penMode == ColorMode.MixFree && c3.guide == ChapterGuide.Mix && c3.dokkaebiMood == 1, "3챕터 : 섞기 펜, 색 안내, 주황 머리");
-            Check(c4 != null && c4.candies == 0 && !c4.CanRetry && c4.guide == ChapterGuide.None && c4.dokkaebiMood == 2 && c4.endEyes, "4챕터 : 사탕 0개, 안내 없음, 붉은 머리, 끝에 빨간 눈");
+            Check(c3 != null && c3.penMode == ColorMode.Primaries && c3.guide == ChapterGuide.Mix && c3.dokkaebiMood == 1, "3챕터 : 삼원색 선택, 색 안내, 주황 머리");
+            Check(c4 != null && c4.penMode == ColorMode.MixTwo && c4.candies == 0 && !c4.CanRetry && c4.guide == ChapterGuide.None && c4.dokkaebiMood == 2 && c4.endEyes, "4챕터 : 두 색 혼합, 사탕 0개, 안내 없음, 붉은 머리, 끝에 빨간 눈");
+        });
+        Add(0.1f, "모든 판정 조합의 그림 연결", () =>
+        {
+            // 배열 인덱스가 아니라 파일의 O/X 이름과 비교해 뒤바뀐 연결을 잡아요.
+            string[][] masks = {
+                new[] { "O", "X" },
+                new[] { "OO", "OX", "XO", "XX" },
+                new[] { "OOO", "OOX", "OXO", "OXX", "XOO", "XOX", "XXO", "XXX" }
+            };
+            string[] legacy = { "Bat_Wrong_X", "Bag_Wrong_XX", "Mat_Wrong_XXX", "Gimbap_Wrong_XXXX", "Friend_Wrong_XXXXX" };
+            for (int chapterNumber = 1; chapterNumber <= 5; chapterNumber++)
+            {
+                ChapterData c = ChapterOf(chapterNumber);
+                StageData[] items = chapterNumber == 5 ? c.counterItems : c.items;
+                for (int item = 0; item < items.Length; item++)
+                {
+                    StageData stage = items[item];
+                    foreach (string mask in masks[stage.features.Length - 1])
+                    {
+                        bool[] present = System.Array.ConvertAll(mask.ToCharArray(), x => x == 'O');
+                        Sprite sprite = stage.SpriteFor(present);
+                        string expected = mask.IndexOf('X') < 0 ? stage.originalSprite.name
+                                        : chapterNumber == 1 ? legacy[item] : stage.name + "_Wrong_" + mask;
+                        Check(sprite != null && sprite.name == expected, $"{stage.name} {mask} → {expected}");
+                    }
+                }
+            }
+            Check(ChapterOf(5).penMode == ColorMode.MixFree, "5챕터는 세 색 혼합");
         });
     }
 
@@ -126,7 +173,42 @@ static partial class MvpSelfTest
             Check(inBuild.Count > 0 && inBuild[0] == ChapterSelect.LobbyScene, "로비 씬이 맨 앞 (처음 열리는 씬)");
             Check(Progress.IsOpen(1) && Progress.IsOpen(2) == Progress.IsCleared(1) && Progress.IsOpen(5) == Progress.IsCleared(4), "앞 챕터를 깨야 다음 챕터가 열린다");
             var lobbyMgr = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/UI_Grayscale.mat");
-            Check(lobbyMgr != null && lobbyMgr.shader != null && lobbyMgr.shader.name == "FindDokkaebi/UI Grayscale", "못 연 챕터 사진을 흑백으로 그리는 재질이 있다");
+            Check(lobbyMgr != null && lobbyMgr.shader != null && lobbyMgr.shader.name == "FindDokkaebi/UI Grayscale", "못 연 챕터 버튼을 회색으로 그리는 재질이 있다");
+        });
+        // 챕터 선택 화면 (C-70) : 다리 그림 배경 + 숫자 버튼 5개 + 잠금 표시, 설정 창에 "챕터 모두 열기". 씬 파일 글자로 확인해요 (Play 중에도 돌아요)
+        Add(0.1f, "챕터 선택 그림", () =>
+        {
+            string scene = File.Exists("Assets/Scenes/Lobby.unity") ? File.ReadAllText("Assets/Scenes/Lobby.unity") : "";
+            bool Uses(string sprite) => scene.Contains("guid: " + AssetDatabase.AssetPathToGUID("Assets/Sprites/" + sprite));
+            Check(Uses("LevelSelect/BG_Level_Select.png") && !Uses("Background/BG_Room.png"), "챕터 선택 배경은 아트팀 다리 그림 (방 배경 안 씀)");
+            bool buttons = true;
+            for (int n = 1; n <= 5; n++) buttons &= Uses($"LevelSelect/Level_Button_{n}.png") && scene.Contains($"m_Name: Chapter_{n}");
+            Check(buttons, "숫자 버튼 1 ~ 5 가 씬에 있다");
+            Check(Uses("LevelSelect/UI_Lock_Badge.png") && scene.Contains("m_Name: Lock"), "못 연 챕터에 얹을 잠금 표시가 있다");
+            Check(scene.Contains("m_Name: AllChaptersButton") && scene.Contains("m_Name: DevModeButton"), "설정 창에 개발자 모드 · 챕터 모두 열기 버튼이 있다");
+            Check(scene.Contains("m_MethodName: RefreshChapters"), "챕터 모두 열기를 누르면 뒤의 버튼 색 · 잠금 표시를 바로 바꾼다");
+            var bgImporter = AssetImporter.GetAtPath("Assets/Sprites/LevelSelect/BG_Level_Select.png") as TextureImporter;
+            Check(bgImporter != null && bgImporter.maxTextureSize >= 4096, "다리 그림은 흐려지지 않게 4096 까지 가져온다");
+            Check(bgImporter != null && bgImporter.alphaSource == TextureImporterAlphaSource.None, "다리 그림은 불투명 (원본의 살짝 투명한 곳으로 시작 화면이 비치지 않게)");
+        });
+        Add(0.1f, "챕터 모두 열기", () =>
+        {
+            bool before = Progress.AllOpen;
+            try
+            {
+                Progress.ResetAll();        // 끝나면 RestoreProgress 가 원래 진행으로 돌려놔요
+                Progress.AllOpen = false;
+                Check(Progress.CanEnter(1) && !Progress.CanEnter(2) && !Progress.CanEnter(5), "꺼짐 : 아무것도 안 깼으면 1챕터만 열린다");
+                Progress.AllOpen = true;
+                bool all = true;
+                for (int n = 1; n <= 5; n++) all &= Progress.CanEnter(n);
+                Check(all && PlayerPrefs.GetInt("chapters_all_open") == 1, "켜짐 : 5챕터까지 모두 열리고 저장된다");
+                Check(!Progress.IsOpen(2) && !Progress.IsCleared(1), "켜도 깬 기록(진행도)은 그대로다");
+                Check(!Progress.CanEnter(0) && !Progress.CanEnter(6), "없는 챕터는 열리지 않는다");
+                Progress.AllOpen = false;
+                Check(!Progress.CanEnter(2), "끄면 원래 진행도대로 돌아간다");
+            }
+            finally { Progress.AllOpen = before; }
         });
     }
 

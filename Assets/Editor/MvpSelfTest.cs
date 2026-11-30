@@ -22,14 +22,14 @@ using Object = UnityEngine.Object;
 //   - 또는 flag 파일에 그룹 이름을 적어요 (예: stage3 ending). 비어 있으면 전체예요.
 //   logic  : 조사 · 색 섞기 · 단계 데이터         judge  : 손그림 판정
 //            (이 둘만 고르면 Play 에 들어가지 않아요)
-//   lobby  : 로비 씬 파일이 빌드에 들어 있는지 (Play 에 들어가지 않아요)
+//   lobby  : 로비 씬 파일이 빌드에 들어 있는지 · 챕터 선택 그림 · 챕터 모두 열기 (Play 에 들어가지 않아요)
 //   start  : 게임 시작 · 설정 창 · 대사 줄바꿈
 //   stage1 ~ stage5 : 1챕터의 물건 1 ~ 5 의 화면 흐름
 //   ending : 1챕터 이야기 종료 · 방망이를 못 찾은 경우
 //   chapter2 : 2챕터 (방 시작 장면 · 창밖 도깨비불 · 돋보기 시범 · 검정 펜 · 무료 돋보기 · 방 끝 장면 · 3챕터 열림)
 //   chapter3 : 3챕터 (주황 머리 도깨비 · 색 안내 · 섞기 펜)
 //   chapter4 : 4챕터 (사탕 0개 · 쪽지만 건네기 · 틀리면 바로 채점표 · 끝 독백과 빨간 눈)
-//   chapter5 : 5챕터 (고르기 → 맞설 물건 성공 하트 -1 → 요청 물건 두 번 실패 게임오버 → 하트 0 해피 엔딩)
+//   chapter5 : 5챕터 (고르기 → 맞설 물건 성공 → 요청 물건 하트 -1 → 맞설 물건 실패 하트 -1 → 하트 0 게임오버 → 3단계 해피 엔딩)
 //   물건이나 엔딩만 돌릴 때는 앞 물건을 건너뛰고 그 자리에서 시작해요 (EntryStep).
 //
 // 하는 일
@@ -67,6 +67,7 @@ static partial class MvpSelfTest
     const string OutDir = "Temp/SelfTest";
     const string RunningKey = "MvpSelfTest.Running";
     const string GroupsKey = "MvpSelfTest.Groups";
+    internal const float PeekSpeed = 4f;     // 돋보기 시간 빨리 감기 배수 (5초 → 1.25초)
     static readonly string[] AllGroups = { "logic", "judge", "lobby", "start", "stage1", "stage2", "stage3", "stage4", "stage5", "ending", "chapter2", "chapter3", "chapter4", "chapter5" };
     const string ProgressKey = "MvpSelfTest.Progress";
 
@@ -207,6 +208,7 @@ static partial class MvpSelfTest
     static void Begin(string[] groups)
     {
         OpenAIJudge.DisableAI = true;  // 테스트에서는 AI 를 부르지 않음 (요금 X)
+        MagnifierPeek.TestSpeed = PeekSpeed;   // 돋보기 5초를 빨리 감아요 (실제 게임은 그대로)
         report.Clear();
         failCount = 0;
         shotCount = 0;
@@ -250,7 +252,7 @@ static partial class MvpSelfTest
                 var hidden = BindingFlags.NonPublic | BindingFlags.Instance;
                 var items = (Sprite[])typeof(GameManager).GetField("itemsFound", hidden).GetValue(Gm());
                 for (int i = 0; i < stages.Length; i++)
-                    items[i] = i == 1 ? stages[i].WrongSpriteFor(3) : stages[i].originalSprite;
+                    items[i] = i == 1 ? stages[i].AllWrongSprite : stages[i].originalSprite;
                 SetPrivate(Gm(), "stageIndex", stages.Length - 1);
                 Gm().NextStage();
             }
@@ -340,6 +342,7 @@ static partial class MvpSelfTest
         EditorApplication.update -= Tick;
         Application.logMessageReceived -= OnLog;
         OpenAIJudge.DisableAI = false;
+        MagnifierPeek.TestSpeed = 1f;
         LocalJudge.TestOverride = null;
         pending = null;
         RestoreProgress();

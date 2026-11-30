@@ -25,13 +25,15 @@ public partial class GameManager
         timerGroup.SetActive(false);
         backgroundImage.sprite = PlayBackground;
         UpdateSnacks();
-        Sfx.Bgm(Sfx.BgmRoom);
+        Sfx.Bgm(IsCurse && dark ? Sfx.BgmCurse : RoomBgm);
+        Sfx.Ambient(chapter != null && chapter.number == 2 ? Sfx.AmbRain : null);     // 2챕터는 내내 비가 와요 (C-65)
 
         giveNote.SetActive(false);
         giveSnackOut.gameObject.SetActive(false);
         dialogueBoy.gameObject.SetActive(true);
         dialogueDokkaebi.SetActive(false);
-        dialogueDokkaebi.GetComponent<SimpleAnim>().enabled = true;     // 대화에서는 도깨비가 걸어 들어와요
+        // 대화에서는 도깨비가 걸어 들어와요. 5챕터 2단계부터는 계속 맞서 있으니 제자리에 그대로 (C5)
+        dialogueDokkaebi.GetComponent<SimpleAnim>().enabled = !(IsCurse && index > 0);
         dialogueDokkaebiImage.sprite = DokkaebiSprite();
         ShowFriend();
         ShowPanel(dialoguePanel);
@@ -56,10 +58,13 @@ public partial class GameManager
         if (IsCurse && stageIndex == 0 && !dark && dialogueLine >= GameScript.CurseDarkFrom)
         {
             dark = true;
-            backgroundImage.sprite = PlayBackground;
-            dialogueDokkaebiImage.sprite = DokkaebiSprite();
+            ApplyDarkFaces();
             UpdateSnacks();
             Sfx.Play(Sfx.Fail);
+            Sfx.Bgm(Sfx.BgmCurse);                   // 흑화하는 순간 음악도 어두워져요 (D1)
+            // 그림은 바로 바꾸지 않고, 부르르 떨며 1초 동안 번지듯 바꿔요 (C1)
+            if (darkRoutine != null) StopCoroutine(darkRoutine);
+            darkRoutine = StartCoroutine(DarkTransition());
         }
 
         opening = AloneAt(dialogueLine);
@@ -80,8 +85,9 @@ public partial class GameManager
         }
 
         bool dokkaebiTalks = line.face == GameScript.Face.Dokkaebi;
+        bool friendTalks = line.face == GameScript.Face.Friend;
         dialogueBoyAnim.Play(line.face == GameScript.Face.BoySurprised ? SimpleAnim.Kind.Shake
-                             : dokkaebiTalks ? SimpleAnim.Kind.None : SimpleAnim.Kind.Gentle);
+                             : dokkaebiTalks || friendTalks ? SimpleAnim.Kind.None : SimpleAnim.Kind.Gentle);
         if (dialogueDokkaebi.activeSelf)
             dialogueDokkaebiAnim.Play(dokkaebiTalks ? SimpleAnim.Kind.Gentle : SimpleAnim.Kind.None);
     }
@@ -158,7 +164,7 @@ public partial class GameManager
         }
     }
 
-    // 5챕터 친구 : 화면에 세워 둬요. 요청 물건을 틀리면 영혼을 빼앗겨 흐려져요
+    // 5챕터 친구 : 화면에 세워 둬요. 하트를 다 잃으면 영혼을 빼앗겨 흐려져요
     void ShowFriend()
     {
         dialogueFriend.gameObject.SetActive(IsCurse);
@@ -170,20 +176,27 @@ public partial class GameManager
     void ShowChoose()
     {
         state = State.Dialogue;
+        hud.SetActive(false);
+        timerGroup.SetActive(false);
+        jamOverlay.SetActive(false);
+        magnifierPeek.Stop();
+        backgroundImage.sprite = PlayBackground;
         leftIsCounter = Random.value < 0.5f;
         chooseImages[0].sprite = (leftIsCounter ? chapter.counterItems[stageIndex] : stages[stageIndex]).originalSprite;
         chooseImages[1].sprite = (leftIsCounter ? stages[stageIndex] : chapter.counterItems[stageIndex]).originalSprite;
         ShowPanel(choosePanel);
     }
 
-    /// <summary>[버튼] 고르기 : 0 왼쪽, 1 오른쪽 그림. 고른 물건을 떠올리고 그려요</summary>
+    /// <summary>[버튼] 고르기 : 0 왼쪽, 1 오른쪽 그림.
+    /// 맞설 물건은 떠올리고 그려요. 요청 물건은 그리지 않고 바로 도깨비가 가져가며 하트 -1 (TakeRequest)</summary>
     public void ChooseItem(int side)
     {
         if (!IsCurse || !choosePanel.activeSelf) return;
         Sfx.Play(Sfx.Tap);
         chosenCounter = (side == 0) == leftIsCounter;
         chosen = chosenCounter ? chapter.counterItems[stageIndex] : stages[stageIndex];
-        StartObserve();
+        if (chosenCounter) StartObserve();
+        else TakeRequest();
     }
 
     /// <summary>[화면 터치] 대사 넘기기 → 떠올리기. 건네기 중이면 건네기를 이어 가요</summary>

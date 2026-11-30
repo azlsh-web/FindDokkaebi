@@ -82,6 +82,7 @@ public static partial class MvpSceneBuilder
         Sprite boyHappy = LoadSprite("Characters/Char_Boy_Happy.png");
         Sprite faceHappy = LoadSprite("Characters/Char_BoyFace_Happy.png");
         Sprite faceSurprised = LoadSprite("Characters/Char_BoyFace_Surprised.png");
+        Sprite faceFriend = LoadSprite("Characters/Char_FriendFace_Normal.png");        // 5챕터 친구 귓속말 (임시 : 친구 원본에서 얼굴만)
         Sprite faceNormal = LoadSprite("Characters/Char_BoyFace_Normal.png");           // 물건 생김새를 차분히 설명할 때
         Sprite faceSad = LoadSprite("Characters/Char_BoyFace_Sad.png");                 // 틀렸을 때 · 간식이 떨어졌을 때
         Sprite dokkaebi = LoadSprite("Characters/Char_Dokkaebi_Normal.png");
@@ -156,11 +157,13 @@ public static partial class MvpSceneBuilder
 
         // ── HUD (게임 중에만 보임) : 위 줄에 돋보기 · 사탕 · 일시정지, 오른쪽 긴 향 ──
         //   좌표는 시안 그림(2248x3952) 픽셀 그대로 적고, PlaceM 이 화면(1080x1899) 크기로 바꿔요.
+        //   위 줄 칸은 화면 y 0 ~ 200 이고, 돋보기(몸통) · 사탕 · 하트 · 톱니는 보이는 그림의 가운데를 y 100 에 맞춰요 (11/23).
+        //   그림마다 투명 여백이 달라서 상자 숫자는 서로 달라요. 로비 톱니(LobbySceneBuilder)도 같은 높이예요.
         var hud = NewEmpty("HUD", canvas);
         // 오른쪽 위 톱니 : 소리 설정 창 (시작 · 챕터 화면에도 같은 자리에 있어요)
         Button SettingsButton(Transform parent)
         {
-            var img = TeamImage("SettingsButton", parent, T("HUD_SettingsButton"), 1880, 112, 2108, 344);
+            var img = TeamImage("SettingsButton", parent, T("HUD_SettingsButton"), 1880, 93, 2108, 325);
             img.preserveAspect = true;
             img.raycastTarget = true;
             return img.gameObject.AddComponent<Button>();
@@ -171,7 +174,7 @@ public static partial class MvpSceneBuilder
         // 위 줄 : 돋보기 (오른쪽 아래에 쓸 수 있는 횟수) | 사탕 3개 | 일시정지. 사탕은 단계마다 새로 받아요.
         //   쓴 사탕은 왼쪽부터 흐려지고, 돋보기를 다 쓰면 숫자가 사라지고 흐려져요 (GameManager.UpdateSnacks)
         // 돋보기는 화면 모서리에서 조금 띄워요 (콩콩 뛰거나 도깨비불이 돌아도 화면 안에 있게)
-        var magImg = TeamImage("MagnifierButton", hud, T("Magnifier_Icon"), 207, 119, 417, 367);
+        var magImg = TeamImage("MagnifierButton", hud, T("Magnifier_Icon"), 207, 84, 417, 332);
         magImg.preserveAspect = true;
         magImg.raycastTarget = true;
         var magnifierButton = magImg.gameObject.AddComponent<Button>();
@@ -179,7 +182,7 @@ public static partial class MvpSceneBuilder
         magColors.disabledColor = new Color(0.8f, 0.8f, 0.8f, 0.45f);    // 다 쓰면 흐리게
         magnifierButton.colors = magColors;
         // 쓸 수 있는 횟수 : 돋보기 오른쪽 아래의 코랄 동그라미 숫자 (떠올리기 숫자와 같은 모양)
-        var magBadge = TeamImage("MagnifierBadge", hud, circleSprite, 349, 277, 459, 387);
+        var magBadge = TeamImage("MagnifierBadge", hud, circleSprite, 349, 242, 459, 352);
         magBadge.color = OutlineColor;
         var magBadgeFill = NewImage("Fill", magBadge.transform, new Color32(242, 119, 107, 255));
         magBadgeFill.sprite = circleSprite;
@@ -190,7 +193,7 @@ public static partial class MvpSceneBuilder
         magBadgeText.color = Color.white;
         // 무료 돋보기를 받으면 반짝 (켤 때마다 처음부터)
         var magSparkles = NewEmpty("MagnifierSparkles", hud);
-        float[][] magSparkXY = { new float[] { 183, 135, 60, 0f }, new float[] { 407, 165, 44, 0.25f }, new float[] { 140, 290, 46, 0.5f } };
+        float[][] magSparkXY = { new float[] { 183, 100, 60, 0f }, new float[] { 407, 130, 44, 0.25f }, new float[] { 140, 255, 46, 0.5f } };
         foreach (float[] sp in magSparkXY)
         {
             var spark = TeamImage("Spark", magSparkles, circleSprite, sp[0], sp[1], sp[0] + sp[2], sp[1] + sp[2]);
@@ -209,7 +212,7 @@ public static partial class MvpSceneBuilder
             for (int i = 0; i < PerStage; i++)
             {
                 float x = x0 + i * step;
-                icons[i] = TeamImage($"{item}_{i}", parent, sprite, x, 132, x + w, 324);
+                icons[i] = TeamImage($"{item}_{i}", parent, sprite, x, 157, x + w, 349);
                 icons[i].preserveAspect = true;
                 float distance = Mathf.Abs(x + w * 0.5f - fromX) * K;
                 float delay = (rightFirst ? PerStage - 1 - i : i) * 0.14f;
@@ -223,7 +226,7 @@ public static partial class MvpSceneBuilder
         // 푸른 도깨비불 세 개가 돋보기 둘레를 빙글빙글 돌아요 (GameManager 가 돌려요). 가운데 = 돋보기 가운데
         var fireOrbit = new GameObject("Orbit", typeof(RectTransform));
         fireOrbit.transform.SetParent(magHighlight, false);
-        PlaceM((RectTransform)fireOrbit.transform, 312, 243, 312, 243);
+        PlaceM((RectTransform)fireOrbit.transform, 312, 208, 312, 208);
         var magFires = DokkaebiFires(fireOrbit.transform, 84f);
         magHighlight.SetAsLastSibling();
         magImg.transform.SetAsLastSibling();
@@ -755,6 +758,30 @@ public static partial class MvpSceneBuilder
         Anchor(dust.rectTransform, 0.2f, 0f, new Vector2(0, 54), new Vector2(78, 78));
         Anim(dust.gameObject, SimpleAnim.Kind.Dust, 1.2f, 0f, 24f);
 
+        // 개발자 모드 판정 창 (C-66) : 기준마다 O · X 를 누르고 "결과 보기". 개발자 모드가 꺼져 있으면 안 나와요
+        var devCard = NewCard("DevJudge", judgeP, new Vector2(0, 860), new Vector2(960, 900));
+        NewText("Title", devCard, "개발자 모드", 46, new Vector2(0, 40), new Vector2(880, 80), bold: true);
+        var devJudge = devCard.gameObject.AddComponent<DevJudgePanel>();
+        var devRows = new Image[5];
+        var devRowTexts = new TMP_Text[5];
+        for (int i = 0; i < 5; i++)
+        {
+            var row = NewButton("Row" + i, devCard, "", new Vector2(0, 150 + i * 125), new Vector2(860, 105));
+            devRows[i] = row.GetComponent<Image>();
+            devRowTexts[i] = row.transform.Find("Label").GetComponent<TMP_Text>();
+            UnityEventTools.AddIntPersistentListener(row.onClick, devJudge.RowTap, i);
+        }
+        var devConfirm = NewButton("ConfirmButton", devCard, "결과 보기", new Vector2(0, 775), new Vector2(420, 100), primary: false);
+        UnityEventTools.AddPersistentListener(devConfirm.onClick, devJudge.Confirm);
+        var devSo = new SerializedObject(devJudge);
+        SetArray(devSo, "rows", devRows);
+        SetArray(devSo, "rowTexts", devRowTexts);
+        Set(devSo, "onSprite", pillCoral);
+        Set(devSo, "offSprite", pillCream);
+        Set(devSo, "confirm", (RectTransform)devConfirm.transform);
+        devSo.ApplyModifiedPropertiesWithoutUndo();
+        devCard.gameObject.SetActive(false);
+
         // ── 6. 결과 화면 : 물건은 바닥에, 대사를 누르면 순서대로 ──
         var result = NewPanel("ResultPanel", canvas);
         var itemShadow = MImage("ItemShadow", result, T("Common_SoftPuff"), 165, 462, 160, 24);
@@ -763,6 +790,22 @@ public static partial class MvpSceneBuilder
         var resultItem = MImage("ReturnedItem", result, null, 130, 256, 220, 220);
         PivotBottom(resultItem.rectTransform);
         Anim(resultItem.gameObject, SimpleAnim.Kind.Pop, 0.6f, 0f, 0f);
+        // 5챕터 : 내 쪽지가 빛나다 번쩍 하며 물건으로 바뀌어요 (GameManager.NoteToItem). 물건 자리 가운데에
+        var curseNoteGo = NewEmpty("CurseNote", result);
+        M((RectTransform)curseNoteGo, 170, 286, 140, 165);
+        var curseNoteGlowImg = NewImage("Glow", curseNoteGo, new Color32(255, 214, 102, 210));
+        curseNoteGlowImg.sprite = T("Common_SoftPuff");
+        curseNoteGlowImg.raycastTarget = false;
+        Stretch(curseNoteGlowImg.rectTransform, -30f);
+        var curseNotePaper = NewPaper("Paper", curseNoteGo, "Draw_Paper");
+        curseNotePaper.raycastTarget = false;
+        Stretch(curseNotePaper.rectTransform);
+        var curseNoteDrawingGo = new GameObject("Drawing", typeof(RectTransform), typeof(RawImage));
+        curseNoteDrawingGo.transform.SetParent(curseNoteGo, false);
+        var curseNoteDrawingImg = curseNoteDrawingGo.GetComponent<RawImage>();
+        curseNoteDrawingImg.raycastTarget = false;
+        Stretch(curseNoteDrawingImg.rectTransform, 8f);
+        curseNoteGo.gameObject.SetActive(false);
         var sparkles = NewEmpty("Sparkles", result);
         float[][] sparkleXY = { new float[] { 150, 262, 22, 0.3f }, new float[] { 326, 286, 16, 0.7f }, new float[] { 318, 430, 20, 1f } };
         for (int i = 0; i < sparkleXY.Length; i++)
@@ -883,6 +926,7 @@ public static partial class MvpSceneBuilder
         var endBag = Item("BagSlot", 50, 418, 74, 66, 0.7f);
         var endGimbap = Item("GimbapSlot", 150, 468, 62, 62, 1.2f);
         var endBat = Item("BatSlot", 246, 416, 66, 90, 1.7f);
+        var endingJar = NewCandyJar(ending, snack, 288, 500, 62, 80, 1.9f);     // 돗자리 오른쪽 아래 (옛 C-25 자리)
         Color32[] confettiColors = { new Color32(242, 119, 107, 255), new Color32(245, 201, 107, 255), new Color32(90, 167, 217, 255) };
         float[][] confetti = { new float[] { 40, 3.2f, 0f }, new float[] { 110, 2.6f, 0.5f }, new float[] { 190, 3.5f, 1f }, new float[] { 260, 2.9f, 0.2f }, new float[] { 325, 3.3f, 1.4f } };
         for (int i = 0; i < confetti.Length; i++)
@@ -910,6 +954,7 @@ public static partial class MvpSceneBuilder
             roomEndItems[i] = MImage("Item_" + i, roomEnd, null, 40 + 100 * i, 416.7f, 80, 80);
             Anim(roomEndItems[i].gameObject, SimpleAnim.Kind.Land, 0.7f, 0.2f + 0.5f * i, 1080f);
         }
+        var roomEndJar = NewCandyJar(roomEnd, snack, 150, 330, 50, 64, 1.6f);    // 주인공과 도깨비 사이 바닥
         // 4챕터 독백 : 밤 창 안에서 빨간 눈이 지켜봐요 (방 배경 창 x 620~1080, y 280~826 안)
         var roomEndEyes = MImage("RedEyes", roomEnd, LoadSprite("Chapter4/Room_RedEyes.png"), 263, 200, 70, 24);     // 위 대사 상자(아래 끝 y 504) 밑
         Anim(roomEndEyes.gameObject, SimpleAnim.Kind.FadeIn, 1.2f, 0.3f, 0f);
@@ -933,6 +978,8 @@ public static partial class MvpSceneBuilder
         Sprite friendSpirit = Chap5("Char_Friend_Spirit.png", friend);
         Sprite dokkaebiDark = Chap5("Char_Dokkaebi_Dark.png", dokkaebiNoBat);
         Sprite dokkaebiDarkBat = Chap5("Char_Dokkaebi_DarkBat.png", dokkaebi);
+        Sprite dokkaebiDarkThink = Chap5("Char_Dokkaebi_DarkThink.png", dokkaebiDark);   // 판정 대기 : 쪽지를 들여다봐요 (C-69)
+        Sprite dokkaebiDarkSwing = Chap5("Char_Dokkaebi_DarkSwing.png", dokkaebiDarkBat); // 결과 : 방망이를 휘둘러요 (C-69)
         Sprite forestBright = Chap5("BG_ForestBright.png", room);
         Sprite forestDark = Chap5("BG_ForestDark.png", room);
 
@@ -942,7 +989,7 @@ public static partial class MvpSceneBuilder
         var heartIcons = new Image[3];
         for (int i = 0; i < 3; i++)
         {
-            heartIcons[i] = Img3("Heart_" + i, heartGroup, heartSprite != null ? heartSprite : circleSprite, 260 + i * 100, 68, 88, 88);
+            heartIcons[i] = Img3("Heart_" + i, heartGroup, heartSprite != null ? heartSprite : circleSprite, 260 + i * 100, 56, 88, 88);
             if (heartSprite == null) heartIcons[i].color = new Color32(224, 64, 64, 255);   // 그림이 없으면 빨간 동그라미
         }
 
@@ -952,7 +999,8 @@ public static partial class MvpSceneBuilder
         float[] chooseX = { 54, 558 };
         for (int i = 0; i < 2; i++)
         {
-            var chooseCard = NewCard("ChooseCard_" + i, choose, Vector2.zero, Vector2.zero);
+            // 카드는 다른 화면의 쪽지와 같은 종이 질감(Draw_Paper) (B9)
+            var chooseCard = NewPaper("ChooseCard_" + i, choose, "Draw_Paper").transform;
             Put3((RectTransform)chooseCard, chooseX[i], 240, 468, 460);
             var chooseButton = chooseCard.gameObject.AddComponent<Button>();
             var chooseItem = NewImage("Item", chooseCard, Color.white);
@@ -981,31 +1029,77 @@ public static partial class MvpSceneBuilder
         var scareFace = Img3("Face", scareOverlay, scareSprite, 0, 400, 1080, 1080);
         if (scareSprite == null) scareFace.enabled = false;
 
-        // 그리기 방해 : 쪽지 위에 붉은 막 + 도깨비불 + 낙서. 전부 클릭을 통과시켜서 그리는 데 방해가 안 돼요
+        // 그리기 방해 : 쪽지 위에 붉은 막 + 붉은 도깨비불 + 낙서 · 글씨 · 얼룩. 전부 클릭을 통과시켜서 그림 · 판정은 그대로예요
         var jamOverlay = NewEmpty("JamOverlay", draw);
         Put3((RectTransform)jamOverlay, 20, 370, 1040, 1222);
+        jamOverlay.SetSiblingIndex(draw.Find("ToolBar").GetSiblingIndex());   // 도구 줄 · 팔레트보다 아래 (붉은 막이 팔레트를 덮지 않게)
         var jamTint = NewImage("Tint", jamOverlay, new Color(0.55f, 0.08f, 0.08f, 0.25f));
         jamTint.raycastTarget = false;
         Stretch(jamTint.rectTransform);
+        // 붉은 도깨비불 셋 : 빛 + 불꽃. 쪽지 안을 맴돌다 하나씩 내 그림으로 날아와요 (JamDoodler 가 움직여요)
+        //   불꽃은 푸른 도깨비불의 파란 부분만 붉게 바꾼 임시 그림 (Tools/art_temp/make_jam_fire.py). 화면 폭 1080 기준 불꽃 160 x 255
         var jamFires = new RectTransform[3];
-        float[][] jamFirePos = { new float[] { 120, 160 }, new float[] { 640, 520 }, new float[] { 300, 880 } };   // 영역 안 좌표 (1080 기준)
+        Sprite jamFireSprite = LoadSprite("Chapter5/Jam_RedFire.png");
         for (int i = 0; i < 3; i++)
         {
-            var jamFire = NewImage("Fire_" + i, jamOverlay, new Color32(255, 90, 80, 230));
-            jamFire.sprite = T("Magnifier_DokkaebiFire");
-            jamFire.preserveAspect = true;
-            jamFire.raycastTarget = false;
-            PIn(jamFire.rectTransform, jamFirePos[i][0] / 3f, jamFirePos[i][1] / 3f, 100f / 3f, 133f / 3f);
-            jamFires[i] = jamFire.rectTransform;
+            var glow = NewImage("Fire_" + i, jamOverlay, new Color32(255, 110, 40, 150));     // 불 뒤의 붉은 빛
+            glow.sprite = T("Common_SoftPuff");
+            glow.raycastTarget = false;
+            glow.rectTransform.anchorMin = glow.rectTransform.anchorMax = new Vector2(0f, 1f);
+            glow.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            glow.rectTransform.sizeDelta = new Vector2(340f, 340f);
+            glow.rectTransform.anchoredPosition = new Vector2(520f, -611f);
+            var flame = NewImage("Flame", glow.transform, Color.white);
+            flame.sprite = jamFireSprite != null ? jamFireSprite : T("Magnifier_DokkaebiFire");
+            flame.preserveAspect = true;
+            flame.raycastTarget = false;
+            flame.rectTransform.anchorMin = flame.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            flame.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            flame.rectTransform.sizeDelta = new Vector2(160f, 255f);
+            flame.rectTransform.anchoredPosition = new Vector2(0f, 20f);
+            jamFires[i] = glow.rectTransform;
         }
-        float[][] scribbles = { new float[] { 60, 300, 520, 14, -12 }, new float[] { 420, 700, 480, 12, 9 }, new float[] { 100, 1020, 560, 14, -6 }, new float[] { 520, 240, 380, 12, 18 } };    // 마지막 낙서는 쪽지 글 아래
-        foreach (float[] sc in scribbles)
+        // 흑화 도깨비가 쪽지 곳곳에서 불쑥 나타나 흔들거려요 (GameManager 가 자리 · 크기를 움직여요). 클릭은 통과해요
+        var jamPeek = NewImage("Peek", jamOverlay, Color.white);
+        jamPeek.sprite = dokkaebiDark;
+        jamPeek.preserveAspect = true;
+        jamPeek.raycastTarget = false;
+        PIn(jamPeek.rectTransform, 0, 0, 100, 98);
+        jamPeek.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        jamPeek.rectTransform.anchoredPosition = new Vector2(820f, -240f);     // 처음엔 숨어 있어요. JamDoodler 가 펜 끝 자리로 옮겨요
+        jamPeek.rectTransform.localScale = Vector3.zero;
+        var jamDoodler = jamOverlay.gameObject.AddComponent<JamDoodler>();
         {
-            var scribble = NewImage("Scribble", jamOverlay, new Color32(200, 40, 40, 200));
-            scribble.raycastTarget = false;
-            PIn(scribble.rectTransform, sc[0] / 3f, sc[1] / 3f, sc[2] / 3f, sc[3] / 3f);
-            scribble.rectTransform.localEulerAngles = new Vector3(0f, 0f, sc[4]);
+            var doodlerSo = new SerializedObject(jamDoodler);
+            doodlerSo.FindProperty("peek").objectReferenceValue = jamPeek.rectTransform;
+            doodlerSo.FindProperty("tint").objectReferenceValue = jamTint;
+            doodlerSo.FindProperty("font").objectReferenceValue = font;
+            doodlerSo.FindProperty("blob").objectReferenceValue = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+            doodlerSo.FindProperty("board").objectReferenceValue = board;
+            var firesProp = doodlerSo.FindProperty("fires");
+            firesProp.arraySize = jamFires.Length;
+            for (int i = 0; i < jamFires.Length; i++) firesProp.GetArrayElementAtIndex(i).objectReferenceValue = jamFires[i];
+            doodlerSo.ApplyModifiedPropertiesWithoutUndo();
         }
+
+        // 5챕터 판정 대기 : 찾아다니는 도깨비 대신, 빛나는 쪽지와 움찔거리는 흑화 도깨비
+        var judgeCurse = NewEmpty("CurseJudge", judgeP);
+        judgeCurse.SetSiblingIndex(0);                       // 내 쪽지 뒤에서 빛나요
+        var judgeGlow = MImage("Glow", judgeCurse, T("Common_SoftPuff"), 60, 50, 240, 260);
+        judgeGlow.preserveAspect = false;
+        judgeGlow.color = new Color32(255, 214, 102, 210);
+        var judgeCurseDok = MImage("Dokkaebi", judgeCurse, dokkaebiDarkThink, 105, 330, 150, 146);
+        PivotBottom(judgeCurseDok.rectTransform);
+        Anim(judgeCurseDok.gameObject, SimpleAnim.Kind.Sway, 0.5f, 0f, 0f, 6f);
+        judgeCurse.gameObject.SetActive(false);
+
+        // 5챕터 하트 0 : 결과 화면에서 친구가 쓰러지고, 영혼이 빠져나가 도깨비에게 가요 (GameManager.SoulLeaves)
+        var soulFriend = MImage("SoulFriend", result, friend, 190, 330, 130, 146);
+        PivotBottom(soulFriend.rectTransform);
+        soulFriend.gameObject.SetActive(false);
+        var soulSpirit = MImage("Soul", result, friendSpirit, 190, 330, 130, 146);
+        PivotBottom(soulSpirit.rectTransform);
+        soulSpirit.gameObject.SetActive(false);
 
         // 5챕터 끝 화면 : 소년 · 친구 · 도깨비, 어두운 그림자와 방망이, 위쪽 대사 상자. 아무 데나 누르면 넘어가요
         var curseEnd = NewPanel("CurseEndPanel", canvas);
@@ -1013,11 +1107,16 @@ public static partial class MvpSceneBuilder
         curseSilhouetteImg.raycastTarget = false;
         Sprite silhouetteSprite = LoadSprite("Chapter5/GameOver_Silhouette.png");
         if (silhouetteSprite != null) { curseSilhouetteImg.sprite = silhouetteSprite; curseSilhouetteImg.color = Color.white; curseSilhouetteImg.preserveAspect = true; }
-        Put3(curseSilhouetteImg.rectTransform, 0, 560, 1080, 700);
+        Put3(curseSilhouetteImg.rectTransform, 0, 520, 1080, 700);           // 도깨비 등 뒤에 쌓여 있어요 (기획서 4쪽)
+        var curseEndSoulImg = Img3("PileSoul", curseEnd, friendSpirit, 140, 560, 150, 170);   // 더미 위의 친구 영혼 (희미하게, 대사 상자 아래)
+        curseEndSoulImg.color = new Color(1f, 1f, 1f, 0.55f);
+        curseEndSoulImg.raycastTarget = false;
+        Anim(curseEndSoulImg.gameObject, SimpleAnim.Kind.Float, 2.4f, 0f, 12f);
         var curseEndBoy = Img3("Boy", curseEnd, boyNormal, 24, 838, 360, 548);
         var curseEndFriend = Img3("Friend", curseEnd, friend, 408, 1086, 300, 300);
         var curseEndDokkaebi = Img3("Dokkaebi", curseEnd, dokkaebiDark, 732, 1070, 324, 316);
         var curseEndBat = Img3("Bat", curseEnd, LoadSprite("Stage1_Bat/Bat_Original.png"), 600, 1300, 198, 270);
+        var curseEndJar = NewCandyJar(curseEnd, snack, 330f / 3f, 1420f / 3f, 150f / 3f, 194f / 3f, 0.8f);   // 해피 : 남은 하트가 사탕으로
         var curseEndBoxComp = NewDialogueBox(curseEnd, faceSurprised);
         M((RectTransform)curseEndBoxComp.transform, 12, 64, 336, 104);          // 위쪽 (36, 192) : 인물을 가리지 않게
         var curseEndTapButton = NewTap("TapButton", curseEnd);
@@ -1030,7 +1129,7 @@ public static partial class MvpSceneBuilder
         settingsDim.color = new Color(0f, 0f, 0f, 0.45f);                       // 뒤 화면을 못 누르게 덮음
         var settingsDimButton = pause.gameObject.AddComponent<Button>();     // 창 바깥을 누르면 닫혀요
         settingsDimButton.transition = Selectable.Transition.None;
-        var pauseCard = NewCard("SettingsCard", pause, new Vector2(0, 640), new Vector2(880, 520));
+        var pauseCard = NewCard("SettingsCard", pause, new Vector2(0, 640), new Vector2(880, 660));
         var settingsClose = NewRoundTool("CloseButton", pauseCard, iconClose, Color.white, 110, out GameObject settingsCloseFrame);
         Object.DestroyImmediate(settingsCloseFrame);
         Place((RectTransform)settingsClose.transform.parent, new Vector2(370, 26), new Vector2(110, 110));
@@ -1082,6 +1181,17 @@ public static partial class MvpSceneBuilder
         }
         var bgmSlider = VolumeRow("BgmSlider", "배경음", 170);
         var sfxSlider = VolumeRow("SfxSlider", "효과음", 330);
+        // 개발자 모드 (C-66) : 누를 때마다 켜짐 ↔ 꺼짐. 켜면 판정을 AI 대신 O · X 로 골라요
+        NewText("DevModeLabel", settingsMain, "개발자 모드", 52, new Vector2(-220, 470), new Vector2(340, 110), bold: true);
+        var devModeButton = NewButton("DevModeButton", settingsMain, "꺼짐", new Vector2(190, 475), new Vector2(300, 100), primary: false);
+        var devModeToggle = devModeButton.gameObject.AddComponent<DevModeToggle>();
+        UnityEventTools.AddPersistentListener(devModeButton.onClick, devModeToggle.Toggle);
+        var devModeSo = new SerializedObject(devModeToggle);
+        Set(devModeSo, "stateText", devModeButton.transform.Find("Label").GetComponent<TMP_Text>());
+        Set(devModeSo, "back", devModeButton.GetComponent<Image>());
+        Set(devModeSo, "onSprite", pillCoral);
+        Set(devModeSo, "offSprite", pillCream);
+        devModeSo.ApplyModifiedPropertiesWithoutUndo();
 
         // HUD 가 패널보다 위에 그려지도록 맨 뒤로 보내기 (Hierarchy 아래쪽일수록 앞에 그려짐). 일시정지 화면은 그보다 위
         peekGo.transform.SetAsLastSibling();    // 둘러보는 동안은 색 섞기 판까지 덮어요
@@ -1162,6 +1272,7 @@ public static partial class MvpSceneBuilder
         Set(so, "observePanel", observe.gameObject);
         Set(so, "drawPanel", draw.gameObject);
         Set(so, "judgePanel", judgeP.gameObject);
+        Set(so, "devJudge", devJudge);
         Set(so, "resultPanel", result.gameObject);
         Set(so, "comparePanel", compare.gameObject);
         Set(so, "endingPanel", ending.gameObject);
@@ -1175,6 +1286,7 @@ public static partial class MvpSceneBuilder
         Set(so, "magnifierButton", magnifierButton);
         Set(so, "magnifierPeek", peek);
         Set(so, "faceDokkaebi", faceDokkaebi);
+        Set(so, "faceFriend", faceFriend);
         Set(so, "faceDokkaebiProud", faceDokkaebiProud);
         Set(so, "faceDokkaebiTease", faceDokkaebiTease);
         Set(so, "dokkaebiNormal", dokkaebi);
@@ -1189,12 +1301,21 @@ public static partial class MvpSceneBuilder
         Set(so, "friendSprite", friend);
         Set(so, "friendSpiritSprite", friendSpirit);
         Set(so, "dokkaebiDark", dokkaebiDark);
+        SetArray(so, "faceDark", new[] { Chap5("Char_DokkaebiFace_Normal_Dark.png", faceDokkaebi),
+                                         Chap5("Char_DokkaebiFace_Proud_Dark.png", faceDokkaebiProud),
+                                         Chap5("Char_DokkaebiFace_Tease_Dark.png", faceDokkaebiTease) });
         Set(so, "dokkaebiDarkBat", dokkaebiDarkBat);
+        Set(so, "dokkaebiDarkSwing", dokkaebiDarkSwing);
         Set(so, "forestBright", forestBright);
         Set(so, "forestDark", forestDark);
         Set(so, "scareOverlay", scareOverlay.gameObject);
         Set(so, "jamOverlay", jamOverlay.gameObject);
-        SetArray(so, "jamFires", jamFires);
+        Set(so, "jamDoodler", jamDoodler);
+        Set(so, "judgeRoam", dokEnterGo);
+        Set(so, "judgeCurse", judgeCurse.gameObject);
+        Set(so, "judgeGlow", judgeGlow);
+        Set(so, "soulFriend", soulFriend);
+        Set(so, "soulSpirit", soulSpirit);
         Set(so, "curseEndPanel", curseEnd.gameObject);
         Set(so, "curseEndBoy", curseEndBoy);
         Set(so, "curseEndFriend", curseEndFriend);
@@ -1202,6 +1323,19 @@ public static partial class MvpSceneBuilder
         Set(so, "curseEndSilhouette", curseSilhouetteImg.gameObject);
         Set(so, "curseEndBat", curseEndBat.gameObject);
         Set(so, "curseEndBox", curseEndBoxComp);
+        Set(so, "curseEndSoul", curseEndSoulImg.gameObject);
+        Set(so, "endingJar", endingJar);
+        Set(so, "roomEndJar", roomEndJar);
+        Set(so, "curseEndJar", curseEndJar);
+        Set(so, "curseNote", curseNoteGo.gameObject);
+        Set(so, "curseNoteDrawing", curseNoteDrawingImg);
+        Set(so, "curseNoteGlow", curseNoteGlowImg);
+        // 흑화 순간 번쩍 (C1) : 대화 화면 맨 위를 덮는 흰 막. 터치는 막지 않아요
+        var darkFlashImg = NewImage("DarkFlash", dialogue, new Color(1f, 1f, 1f, 0.85f));
+        darkFlashImg.raycastTarget = false;
+        Stretch(darkFlashImg.rectTransform);
+        darkFlashImg.gameObject.SetActive(false);
+        Set(so, "darkFlash", darkFlashImg);
         Set(so, "settingsMain", settingsMain.gameObject);
         Set(so, "settingsConfirm", settingsConfirm.gameObject);
         Set(so, "settingsExitButton", settingsExit.transform.parent.gameObject);
@@ -1246,6 +1380,8 @@ public static partial class MvpSceneBuilder
         SetArray(so, "roomEndItems", roomEndItems);
         Set(so, "roomEndBox", roomEndBoxComp);
         Set(so, "roomEndEyes", roomEndEyes.gameObject);
+        Set(so, "roomEndAwkward", LoadSprite("Chapter4/Char_Dokkaebi_Awkward.png"));
+        Set(so, "faceDokkaebiAwkward", LoadSprite("Chapter4/Char_DokkaebiFace_Awkward.png"));
         Set(so, "judgeDokkaebi", judgeDokkaebi);
         // 도깨비 기분 : 3챕터 주황, 4챕터 붉은 머리 불 (Tools/art_temp/make_dokkaebi_mood.py 로 만든 임시 그림)
         Sprite Mood(string name, int mood, Sprite normal) => mood == 0 ? normal : LoadSprite($"Characters/Mood/{name}_M{mood}.png") ?? normal;

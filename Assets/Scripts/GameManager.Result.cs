@@ -22,8 +22,8 @@ public partial class GameManager
         outcome = success ? 0 : count > 0 ? 1 : 2;
         if (!success) stageWrongs++;
 
-        // 맞으면 진짜 물건, 틀리면 n번째로 틀린 만큼 엉뚱한 물건 (물건마다 오답 3장)
-        Sprite item = success ? Stage.originalSprite : Stage.WrongSpriteFor(stageWrongs);
+        // 같은 O/X 조합이면 몇 번 다시 그렸든 같은 물건을 가져와요.
+        Sprite item = Stage.SpriteFor(present);
         resultItemImage.sprite = item;
         resultItemImage.enabled = item != null;
         itemsFound[stageIndex] = item;
@@ -44,27 +44,16 @@ public partial class GameManager
                     : GameScript.DokkaebiResult(Mathf.Min(stageIndex, 4), outcome);
         if (IsCurse)
         {
-            if (success && chosenCounter)
-            {
-                hearts = Mathf.Max(0, hearts - 1);      // 맞설 물건 성공 : 도깨비 하트 -1
-                UpdateSnacks();
-                line = GameScript.CurseCounterHit;
-            }
-            else if (success)
-            {
-                line = GameScript.CurseBoastLine(stageIndex);       // 요청 물건 성공 : 도깨비가 힘 자랑
-            }
-            else if (chosenCounter)
-            {
-                line = GameScript.CurseCounterWrong;
-            }
+            curseTaken = false;
+            HideSoul();
+            if (noteItemRoutine != null) StopCoroutine(noteItemRoutine);
+            noteItemRoutine = StartCoroutine(NoteToItem());
+            if (success) line = GameScript.CurseCounterHitLine(stageIndex);
             else
             {
-                // 요청 물건 실패 : 점프스케어 → 친구 영혼을 빼앗겨요. 같은 물건을 두 번 틀리면 게임오버
-                requestFails[stageIndex]++;
-                friendLost = true;
-                gameOverPending = requestFails[stageIndex] >= 2;
-                line = GameScript.CurseRequestWrong;       // 게임오버 대사는 게임오버 화면에서 한 번만
+                // 맞설 물건 실패 : 점프스케어 + 주인공 하트 -1
+                LoseHeart();
+                line = GameScript.CurseCounterWrong;
                 if (scareRoutine != null) StopCoroutine(scareRoutine);
                 scareRoutine = StartCoroutine(Scare());
             }
@@ -76,7 +65,7 @@ public partial class GameManager
     IEnumerator Scare()
     {
         scareOverlay.SetActive(true);
-        Sfx.Play(Sfx.Fail);
+        Sfx.Play(Sfx.Scare);
         yield return new WaitForSeconds(0.9f);
         scareOverlay.SetActive(false);
         scareRoutine = null;
@@ -97,6 +86,10 @@ public partial class GameManager
         {
             ShowCurseEnd(1);
         }
+        else if (IsCurse)
+        {
+            CurseResultTap();
+        }
         else if (resultPhase == ResultPhase.Dokkaebi)
         {
             bool wrong = outcome != 0;
@@ -113,7 +106,6 @@ public partial class GameManager
             resultDokkaebiAnim.Play(SimpleAnim.Kind.None);
             string line = wrong && candies <= 0 && chapter.CanRetry ? GameScript.BoyOutOfSnacks
                 : RoomChapter ? GameScript.RoomBoyResult(chapter.number, stageIndex, !wrong)
-                : IsCurse ? (wrong ? GameScript.CurseBoyWrong : chosenCounter ? GameScript.CurseBoyHit : GameScript.CurseBoyBoast)
                 : GameScript.BoyResult(stageIndex, outcome);
             resultBox.Say(line, wrong ? faceBoySad : faceBoyHappy);     // 엉뚱한 물건 · 간식 없음 : 우는 얼굴
         }
@@ -180,9 +172,8 @@ public partial class GameManager
     public void NextStage()
     {
         Sfx.Play(Sfx.Tap);
-        if (IsCurse && hearts <= 0) ShowCurseEnd(2);                  // 맞설 물건으로 하트를 다 깎음 : 해피 엔딩
-        else if (stageIndex + 1 < stages.Length) StartStage(stageIndex + 1);
-        else if (IsCurse) ShowCurseEnd(3);                            // 3단계 끝에 하트가 남음 : 배드 엔딩
+        jarCandies += Mathf.Max(0, candies);            // 이 물건에서 남은 사탕은 끝 장면 사탕 통으로
+        if (stageIndex + 1 < stages.Length) StartStage(stageIndex + 1);
         else ShowEnding();
     }
 
@@ -206,6 +197,7 @@ public partial class GameManager
         // 방망이는 화면에 하나만 : 찾았으면 도깨비 손에만 있고 돗자리 방망이 자리는 비워요.
         //   못 찾았으면 도깨비는 빈손이고 그 자리에 받은 엉뚱한 물건이 놓여요.
         endingItems[0].gameObject.SetActive(batLost);
+        if (endingJar != null) endingJar.Fill(jarCandies);
         Sfx.Bgm(Sfx.BgmPicnic);
         Sfx.Play(Sfx.Cheer);
         ShowPanel(endingPanel);
@@ -240,7 +232,7 @@ public partial class GameManager
         roomEndEyes.SetActive(false);
         roomEndDokkaebi.gameObject.SetActive(true);
         roomEndDokkaebi.color = Color.white;
-        roomEndDokkaebi.sprite = DokkaebiSprite();
+        roomEndDokkaebi.sprite = chapter.endEyes && roomEndAwkward != null ? roomEndAwkward : DokkaebiSprite();   // 4챕터 : 어색한 웃음
         roomEndDokkaebiAnim.Play(SimpleAnim.Kind.Gentle);
         for (int i = 0; i < roomEndItems.Length; i++)
         {
@@ -248,8 +240,9 @@ public partial class GameManager
             roomEndItems[i].gameObject.SetActive(used);
             if (used) roomEndItems[i].sprite = itemsFound[i] != null ? itemsFound[i] : stages[i].originalSprite;
         }
+        if (roomEndJar != null) roomEndJar.Fill(jarCandies);
         Progress.MarkCleared(chapter.number);       // 물건을 다 거치면 깬 것 → 다음 챕터가 열려요
-        Sfx.Bgm(Sfx.BgmRoom);
+        Sfx.Bgm(RoomBgm);
         Sfx.Play(Sfx.Cheer);
         ShowPanel(roomEndPanel);
     }
@@ -275,6 +268,7 @@ public partial class GameManager
             roomEndEyes.SetActive(chapter.endEyes);
         }
         roomEndLine++;
-        roomEndBox.Say(line.text, FaceOf(line.face));
+        bool awkward = chapter.endEyes && line.face == GameScript.Face.Dokkaebi && faceDokkaebiAwkward != null;
+        roomEndBox.Say(line.text, awkward ? faceDokkaebiAwkward : FaceOf(line.face));
     }
 }
