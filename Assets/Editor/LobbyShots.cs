@@ -55,13 +55,13 @@ static class LobbyShots
         string s = "";
         for (int c = 1; c <= 5; c++) s += Progress.IsCleared(c) ? "1" : "0";
         s += Progress.BatKnown ? (Progress.BatFound ? "F" : "L") : "-";
-        s += Progress.AllOpen ? "1" : "0";
+        s += Progress.DevOpenCountSaved ? Progress.DevOpenCount.ToString() : "-";
         s += DevMode.On ? "1" : "0";
         SessionState.SetString(SavedKey, s);
         SessionState.SetString(SceneKey, EditorSceneManager.GetActiveScene().path);
         Progress.ResetAll();
         Progress.MarkCleared(1);
-        Progress.AllOpen = false;
+        Progress.ClearDevOpenCount();
         DevMode.On = false;
 
         EditorSceneManager.OpenScene(LobbyPath);
@@ -84,7 +84,7 @@ static class LobbyShots
             Progress.ResetAll();
             for (int c = 1; c <= 5; c++) if (s[c - 1] == '1') Progress.MarkCleared(c);
             if (s[5] != '-') Progress.BatFound = s[5] == 'F';
-            Progress.AllOpen = s[6] == '1';
+            if (s[6] == '-') Progress.ClearDevOpenCount(); else Progress.DevOpenCount = s[6] - '0';
             if (s.Length > 7) DevMode.On = s[7] == '1';
             string scene = SessionState.GetString(SceneKey, "");
             if (scene != "" && scene != LobbyPath && File.Exists(scene)) EditorSceneManager.OpenScene(scene);
@@ -104,12 +104,14 @@ static class LobbyShots
             yield return Capture("1_잠김");
             mgr.ToggleSettings();
             yield return new WaitForSecondsRealtime(0.5f);
-            yield return Capture("2_설정_개발자꺼짐");     // 챕터 모두 열기 줄이 없어요 (C-71)
+            yield return Capture("2_설정_개발자꺼짐");     // 열린 챕터 줄이 없어요 (C-71)
             Press("DevModeButton");
             yield return new WaitForSecondsRealtime(0.4f);
-            Press("AllChaptersButton");
+            SetSlider("DevChaptersSlider", 3);              // 열린 챕터 3 (C-76)
             yield return new WaitForSecondsRealtime(0.4f);
-            yield return Capture("3_설정_개발자켜짐");
+            yield return Capture("3_설정_개발자켜짐_3챕터");
+            SetSlider("DevChaptersSlider", 5);
+            yield return new WaitForSecondsRealtime(0.4f);
             mgr.CloseSettings();
             yield return new WaitForSecondsRealtime(0.5f);
             yield return Capture("4_모두열기");
@@ -118,6 +120,14 @@ static class LobbyShots
             yield return Capture("5_팝업");
             File.WriteAllText(Path.Combine(OutDir, "done.txt"), "ok");
             EditorApplication.ExitPlaymode();
+        }
+
+        // 켜져 있는 슬라이더 중 이름이 같은 것을 그 값으로 옮겨요 (손으로 끈 것처럼 onValueChanged 도 불려요)
+        static void SetSlider(string name, float value)
+        {
+            foreach (var sl in FindObjectsByType<Slider>(FindObjectsSortMode.None))
+                if (sl.name == name) { sl.value = value; return; }
+            Debug.LogError($"[로비 사진] {name} 을 못 찾았어요");
         }
 
         // 켜져 있는 버튼 중 이름이 같은 것을 눌러요 (숨은 버튼은 못 찾아요)

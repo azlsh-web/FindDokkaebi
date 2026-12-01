@@ -240,26 +240,26 @@ public static class LobbySceneBuilder
         var devButton = ToggleRow("DevMode", "개발자 모드", settingsContent, 1050, out Image devBack, out TMP_Text devState);
         var devToggle = devBack.gameObject.AddComponent<DevModeToggle>();
         UnityEventTools.AddPersistentListener(devButton.onClick, devToggle.Toggle);
-        UnityEventTools.AddPersistentListener(devButton.onClick, mgr.RefreshSettings);    // 밑의 "챕터 모두 열기" 줄을 보이기 ↔ 숨기기 (C-71)
-        UnityEventTools.AddPersistentListener(devButton.onClick, mgr.RefreshChapters);    // 개발자 모드를 끄면 깬 기록대로 다시 잠가요
+        UnityEventTools.AddPersistentListener(devButton.onClick, mgr.RefreshSettings);    // 밑의 "열린 챕터" 줄을 보이기 ↔ 숨기기 (C-71 · C-76)
+        UnityEventTools.AddPersistentListener(devButton.onClick, mgr.RefreshChapters);    // 개발자 모드를 끄면 깬 기록대로, 켜면 슬라이드바 값대로
         var devSo = new SerializedObject(devToggle);
         Set(devSo, "stateText", devState);
         Set(devSo, "back", devBack);
         Set(devSo, "onSprite", pillCoral);
         Set(devSo, "offSprite", pillCream);
         devSo.ApplyModifiedPropertiesWithoutUndo();
-        // 챕터 모두 열기 (C-70, 테스트용) : 같은 모양 · 방식(저장돼요). 켜면 잠긴 챕터를 모두 바로 열 수 있어요
-        //   개발자 모드가 켜졌을 때만 이 줄이 보여요 (C-71, LobbyManager.RefreshSettings)
-        var allButton = ToggleRow("AllChapters", "챕터 모두 열기", settingsContent, 1190, out Image allBack, out TMP_Text allState);
-        var allToggle = allBack.gameObject.AddComponent<AllChaptersToggle>();
-        UnityEventTools.AddPersistentListener(allButton.onClick, allToggle.Toggle);
-        UnityEventTools.AddPersistentListener(allButton.onClick, mgr.RefreshChapters);     // 뒤에 있는 버튼 색 · 잠금 표시를 바로 바꿔요
-        var allSo = new SerializedObject(allToggle);
-        Set(allSo, "stateText", allState);
-        Set(allSo, "back", allBack);
-        Set(allSo, "onSprite", pillCoral);
-        Set(allSo, "offSprite", pillCream);
-        allSo.ApplyModifiedPropertiesWithoutUndo();
+        // 열린 챕터 (C-76, 테스트용, C-70 · C-71 의 "챕터 모두 열기" 버튼 대신) : 1 ~ 5 칸으로 딱딱 끊기는 슬라이드바, 손잡이 안에 숫자.
+        //   개발자 모드가 켜졌을 때만 이 줄이 보이고(LobbyManager.RefreshSettings), 켜져 있는 동안만 그 수까지 열린 것처럼 보여요
+        var devSlider = VolumeRow("DevChaptersSlider", "열린 챕터", settingsContent, 1190);
+        var devLabel = settingsContent.Find("DevChaptersSliderLabel").GetComponent<TMP_Text>();
+        devLabel.fontSize = 52;
+        G(devLabel.rectTransform, 90, 1195, 300, 90);
+        devSlider.wholeNumbers = true;
+        devSlider.minValue = 1f; devSlider.maxValue = 5f; devSlider.value = 5f;
+        var devNumber = NewText("Number", devSlider.handleRect, "5", 44, OutlineColor);
+        devNumber.raycastTarget = false;
+        Stretch(devNumber.rectTransform);
+        UnityEventTools.AddPersistentListener(devSlider.onValueChanged, mgr.SetDevOpenChapters);   // 뒤에 있는 버튼 색 · 잠금 표시도 바로 바꿔요
 
         // 겹치는 순서 : 시작 배경 < 챕터 선택 < Frame(시작 화면 · 톱니) < 사진 창 < 소리 설정 창
         topRt.SetAsLastSibling();
@@ -294,7 +294,9 @@ public static class LobbySceneBuilder
         Set(so, "bgmSlider", bgmSlider);
         Set(so, "sfxSlider", sfxSlider);
         Set(so, "settingsCard", settingsCard.rectTransform);
-        SetArray(so, "devOnlyRows", new Object[] { settingsContent.Find("AllChaptersLabel").gameObject, allBack.gameObject });
+        SetArray(so, "devOnlyRows", new Object[] { devLabel.gameObject, devSlider.gameObject });
+        Set(so, "devChapterSlider", devSlider);
+        Set(so, "devChapterNumber", devNumber);
         var tint = so.FindProperty("chapter5Tint");
         if (tint != null) tint.colorValue = forestMissing ? DarkPhoto : Color.white;
         so.ApplyModifiedPropertiesWithoutUndo();
@@ -543,7 +545,7 @@ public static class LobbySceneBuilder
         rt.offsetMin = rt.offsetMax = Vector2.zero;
     }
 
-    // 설정 창의 켜짐/꺼짐 한 줄 : 이름 글자 + 크림색 알약 버튼 (개발자 모드 · 챕터 모두 열기)
+    // 설정 창의 켜짐/꺼짐 한 줄 : 이름 글자 + 크림색 알약 버튼 (개발자 모드)
     static Button ToggleRow(string name, string label, Transform parent, float y, out Image back, out TMP_Text state)
     {
         var text = NewText(name + "Label", parent, label, 52, OutlineColor);
