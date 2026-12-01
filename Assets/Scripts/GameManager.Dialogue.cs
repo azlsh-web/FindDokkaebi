@@ -21,8 +21,6 @@ public partial class GameManager
         gameOverPending = false;
         if (IsCurse) chosen = stages[index];        // 고르기 전까지는 요청 물건으로
         toolBar.Setup(chapter.penMode);             // 1 · 2챕터 검정 펜, 3챕터부터 빨강 · 노랑 · 파랑 섞기
-        hud.SetActive(false);
-        timerGroup.SetActive(false);
         backgroundImage.sprite = PlayBackground;
         UpdateSnacks();
         Sfx.Bgm(IsCurse && dark ? Sfx.BgmCurse : RoomBgm);
@@ -176,8 +174,6 @@ public partial class GameManager
     void ShowChoose()
     {
         state = State.Dialogue;
-        hud.SetActive(false);
-        timerGroup.SetActive(false);
         jamOverlay.SetActive(false);
         magnifierPeek.Stop();
         backgroundImage.sprite = PlayBackground;

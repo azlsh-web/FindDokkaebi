@@ -34,7 +34,7 @@ static partial class MvpSelfTest
                 st = ChapterOf(2).items[0];
                 Check(GetChapterNumber() == 2 && Bg() == "BG_RoomRain", "2챕터는 비 오는 방에서 시작한다");
                 Check(Sfx.CurrentBgm == Sfx.BgmRoom && Sfx.CurrentAmbient == Sfx.AmbRain, "2챕터 방은 아침 곡 위에 빗소리 (C-65)");
-                Check(IsOn("DialoguePanel") && !IsOn("DialoguePanel/Dokkaebi") && !IsOn("DialogueDim") && !IsOn("HUD"), "첫 대사는 주인공 혼자 (어둡게 하지 않는다)");
+                Check(IsOn("DialoguePanel") && !IsOn("DialoguePanel/Dokkaebi") && !IsOn("DialogueDim") && OnlySettings(), "첫 대사는 주인공 혼자 (어둡게 하지 않는다)");
                 Check(IsOn("DialoguePanel/WindowFire"), "첫 대사 때 창밖에 도깨비불이 보인다 (복선)");
                 Check(!IsOn("DialoguePanel/Opening"), "1챕터 오프닝 그림은 나오지 않는다");
                 Shot("c2_start");
@@ -124,7 +124,7 @@ static partial class MvpSelfTest
             Add(0.3f, "2챕터 그리기", () =>
             {
                 candiesAtDraw = GetInt("candies");
-                Check(candiesAtDraw == 3 && IsOn("HUD/MagnifierButton"), "사탕 3개, 돋보기가 있다");
+                Check(candiesAtDraw == 3 && IsOn("HUD/MagnifierButton") == (Gm().MagnifiersReady > 0), $"사탕 3개, 돋보기는 쓸 수 있을 때만 보인다 ({Gm().MagnifiersReady}, C-74)");
                 Check(Text("DrawPanel/Desk/Paper/Guide") == GameScript.ItemNote(st.targetName), "쪽지 글 : 도깨비야, 이 OO 찾아 줘!");
                 Find("DrawPanel/ToolBar").GetComponent<ToolBar>().BrushTap();
                 Check(!IsOn("DrawPanel/ToolBar/Palette/Card/Color_빨강") && !IsOn("DrawPanel/ToolBar/Palette/Card/PaintUndo"), "2챕터는 검정 펜 (빨강 · 섞기 없음)");
@@ -141,7 +141,7 @@ static partial class MvpSelfTest
                     drawTimeAtPeek = GetFloat("timeLeft");
                     Gm().MagnifierTap();
                     Check(IsOn("DrawPanel/MagnifierPeek") && GetInt("magnifiers") == 0, "누르면 바로 챕터 1번을 쓰고 둘러본다");
-                    Check(!IsOn("HUD/MagnifierBadge") && !Find("HUD/MagnifierButton").GetComponent<Button>().interactable, "다 쓰면 숫자가 사라지고 돋보기가 흐려진다");
+                    Check(!IsOn("HUD/MagnifierBadge") && !IsOn("HUD/MagnifierButton"), "다 쓰면 돋보기가 숨는다 (C-74)");
                     Check(CandiesLit() == candiesAtDraw, "돋보기는 사탕을 쓰지 않는다");
                     Check(Find("DrawPanel/MagnifierPeek/Lens/Hole/View/Original").GetComponent<Image>().sprite == st.originalSprite, "렌즈 안에는 원본");
                 }, () => IsOn("DrawPanel"));
@@ -231,7 +231,7 @@ static partial class MvpSelfTest
             Add(0.3f, "2챕터 끝 장면", () =>
             {
                 SkipToEnd();
-                Check(IsOn("RoomEndPanel") && !IsOn("HUD") && !IsOn("RoomEndPanel/DialogueBox"), "물건을 다 거치면 방 끝 장면 (처음엔 대사 없이)");
+                Check(IsOn("RoomEndPanel") && OnlySettings() && !IsOn("RoomEndPanel/DialogueBox"), "물건을 다 거치면 방 끝 장면 (처음엔 대사 없이)");
                 Check(IsOn("RoomEndPanel/Item_0") && IsOn("RoomEndPanel/Item_2") && Find("RoomEndPanel/Item_0").GetComponent<Image>().sprite == st.AllWrongSprite,
                       "찾은 물건 3개가 놓이고, 포기한 물건은 받은 엉뚱한 물건");
                 Check(Progress.IsCleared(2) && Progress.IsOpen(3), "2챕터를 깨면 3챕터가 열린다");

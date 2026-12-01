@@ -337,6 +337,13 @@ public static partial class MvpSceneBuilder
         rt.anchoredPosition += new Vector2(0f, -rt.sizeDelta.y);
     }
 
+    // 가운데를 기준으로 커지고 돌게 (자리는 그대로)
+    static void PivotCenter(RectTransform rt)
+    {
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition += new Vector2(0f, -rt.sizeDelta.y * 0.5f);
+    }
+
     // 생각 말풍선으로 이어지는 작은 동그라미 (테두리 + 속)
     static void BubbleDot(Transform parent, float x, float y, float size)
     {

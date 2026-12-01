@@ -38,6 +38,8 @@ static class MvpLayoutCheck
         new[] { "JudgePanel/MyDrawingBack", "JudgePanel/DokkaebiEnter" },   // 간식이 내 그림 앞을 지나 빠져나가요
         new[] { "ResultPanel/ItemShadow", "ResultPanel/ReturnedItem" },   // 물건 아래 그림자
         new[] { "HUD/MagnifierBadge", "HUD/MagnifierButton" },
+        new[] { "HUD/DokkaebiHp/", "HUD/DokkaebiHp/" },   // 도깨비 칸 (C-74) : 판 위의 얼굴 · 저주 기운 · 불 뒤 붉은 빛
+        new[] { "HUD/HeartGroup/", "HUD/HeartGroup/" },   // 주인공 칸 (C-74) : 판 위의 얼굴 · 하트
         new[] { "SettingsPanel/SettingsCard/SettingsMain/BgmSlider/Fill Area", "SettingsPanel/SettingsCard/SettingsMain/BgmSlider/Handle Slide Area" },   // 볼륨 손잡이는 채워진 막대 끝에 올라가요
         new[] { "SettingsPanel/SettingsCard/SettingsMain/SfxSlider/Fill Area", "SettingsPanel/SettingsCard/SettingsMain/SfxSlider/Handle Slide Area" },
         new[] { "HUD/MagnifierHighlight", "HUD/" },   // 시범 때 돋보기 둘레를 도는 도깨비불

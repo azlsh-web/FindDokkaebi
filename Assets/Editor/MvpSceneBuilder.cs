@@ -983,14 +983,63 @@ public static partial class MvpSceneBuilder
         Sprite forestBright = Chap5("BG_ForestBright.png", room);
         Sprite forestDark = Chap5("BG_ForestDark.png", room);
 
-        // 위 줄 하트 3개 (목숨) : 돋보기와 사탕 사이. 5챕터에서만 켜요
+        // 위 줄 5챕터 체력 두 칸 (C-74) : 돋보기와 톱니 사이에 [주인공 칸] [도깨비 칸] 을 나란히 놓아요.
+        //   칸마다 알약 판을 깔아 묶음이 한눈에 갈려요 : 주인공은 밝은 크림 판 + 주인공 얼굴 + 하트 3개,
+        //   도깨비는 어두운 보라 판 + 흑화 얼굴 + 저주 빛 속 붉은 도깨비불 3개.
+        //   하트는 요청 물건을 고르거나 맞설 물건을 틀리면, 불은 맞설 물건에 성공하면 하나씩 꺼져요 (GameManager.LoseHeart · DokkaebiHit).
+        //   새 그림 없이 공용 알약 판 · 대사 얼굴 · 방해 붉은 불을 다시 써요.
+        //   좌표는 1080 x 1899 화면 기준 (왼쪽 위 x, y, 폭, 높이). 판은 위 줄 가운데 선 y 100 에 맞춰요 (C-58)
+        const float HpPlateY = 46f, HpPlateH = 108f, HpPlateW = 330f;
+        Image HpPlate(string name, Transform parent, float x, Color color)
+        {
+            var plate = Img3(name, parent, pillCream, x, HpPlateY, HpPlateW, HpPlateH);
+            plate.preserveAspect = false;
+            plate.type = Image.Type.Sliced;
+            plate.pixelsPerUnitMultiplier = pillCream.rect.height / HpPlateH;   // 양 끝 동그라미가 판 높이에 맞게
+            plate.color = color;
+            return plate;
+        }
+
+        // 주인공 칸 : x 228 ~ 558
         var heartGroup = NewEmpty("HeartGroup", hud);
+        HpPlate("Plate", heartGroup, 228, Color.white);
+        var heartFace = Img3("Face", heartGroup, faceNormal, 244, 56, 98, 88);
+        heartFace.preserveAspect = true;
+        PivotCenter(heartFace.rectTransform);
         Sprite heartSprite = LoadSprite("Chapter5/HUD_Heart.png");
         var heartIcons = new Image[3];
         for (int i = 0; i < 3; i++)
         {
-            heartIcons[i] = Img3("Heart_" + i, heartGroup, heartSprite != null ? heartSprite : circleSprite, 260 + i * 100, 56, 88, 88);
+            heartIcons[i] = Img3("Heart_" + i, heartGroup, heartSprite != null ? heartSprite : circleSprite, 350 + i * 66, 68, 64, 64);
+            PivotCenter(heartIcons[i].rectTransform);
             if (heartSprite == null) heartIcons[i].color = new Color32(224, 64, 64, 255);   // 그림이 없으면 빨간 동그라미
+        }
+
+        // 도깨비 칸 : x 574 ~ 904 (톱니 바로 앞)
+        var dokHpGroup = NewEmpty("DokkaebiHp", hud);
+        HpPlate("Plate", dokHpGroup, 574, new Color32(78, 44, 98, 255));      // 크림 판을 어두운 보라로 물들여요 (테두리는 거의 검정)
+        var dokHpAura = Img3("Aura", dokHpGroup, T("Common_SoftPuff"), 572, 36, 130, 128);       // 얼굴 뒤 보라색 저주 기운
+        dokHpAura.color = new Color32(170, 40, 150, 150);
+        dokHpAura.raycastTarget = false;
+        Anim(dokHpAura.gameObject, SimpleAnim.Kind.Float, 2.2f, 0f, 4f);
+        var dokHpFace = Img3("Face", dokHpGroup, Chap5("Char_DokkaebiFace_Normal_Dark.png", faceDokkaebi), 588, 58, 100, 84);
+        dokHpFace.preserveAspect = true;
+        dokHpFace.raycastTarget = false;
+        PivotCenter(dokHpFace.rectTransform);
+        var dokHpGlows = new Image[3];
+        var dokHpFlames = new Image[3];
+        Sprite hpFireSprite = Chap5("Jam_RedFire.png", T("Magnifier_DokkaebiFire"));
+        for (int i = 0; i < 3; i++)
+        {
+            float cx = 728 + i * 66;
+            dokHpGlows[i] = Img3("Glow_" + i, dokHpGroup, T("Common_SoftPuff"), cx - 38, 62, 76, 76);
+            dokHpGlows[i].color = new Color32(204, 15, 77, 217);
+            dokHpGlows[i].raycastTarget = false;
+            PivotCenter(dokHpGlows[i].rectTransform);
+            dokHpFlames[i] = Img3("Flame_" + i, dokHpGroup, hpFireSprite, cx - 22, 66, 44, 68);
+            dokHpFlames[i].preserveAspect = true;
+            dokHpFlames[i].raycastTarget = false;
+            PivotBottom(dokHpFlames[i].rectTransform);      // 불꽃은 밑동을 기준으로 일렁여요
         }
 
         // 물건 고르기 화면 : 카드 두 장 (왼쪽 0 · 오른쪽 1) + 아래에 소년 · 친구 · 어두운 도깨비 (글자 없이)
@@ -1090,7 +1139,7 @@ public static partial class MvpSceneBuilder
         judgeGlow.color = new Color32(255, 214, 102, 210);
         var judgeCurseDok = MImage("Dokkaebi", judgeCurse, dokkaebiDarkThink, 105, 330, 150, 146);
         PivotBottom(judgeCurseDok.rectTransform);
-        Anim(judgeCurseDok.gameObject, SimpleAnim.Kind.Sway, 0.5f, 0f, 0f, 6f);
+        // 살랑거리며 고민하지 않고, 빛나는 쪽지 앞에서 움찔하며 밀려나요 (GameManager.FlinchJudgeDokkaebi, C-75)
         judgeCurse.gameObject.SetActive(false);
 
         // 5챕터 하트 0 : 결과 화면에서 친구가 쓰러지고, 영혼이 빠져나가 도깨비에게 가요 (GameManager.SoulLeaves)
@@ -1295,6 +1344,13 @@ public static partial class MvpSceneBuilder
         // 5챕터 (도깨비의 저주)
         Set(so, "heartGroup", heartGroup.gameObject);
         SetArray(so, "heartIcons", heartIcons);
+        Set(so, "heartFace", heartFace);
+        Set(so, "dokkaebiHpGroup", dokHpGroup.gameObject);
+        Set(so, "dokkaebiHpFace", dokHpFace.rectTransform);
+        SetArray(so, "dokkaebiHpGlows", dokHpGlows);
+        SetArray(so, "dokkaebiHpFlames", dokHpFlames);
+        Set(so, "judgeCurseDokkaebi", judgeCurseDok.rectTransform);
+        Set(so, "settingsButton", pauseButton.gameObject);
         Set(so, "choosePanel", choose.gameObject);
         SetArray(so, "chooseImages", chooseImages);
         Set(so, "dialogueFriend", dialogueFriend);

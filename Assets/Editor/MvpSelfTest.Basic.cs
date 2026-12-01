@@ -265,7 +265,7 @@ static partial class MvpSelfTest
         Add(0.2f, "게임 시작", () =>
         {
             SetPrivate(Gm(), "roamLoopSeconds", 0.05f);     // 검사에서는 찾는 동작을 기다리지 않아요
-            Check(IsOn("DialoguePanel") && !IsOn("HUD"), "게임 씬이 열리면 1챕터 대화로 바로 시작한다 (HUD 숨김)");
+            Check(IsOn("DialoguePanel") && OnlySettings(), "게임 씬이 열리면 1챕터 대화로 바로 시작한다 (위 줄은 톱니만, C-74)");
             Check(Find("Background").GetComponent<Image>().sprite != null, "배경이 있다");
             Check(TryFind("TitlePanel") == null && TryFind("ChapterPanel") == null, "게임 씬에는 시작 · 챕터 선택 화면이 없다");
             Check(Find("JudgePanel/DokkaebiEnter/Roam/Step/Dokkaebi").GetComponent<Image>().sprite.name == "Char_Dokkaebi_Think", "판정 대기는 고민하는 도깨비");

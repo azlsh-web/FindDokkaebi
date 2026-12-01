@@ -21,7 +21,7 @@ using UnityEngine.UI;
 //   [시작 장면] → 단계마다 [단계 대화] → [고르기: 요청 물건 · 맞설 물건]
 //     요청 물건 → 그리지 않고 도깨비가 가져가요 (하트 -1) → 같은 단계 고르기
 //     맞설 물건 → 떠올리기 → 그리기 (방해 연출) → 쪽지를 들이밀기 → 판정 대기 → 결과 (채점표 · 다시 · 포기 없음)
-//       성공 → "제법이군" → 다음 단계 (3단계를 다 이기면 해피 엔딩)
+//       성공 → 도깨비 HP -1 (위 줄 붉은 불 하나가 꺼져요) → "제법이군" → 다음 단계 (3단계를 다 이기면 HP 0, 해피 엔딩)
 //       실패 → 점프스케어 (하트 -1) → 같은 단계 고르기
 //   하트가 0이 되면 친구가 쓰러지고 영혼을 빼앗겨요 → 게임오버. 엔딩 · 게임오버도 깬 것으로 쳐요.
 //
@@ -31,7 +31,8 @@ using UnityEngine.UI;
 //
 // 화면 구조
 //   - 씬은 하나(Game)뿐이고, 화면마다 "패널(Panel)"이라는 UI 묶음이 있어요. 한 번에 패널 하나만 켜요.
-//   - 위쪽 HUD(간식, 일시정지, 향)는 그리기부터 채점표까지만 보여요.
+//   - 위 줄(HUD)은 늘 켜 두고, 안의 것은 RefreshHud 의 기준(C-74)대로 보였다 숨어요.
+//     톱니는 늘 · 돋보기는 그리는 중 쓸 수 있을 때 · 사탕은 그리기~결과 · 5챕터 하트와 도깨비 HP는 흑화 뒤 고르기~결과.
 //
 // 간식 규칙 : 물건(5챕터는 단계)마다 사탕 3개를 새로 받아요(4챕터는 0개). 쪽지를 건넬 때마다 1개. 다 쓰면 다시 그릴 수 없어요.
 // 돋보기 : 그리는 중에 맨 위 돋보기를 누르면 렌즈 안으로 원본을 5초 둘러봐요. 향은 계속 타요.
@@ -230,8 +231,15 @@ public partial class GameManager : MonoBehaviour
     [SerializeField] GameObject settingsExitButton; // 창 왼쪽 위 나가기 아이콘
 
     [Header("5챕터 · 도깨비의 저주")]
-    [SerializeField] GameObject heartGroup;         // 위 줄 하트 (돋보기와 사탕 사이)
+    [SerializeField] GameObject heartGroup;         // 위 줄 주인공 칸 (C-74) : 크림 판 + 주인공 얼굴 + 하트 3개
+    [SerializeField] Image heartFace;               //   하트가 1개 남으면 우는 얼굴
     [SerializeField] Image[] heartIcons;
+    [SerializeField] GameObject dokkaebiHpGroup;    // 위 줄 도깨비 칸 (주인공 칸과 톱니 사이, C-74) : 보라 판 + 흑화 얼굴 + 붉은 도깨비불 3개
+    [SerializeField] RectTransform dokkaebiHpFace;
+    [SerializeField] Image[] dokkaebiHpGlows;       // 불 뒤의 저주 빛
+    [SerializeField] Image[] dokkaebiHpFlames;      // 맞설 물건에 성공할 때마다 하나씩 꺼져요
+    [SerializeField] GameObject settingsButton;     // 위 줄 오른쪽 톱니 (늘 보이지만 큰 그림이 그 자리를 쓰는 두 화면만 숨어요)
+    [SerializeField] RectTransform judgeCurseDokkaebi;  // 5챕터 판정 대기 : 빛나는 쪽지 앞에서 움찔하며 밀려나는 흑화 도깨비 (C-75)
     [SerializeField] GameObject choosePanel;        // 고르기 : 그림 2개만 (요청 물건 · 맞설 물건, 좌우는 섞어요)
     [SerializeField] Image[] chooseImages;
     [SerializeField] Image dialogueFriend;          // 대화 화면의 친구 (5챕터만)
@@ -301,6 +309,8 @@ public partial class GameManager : MonoBehaviour
     Coroutine giftRoutine;
     // 5챕터
     int hearts;             // 주인공 하트 (요청 물건을 고르거나 맞설 물건을 틀리면 -1, 0이면 게임오버)
+    int dokkaebiHp;         // 도깨비 HP (맞설 물건에 성공하면 -1, 3단계를 다 이기면 0)
+    Coroutine dokkaebiHpRoutine;
     StageData chosen;       // 이번 단계에 고른 물건
     bool chosenCounter;     // 고른 것이 맞설 물건인지
     bool curseTaken;        // 이번 결과는 요청 물건을 골라 빼앗긴 것인지
@@ -350,6 +360,7 @@ public partial class GameManager : MonoBehaviour
 
     void Update()
     {
+        FlickerDokkaebiFires();
         if (state == State.Dialogue || state == State.Give)
         {
             dialogueBoy.anchoredPosition = Vector2.Lerp(dialogueBoy.anchoredPosition, boyTargetPos, Time.deltaTime * 8f);
@@ -371,6 +382,7 @@ public partial class GameManager : MonoBehaviour
         else if (state == State.Judge && IsCurse)
         {
             PulseGlow();
+            FlinchJudgeDokkaebi();
         }
         else if (state == State.Draw)
         {
@@ -411,6 +423,10 @@ public partial class GameManager : MonoBehaviour
         ApplyMood(chapter.dokkaebiMood);
         guideShown = false;
         hearts = heartsPerCurse;
+        dokkaebiHp = stages.Length;
+        if (dokkaebiHpRoutine != null) StopCoroutine(dokkaebiHpRoutine);
+        dokkaebiHpRoutine = null;
+        ResetDokkaebiFires();
         friendLost = false;
         dark = false;
         curseEnd = 0;
@@ -542,13 +558,13 @@ public partial class GameManager : MonoBehaviour
         GameObject[] all = { dialoguePanel, observePanel, drawPanel, judgePanel, resultPanel, comparePanel, endingPanel, choosePanel, curseEndPanel, roomEndPanel };
         foreach (GameObject p in all) p.SetActive(p == panel);
         dialogueDim.SetActive(panel == dialoguePanel || panel == observePanel || panel == choosePanel);
+        RefreshHud();
     }
 
     /// <summary>지금 쓸 수 있는 돋보기 수 (이번 물건 무료 기회 + 이번 챕터에서 남은 것)</summary>
     public int MagnifiersReady => (freePeek ? 1 : 0) + magnifiers;
 
-    // 남은 사탕은 또렷하게, 쓴 사탕은 왼쪽부터 흐리게. 돋보기는 쓸 수 있는 횟수를 오른쪽 아래 숫자로,
-    // 다 쓰면 숫자 없이 흐리게 (시범 중에는 공짜라 또렷하게)
+    // 남은 사탕은 또렷하게, 쓴 사탕은 왼쪽부터 흐리게. 돋보기는 쓸 수 있는 횟수를 오른쪽 아래 숫자로 (시범 중에는 공짜)
     void UpdateSnacks()
     {
         int used = candyIcons.Length - candies;
@@ -556,12 +572,41 @@ public partial class GameManager : MonoBehaviour
             candyIcons[i].color = i < used ? UsedSnackColor : Color.white;
         int ready = giftRoutine != null ? magnifiers : MagnifiersReady;     // 무료 돋보기가 날아가는 중이면 도착 전 숫자
         magnifierButton.interactable = ready > 0 || peekGuideStep == 1 || peekGuideStep == 2;
-        magnifierBadge.SetActive(ready > 0);
         magnifierBadgeText.text = ready.ToString();
         // 5챕터 : 사탕 대신 주인공 하트. 남은 만큼 또렷하게
-        candyIcons[0].transform.parent.gameObject.SetActive(!IsCurse);
-        heartGroup.SetActive(IsCurse && dark);
         for (int i = 0; i < heartIcons.Length; i++) heartIcons[i].color = i < hearts ? Color.white : UsedSnackColor;
+        if (heartFace != null && faceBoySad != null) heartFace.sprite = hearts <= 1 ? faceBoySad : faceBoyNormal;
+        RefreshHud();
+    }
+
+    // ───────────── 위 줄 기준 (C-74) ─────────────
+    // 누를 수 있거나, 지금 화면에서 값이 바뀌거나, 그 값을 보고 골라야 할 때만 보여요.
+    //   톱니           : 게임 씬 어느 화면에서나 늘 (소리 설정 · 나가기)
+    //   돋보기 + 숫자   : 그리는 중이고 쓸 수 있을 때 (다 쓰면 숨어요). 무료 돋보기를 받은 결과 화면에서도 보여요
+    //   사탕           : 사탕이 있는 챕터(1~3)의 그리기 · 건네기 · 판정 · 결과 (사탕 -1 과 다시 할 수 있는지가 보여요)
+    //   하트 · 도깨비 HP : 5챕터 흑화 뒤 고르기 · 그리기 · 건네기 · 판정 · 결과
+    //   시간 게이지     : 그리는 중
+    //   대화 · 채점표 · 끝 장면에는 톱니만 남아요.
+    //   예외 : 떠올리기 3초 카드와 1챕터 소풍 끝 대사 상자는 톱니 자리까지 덮어서, 그 두 화면만 톱니도 숨겨요.
+    void RefreshHud()
+    {
+        if (chapter == null) return;
+        hud.SetActive(true);
+        bool drawing = state == State.Draw;
+        bool playing = drawing || state == State.Give || state == State.Judge || state == State.Result;
+        bool choosing = IsCurse && choosePanel.activeSelf;
+        int ready = giftRoutine != null ? magnifiers : MagnifiersReady;
+        bool gifted = state == State.Result && (freePeek || giftRoutine != null);   // 무료 돋보기가 날아와 앉는 자리
+        bool showMag = chapter.hasMagnifier && ((drawing && (ready > 0 || peekGuideStep != 0)) || gifted);
+        magnifierButton.gameObject.SetActive(showMag);
+        magnifierBadge.SetActive(showMag && ready > 0);
+        if (!showMag) magnifierSparkles.SetActive(false);
+        candyIcons[0].transform.parent.gameObject.SetActive(!IsCurse && chapter.candies > 0 && playing);
+        bool curseBar = IsCurse && dark && (playing || choosing);
+        heartGroup.SetActive(curseBar);
+        if (dokkaebiHpGroup != null) dokkaebiHpGroup.SetActive(curseBar);
+        timerGroup.SetActive(drawing);
+        if (settingsButton != null) settingsButton.SetActive(state != State.Observe && !endingPanel.activeSelf);
     }
 
     string NoteText() => IsCurse ? GameScript.CurseNote

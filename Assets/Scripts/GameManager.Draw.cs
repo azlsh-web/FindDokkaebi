@@ -28,8 +28,6 @@ public partial class GameManager
         drawTitle.text = NoteText();
         if (noteRoutine != null) StopCoroutine(noteRoutine);
         drawTitle.maxVisibleCharacters = keepDrawing ? int.MaxValue : 0;
-        hud.SetActive(true);
-        timerGroup.SetActive(true);
         Sfx.Bgm(IsCurse ? Sfx.BgmCurse : Sfx.BgmDraw);
         ShowPanel(drawPanel);
         magnifierPeek.Stop();
@@ -176,7 +174,6 @@ public partial class GameManager
 
         state = State.Give;
         savedDrawTime = Mathf.Max(timeLeft, 10f);
-        timerGroup.SetActive(false);
         Sfx.Play(Sfx.Submit);
 
         giveStep = 0;
@@ -261,6 +258,8 @@ public partial class GameManager
         giveNote.SetActive(false);
         judgeRoam.SetActive(!IsCurse);              // 5챕터는 찾아다니지 않고, 쪽지가 빛나요
         judgeCurse.SetActive(IsCurse);
+        if (IsCurse && judgeCurseDokkaebi != null)
+            judgeCurseDokkaebi.GetComponent<Image>().sprite = DokkaebiSprite();     // 고민하는 그림 대신 지금 흑화 도깨비 그대로 (C-75)
         giveSnackOut.gameObject.SetActive(false);
         Sfx.Bgm(IsCurse ? Sfx.BgmCurse : Sfx.BgmJudge);
 

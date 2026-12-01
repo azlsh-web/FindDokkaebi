@@ -48,7 +48,12 @@ public partial class GameManager
             HideSoul();
             if (noteItemRoutine != null) StopCoroutine(noteItemRoutine);
             noteItemRoutine = StartCoroutine(NoteToItem());
-            if (success) line = GameScript.CurseCounterHitLine(stageIndex);
+            if (success)
+            {
+                line = GameScript.CurseCounterHitLine(stageIndex);
+                if (dokkaebiHpRoutine != null) StopCoroutine(dokkaebiHpRoutine);
+                dokkaebiHpRoutine = StartCoroutine(DokkaebiHit());     // 쪽지가 물건이 된 뒤 도깨비불 하나가 꺼져요
+            }
             else
             {
                 // 맞설 물건 실패 : 점프스케어 + 주인공 하트 -1
@@ -119,6 +124,7 @@ public partial class GameManager
             resultBox.Say(GameScript.MagnifierGift, faceDokkaebi);
             StopGift();
             giftRoutine = StartCoroutine(GiftFly());
+            UpdateSnacks();         // 돋보기가 날아와 앉을 자리가 위 줄에 보여요
         }
         else if (outcome != 0 && candies > 0)
         {
@@ -184,7 +190,6 @@ public partial class GameManager
     {
         if (RoomChapter) { ShowRoomEnd(); return; }
         state = State.Ending;
-        hud.SetActive(false);
         backgroundImage.sprite = chapter.endBackground != null ? chapter.endBackground : endingBackground;
         endingAsking = false;
         endingBox.gameObject.SetActive(false);
@@ -225,7 +230,6 @@ public partial class GameManager
     void ShowRoomEnd()
     {
         state = State.Ending;
-        hud.SetActive(false);
         backgroundImage.sprite = chapter.endBackground != null ? chapter.endBackground : PlayBackground;
         roomEndLine = 0;
         roomEndBox.gameObject.SetActive(false);
