@@ -185,9 +185,12 @@ static partial class MvpSelfTest
             for (int n = 1; n <= 5; n++) buttons &= Uses($"LevelSelect/Level_Button_{n}.png") && scene.Contains($"m_Name: Chapter_{n}");
             Check(buttons, "숫자 버튼 1 ~ 5 가 씬에 있다");
             Check(Uses("LevelSelect/UI_Lock_Badge.png") && scene.Contains("m_Name: Lock"), "못 연 챕터에 얹을 잠금 표시가 있다");
-            Check(scene.Contains("m_Name: AllChaptersButton") && scene.Contains("m_Name: DevModeButton"), "설정 창에 개발자 모드 · 챕터 모두 열기 버튼이 있다");
-            Check(scene.Contains("m_MethodName: RefreshChapters"), "챕터 모두 열기를 누르면 뒤의 버튼 색 · 잠금 표시를 바로 바꾼다");
-            Check(scene.Contains("m_MethodName: RefreshSettings") && scene.Contains("devOnlyRows:"), "개발자 모드 버튼을 누르면 챕터 모두 열기 줄이 보이거나 숨는다 (C-71)");
+            Check(scene.Contains("m_Name: DevChaptersSlider") && scene.Contains("m_Name: DevModeButton") && !scene.Contains("m_Name: AllChaptersButton"),
+                  "설정 창에 개발자 모드 버튼 · 열린 챕터 슬라이드바가 있고, 챕터 모두 열기 버튼은 없다 (C-76)");
+            Check(scene.Contains("m_MethodName: SetDevOpenChapters") && scene.Contains("m_MethodName: RefreshChapters"), "슬라이드바를 움직이면 뒤의 버튼 색 · 잠금 표시를 바로 바꾼다");
+            Check(scene.Contains("m_MethodName: RefreshSettings") && scene.Contains("devOnlyRows:"), "개발자 모드 버튼을 누르면 열린 챕터 줄이 보이거나 숨는다 (C-71)");
+            var juaFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Fonts/Jua-Regular SDF.asset");
+            Check(juaFont != null && juaFont.HasCharacters("열린챕터12345", out _, true, false), "\"열린 챕터\"와 숫자 1 ~ 5 가 미리 구운 글꼴(Jua)에 다 있다");
             var bgImporter = AssetImporter.GetAtPath("Assets/Sprites/LevelSelect/BG_Level_Select.png") as TextureImporter;
             Check(bgImporter != null && bgImporter.maxTextureSize >= 4096, "다리 그림은 흐려지지 않게 4096 까지 가져온다");
             Check(bgImporter != null && bgImporter.alphaSource == TextureImporterAlphaSource.None, "다리 그림은 불투명 (원본의 살짝 투명한 곳으로 시작 화면이 비치지 않게)");
@@ -202,36 +205,40 @@ static partial class MvpSelfTest
             var jua = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Fonts/Jua-Regular SDF.asset");
             Check(jua != null && jua.HasCharacters("게임시작하기", out _, true, false), "버튼 글자 \"게임 시작하기\"가 미리 구운 글꼴(Jua)에 다 있다");
         });
-        Add(0.1f, "챕터 모두 열기", () =>
+        Add(0.1f, "열린 챕터 슬라이드바", () =>
         {
-            bool before = Progress.AllOpen, devBefore = DevMode.On;
+            bool devBefore = DevMode.On, savedBefore = Progress.DevOpenCountSaved;
+            int countBefore = Progress.DevOpenCount;
             try
             {
                 Progress.ResetAll();        // 끝나면 RestoreProgress 가 원래 진행으로 돌려놔요
+                Progress.ClearDevOpenCount();
                 DevMode.On = true;
-                Progress.AllOpen = false;
-                Check(Progress.CanEnter(1) && !Progress.CanEnter(2) && !Progress.CanEnter(5), "꺼짐 : 아무것도 안 깼으면 1챕터만 열린다");
-                Progress.AllOpen = true;
+                Check(Progress.DevOpenCount == 1 && Progress.CanEnter(1) && !Progress.CanEnter(2), "한 번도 안 움직였으면 진행 기록대로 : 아무것도 안 깼으면 1챕터만 열린다");
+                Progress.DevOpenCount = 3;
+                Check(Progress.CanEnter(3) && !Progress.CanEnter(4) && PlayerPrefs.GetInt("dev_open_chapters") == 3, "개발자 모드 + 3 : 3챕터까지 열리고 값이 저장된다");
+                Progress.DevOpenCount = 5;
                 bool all = true;
                 for (int n = 1; n <= 5; n++) all &= Progress.CanEnter(n);
-                Check(all && PlayerPrefs.GetInt("chapters_all_open") == 1, "개발자 모드 + 켜짐 : 5챕터까지 모두 열리고 저장된다");
-                Check(!Progress.IsOpen(2) && !Progress.IsCleared(1), "켜도 깬 기록(진행도)은 그대로다");
-                Check(!Progress.CanEnter(0) && !Progress.CanEnter(6), "없는 챕터는 열리지 않는다");
+                Check(all, "5 : 모든 챕터가 열린다");
+                Check(!Progress.IsOpen(2) && !Progress.IsCleared(1), "슬라이드바를 움직여도 깬 기록(진행도)은 그대로다");
+                Progress.DevOpenCount = 0;
+                Check(Progress.DevOpenCount == 1 && Progress.CanEnter(1), "1 아래로는 안 내려가고 1챕터는 늘 열려 있다");
+                Progress.DevOpenCount = 9;
+                Check(Progress.DevOpenCount == 5 && !Progress.CanEnter(0) && !Progress.CanEnter(6), "5 위로는 안 올라가고, 없는 챕터는 열리지 않는다");
+                Progress.MarkCleared(1); Progress.MarkCleared(2);
+                Progress.DevOpenCount = 1;
+                Check(!Progress.CanEnter(2), "개발자 모드에서는 깬 챕터도 슬라이드바 값보다 뒤면 잠겨 보인다");
                 DevMode.On = false;
-                Check(Progress.AllOpen && !Progress.AllOpenActive && Progress.CanEnter(1) && !Progress.CanEnter(2),
-                      "개발자 모드를 끄면 챕터 모두 열기가 켜져 있어도 깬 기록대로 1챕터만 열린다 (C-71)");
-                Progress.MarkCleared(1);
-                Check(Progress.CanEnter(2) && !Progress.CanEnter(3), "개발자 모드가 꺼져 있으면 1챕터를 깨야 2챕터가 열린다");
+                Check(Progress.CanEnter(3) && !Progress.CanEnter(4), "개발자 모드를 끄면 깬 기록대로 (1 · 2챕터를 깼으면 3챕터까지)");
                 DevMode.On = true;
-                Check(Progress.CanEnter(5), "개발자 모드를 다시 켜면 저장해 둔 챕터 모두 열기가 다시 효과가 있다");
-                Progress.AllOpen = false;
-                Check(Progress.CanEnter(2) && !Progress.CanEnter(3), "끄면 원래 진행도대로 돌아간다");
+                Check(!Progress.CanEnter(2) && Progress.DevOpenCount == 1, "개발자 모드를 다시 켜면 저장해 둔 슬라이드바 값대로");
             }
             finally
             {
-                Progress.AllOpen = before;
+                if (savedBefore) Progress.DevOpenCount = countBefore; else Progress.ClearDevOpenCount();
                 DevMode.On = devBefore;
-                Progress.ResetAll();        // 위에서 깬 1챕터를 지워요 (뒤의 1챕터 검사가 처음 하는 상태로 시작하게)
+                Progress.ResetAll();        // 위에서 깬 1 · 2챕터를 지워요 (뒤의 1챕터 검사가 처음 하는 상태로 시작하게)
             }
         });
     }
