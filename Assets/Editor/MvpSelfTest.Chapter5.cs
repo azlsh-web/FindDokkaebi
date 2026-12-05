@@ -32,7 +32,7 @@ static partial class MvpSelfTest
             StartChapter(5);
             ChapterData c5 = ChapterOf(5);
             Check(GetChapterNumber() == 5, "로비에서 5챕터를 고르면 5챕터가 시작된다");
-            Check(IsOn("DialoguePanel") && IsOn("DialoguePanel/Friend") && !IsOn("HUD"), "시작 대사 : 친구가 서 있고 위 줄은 숨는다");
+            Check(IsOn("DialoguePanel") && IsOn("DialoguePanel/Friend") && OnlySettings(), "시작 대사 : 친구가 서 있고 위 줄은 톱니만 (C-74)");
             Check(GetInt("hearts") == 3, "하트 3개로 시작");
             Check(!GetBool("dark"), "처음에는 밝은 숲");
             Shot("c5_dialogue");
@@ -49,6 +49,9 @@ static partial class MvpSelfTest
                 var darkFace = (Sprite)typeof(GameManager).GetField("faceDokkaebi", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(Gm());
                 Check(darkFace != null && darkFace.name.EndsWith("_Dark"), "흑화한 뒤에는 대사 상자 얼굴도 흑화 얼굴 (B1)");
                 Check(IsOn("ChoosePanel") && !IsOn("DialoguePanel"), "대사가 끝나면 고르기 화면");
+                Check(IsOn("HUD/HeartGroup") && IsOn("HUD/DokkaebiHp") && LitFires() == 3 && GetInt("dokkaebiHp") == 3,
+                      "고르기 : 위 줄에 주인공 하트와 도깨비 HP(붉은 불 3개)가 보인다 (C-74)");
+                Check(!IsOn("HUD/MagnifierButton") && !IsOn("HUD/TimerGroup"), "고르기 : 못 누르는 돋보기와 시간 게이지는 숨는다 (C-74)");
             });
         });
         Add(0.3f, "5챕터 고르기", () =>
@@ -98,13 +101,17 @@ static partial class MvpSelfTest
         Add(1.0f, "5챕터 판정 대기", () =>
         {
             Check(IsOn("JudgePanel/CurseJudge") && !IsOn("JudgePanel/DokkaebiEnter"), "5챕터 판정 대기 : 찾아다니는 도깨비 대신 빛나는 쪽지");
-            Check(Find("JudgePanel/CurseJudge/Dokkaebi").GetComponent<Image>().sprite.name == "Char_Dokkaebi_DarkThink",
-                  "5챕터 판정 대기 : 흑화 도깨비가 쪽지를 들여다본다 (C-69 아트팀 그림)");
+            string judgeDok = Find("JudgePanel/CurseJudge/Dokkaebi").GetComponent<Image>().sprite.name;
+            Check(judgeDok.StartsWith("Char_Dokkaebi_Dark") && judgeDok != "Char_Dokkaebi_DarkThink",
+                  $"5챕터 판정 대기 : 고민하는 그림 대신 지금 흑화 도깨비가 움찔한다 (C-75, {judgeDok})");
+            Check(Find("JudgePanel/CurseJudge/Dokkaebi").GetComponent<SimpleAnim>() == null, "판정 대기 도깨비는 살랑거리지 않는다 (C-75)");
+            Check(IsOn("HUD/DokkaebiHp") && !IsOn("HUD/MagnifierButton"), "판정 대기 : 도깨비 HP는 보이고 돋보기는 숨는다 (C-74)");
             Shot("c5_judge");
         }, () => { PassGive(); return IsOn("JudgePanel"); });
         Add(0.3f, "5챕터 맞설 물건 성공", () =>
         {
             Check(GetInt("hearts") == 3 && LitHearts() == 3, "맞설 물건을 맞히면 하트는 그대로");
+            Check(GetInt("dokkaebiHp") == 2 && LitFires() == 2, $"맞설 물건을 맞히면 도깨비 HP -1 (붉은 불 {LitFires()}개, C-74)");
             Check(Plain("ResultPanel/DialogueBox/Line") == GameScript.CurseCounterHitLine(0), "도깨비가 \"제법이군\"");
             Check(Find("ResultPanel/ReturnedItem").GetComponent<Image>().sprite == ChapterOf(5).counterItems[0].originalSprite, "진짜 맞설 물건이 나왔다");
             Check(!IsOn("ResultPanel/ChoiceRow"), "다시 · 포기 버튼이 없다");
@@ -135,10 +142,11 @@ static partial class MvpSelfTest
                 Gm().ChooseItem(1 - CounterSide());       // 이번에는 요청 물건
                 Check(!GetBool("chosenCounter") && IsOn("ResultPanel") && !IsOn("ObservePanel"), "요청 물건을 고르면 그리지 않고 바로 결과");
                 Check(GetInt("hearts") == 2 && LitHearts() == 2, "요청 물건을 고르면 하트 -1");
+                Check(GetInt("dokkaebiHp") == 2, "요청 물건을 고르면 도깨비 HP는 그대로");
                 Check(Plain("ResultPanel/DialogueBox/Line") == GameScript.CurseTakeLine(1), "도깨비가 요청 물건을 가져간다");
                 Check(Find("ResultPanel/ReturnedItem").GetComponent<Image>().sprite == ChapterOf(5).items[1].originalSprite, "가져가는 물건이 보인다");
             });
-        }, () => ResultShown());
+        }, () => ResultShown() && GetInt("dokkaebiHp") < 3 && GetObj("dokkaebiHpRoutine") == null);     // 불 하나가 다 꺼질 때까지
         Add(0.3f, "5챕터 요청 물건 빼앗김", () =>
         {
             Shot("c5_take");
@@ -194,7 +202,7 @@ static partial class MvpSelfTest
         Add(0.3f, "5챕터 게임오버", () =>
         {
             Check(IsOn("CurseEndPanel") && GetInt("curseEnd") == 1, "대사를 넘기면 게임오버 화면");
-            Check(IsOn("CurseEndPanel/Silhouette") && !IsOn("CurseEndPanel/Boy") && !IsOn("HUD"), "게임오버는 실루엣만, 위 줄 없음");
+            Check(IsOn("CurseEndPanel/Silhouette") && !IsOn("CurseEndPanel/Boy") && OnlySettings(), "게임오버는 실루엣만, 위 줄은 톱니만");
             Check(IsOn("CurseEndPanel/PileSoul") && IsOn("CurseEndPanel/Dokkaebi") && !IsOn("CurseEndPanel/CandyJar"),
                   "게임오버 : 더미 위에 친구 영혼, 더미 앞에 도깨비, 사탕 통 없음");
             Check(Progress.IsCleared(5), "엔딩을 보면 5챕터를 깬 것으로 친다");
@@ -224,7 +232,7 @@ static partial class MvpSelfTest
         Add(0.5f, "5챕터 해피 엔딩 화면", () =>
         {
             Check(IsOn("CurseEndPanel") && GetInt("curseEnd") == 2, "3단계를 다 이기면 해피 엔딩");
-            Check(!IsOn("HUD"), "엔딩에는 위 줄이 없다");
+            Check(OnlySettings(), "엔딩에는 위 줄에 톱니만 (C-74)");
             Check(Plain("CurseEndPanel/DialogueBox/Line") == (GetBool("batLost") ? GameScript.CurseHappyNoBat : GameScript.CurseHappy), "해피 엔딩 대사");
             Check(!IsOn("CurseEndPanel/Dokkaebi"), "정화된 도깨비가 뛰어서 도망간 뒤에 대사가 나온다");
             Check(IsOn("CurseEndPanel/CandyJar") && Find("CurseEndPanel/CandyJar").GetComponent<CandyJar>().Shown == GetInt("hearts"),

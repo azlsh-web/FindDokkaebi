@@ -185,30 +185,61 @@ static partial class MvpSelfTest
             for (int n = 1; n <= 5; n++) buttons &= Uses($"LevelSelect/Level_Button_{n}.png") && scene.Contains($"m_Name: Chapter_{n}");
             Check(buttons, "숫자 버튼 1 ~ 5 가 씬에 있다");
             Check(Uses("LevelSelect/UI_Lock_Badge.png") && scene.Contains("m_Name: Lock"), "못 연 챕터에 얹을 잠금 표시가 있다");
-            Check(scene.Contains("m_Name: AllChaptersButton") && scene.Contains("m_Name: DevModeButton"), "설정 창에 개발자 모드 · 챕터 모두 열기 버튼이 있다");
-            Check(scene.Contains("m_MethodName: RefreshChapters"), "챕터 모두 열기를 누르면 뒤의 버튼 색 · 잠금 표시를 바로 바꾼다");
+            Check(scene.Contains("m_Name: DevChaptersSlider") && scene.Contains("m_Name: DevModeButton") && !scene.Contains("m_Name: AllChaptersButton"),
+                  "설정 창에 개발자 모드 버튼 · 열린 챕터 슬라이드바가 있고, 챕터 모두 열기 버튼은 없다 (C-76)");
+            Check(scene.Contains("m_MethodName: SetDevOpenChapters") && scene.Contains("m_MethodName: RefreshChapters"), "슬라이드바를 움직이면 뒤의 버튼 색 · 잠금 표시를 바로 바꾼다");
+            Check(scene.Contains("m_MethodName: RefreshSettings") && scene.Contains("devOnlyRows:"), "개발자 모드 버튼을 누르면 열린 챕터 줄이 보이거나 숨는다 (C-71)");
+            var juaFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Fonts/Jua-Regular SDF.asset");
+            Check(juaFont != null && juaFont.HasCharacters("열린챕터12345", out _, true, false), "\"열린 챕터\"와 숫자 1 ~ 5 가 미리 구운 글꼴(Jua)에 다 있다");
             var bgImporter = AssetImporter.GetAtPath("Assets/Sprites/LevelSelect/BG_Level_Select.png") as TextureImporter;
             Check(bgImporter != null && bgImporter.maxTextureSize >= 4096, "다리 그림은 흐려지지 않게 4096 까지 가져온다");
             Check(bgImporter != null && bgImporter.alphaSource == TextureImporterAlphaSource.None, "다리 그림은 불투명 (원본의 살짝 투명한 곳으로 시작 화면이 비치지 않게)");
         });
-        Add(0.1f, "챕터 모두 열기", () =>
+        // 시작 화면 (C-72) : 화면 아무 데나 누르던 투명 터치 영역은 없고, 시작 버튼을 눌러야만 챕터 선택으로 가요
+        Add(0.1f, "시작 버튼", () =>
         {
-            bool before = Progress.AllOpen;
+            string scene = File.Exists("Assets/Scenes/Lobby.unity") ? File.ReadAllText("Assets/Scenes/Lobby.unity") : "";
+            Check(scene.Contains("guid: " + AssetDatabase.AssetPathToGUID("Assets/Sprites/LevelSelect/UI_Start_Button.png")) && scene.Contains("m_Name: StartButton"), "시작 화면에 아트팀 시작 버튼 그림이 있다");
+            Check(scene.Contains("m_Name: StartText") && !scene.Contains("m_Name: StartTap"), "글자는 버튼 안에 있고, 화면 전체 터치 영역은 없다");
+            Check(scene.Contains("m_MethodName: StartTap"), "버튼을 누르면 챕터 선택으로 간다");
+            var jua = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Fonts/Jua-Regular SDF.asset");
+            Check(jua != null && jua.HasCharacters("게임시작하기", out _, true, false), "버튼 글자 \"게임 시작하기\"가 미리 구운 글꼴(Jua)에 다 있다");
+        });
+        Add(0.1f, "열린 챕터 슬라이드바", () =>
+        {
+            bool devBefore = DevMode.On, savedBefore = Progress.DevOpenCountSaved;
+            int countBefore = Progress.DevOpenCount;
             try
             {
                 Progress.ResetAll();        // 끝나면 RestoreProgress 가 원래 진행으로 돌려놔요
-                Progress.AllOpen = false;
-                Check(Progress.CanEnter(1) && !Progress.CanEnter(2) && !Progress.CanEnter(5), "꺼짐 : 아무것도 안 깼으면 1챕터만 열린다");
-                Progress.AllOpen = true;
+                Progress.ClearDevOpenCount();
+                DevMode.On = true;
+                Check(Progress.DevOpenCount == 1 && Progress.CanEnter(1) && !Progress.CanEnter(2), "한 번도 안 움직였으면 진행 기록대로 : 아무것도 안 깼으면 1챕터만 열린다");
+                Progress.DevOpenCount = 3;
+                Check(Progress.CanEnter(3) && !Progress.CanEnter(4) && PlayerPrefs.GetInt("dev_open_chapters") == 3, "개발자 모드 + 3 : 3챕터까지 열리고 값이 저장된다");
+                Progress.DevOpenCount = 5;
                 bool all = true;
                 for (int n = 1; n <= 5; n++) all &= Progress.CanEnter(n);
-                Check(all && PlayerPrefs.GetInt("chapters_all_open") == 1, "켜짐 : 5챕터까지 모두 열리고 저장된다");
-                Check(!Progress.IsOpen(2) && !Progress.IsCleared(1), "켜도 깬 기록(진행도)은 그대로다");
-                Check(!Progress.CanEnter(0) && !Progress.CanEnter(6), "없는 챕터는 열리지 않는다");
-                Progress.AllOpen = false;
-                Check(!Progress.CanEnter(2), "끄면 원래 진행도대로 돌아간다");
+                Check(all, "5 : 모든 챕터가 열린다");
+                Check(!Progress.IsOpen(2) && !Progress.IsCleared(1), "슬라이드바를 움직여도 깬 기록(진행도)은 그대로다");
+                Progress.DevOpenCount = 0;
+                Check(Progress.DevOpenCount == 1 && Progress.CanEnter(1), "1 아래로는 안 내려가고 1챕터는 늘 열려 있다");
+                Progress.DevOpenCount = 9;
+                Check(Progress.DevOpenCount == 5 && !Progress.CanEnter(0) && !Progress.CanEnter(6), "5 위로는 안 올라가고, 없는 챕터는 열리지 않는다");
+                Progress.MarkCleared(1); Progress.MarkCleared(2);
+                Progress.DevOpenCount = 1;
+                Check(!Progress.CanEnter(2), "개발자 모드에서는 깬 챕터도 슬라이드바 값보다 뒤면 잠겨 보인다");
+                DevMode.On = false;
+                Check(Progress.CanEnter(3) && !Progress.CanEnter(4), "개발자 모드를 끄면 깬 기록대로 (1 · 2챕터를 깼으면 3챕터까지)");
+                DevMode.On = true;
+                Check(!Progress.CanEnter(2) && Progress.DevOpenCount == 1, "개발자 모드를 다시 켜면 저장해 둔 슬라이드바 값대로");
             }
-            finally { Progress.AllOpen = before; }
+            finally
+            {
+                if (savedBefore) Progress.DevOpenCount = countBefore; else Progress.ClearDevOpenCount();
+                DevMode.On = devBefore;
+                Progress.ResetAll();        // 위에서 깬 1 · 2챕터를 지워요 (뒤의 1챕터 검사가 처음 하는 상태로 시작하게)
+            }
         });
     }
 
@@ -241,7 +272,7 @@ static partial class MvpSelfTest
         Add(0.2f, "게임 시작", () =>
         {
             SetPrivate(Gm(), "roamLoopSeconds", 0.05f);     // 검사에서는 찾는 동작을 기다리지 않아요
-            Check(IsOn("DialoguePanel") && !IsOn("HUD"), "게임 씬이 열리면 1챕터 대화로 바로 시작한다 (HUD 숨김)");
+            Check(IsOn("DialoguePanel") && OnlySettings(), "게임 씬이 열리면 1챕터 대화로 바로 시작한다 (위 줄은 톱니만, C-74)");
             Check(Find("Background").GetComponent<Image>().sprite != null, "배경이 있다");
             Check(TryFind("TitlePanel") == null && TryFind("ChapterPanel") == null, "게임 씬에는 시작 · 챕터 선택 화면이 없다");
             Check(Find("JudgePanel/DokkaebiEnter/Roam/Step/Dokkaebi").GetComponent<Image>().sprite.name == "Char_Dokkaebi_Think", "판정 대기는 고민하는 도깨비");

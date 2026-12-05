@@ -5,9 +5,10 @@ using UnityEngine.UI;
 // ─────────────────────────────────────────────────────────────
 // LobbyManager : 로비 씬 (시작 화면 + 챕터 선택)
 // ─────────────────────────────────────────────────────────────
-// 시작 화면 : 아무 데나 누르면 챕터 선택으로.
+// 시작 화면 : "게임 시작하기" 버튼(UI_Start_Button)을 눌러야만 챕터 선택으로. 다른 곳을 누르면 아무 일도 없어요. (C-72)
 // 챕터 선택 : 물 위 나무 다리 그림(BG_Level_Select)에 숫자 버튼 1(아래) ~ 5(위, 등불 쪽). (C-70)
-//             앞 챕터를 깨야 다음 챕터가 열려요 (Progress.IsOpen). 설정 창의 "챕터 모두 열기"를 켜면 모두 열려요 (Progress.CanEnter).
+//             앞 챕터를 깨야 다음 챕터가 열려요 (Progress.IsOpen). 설정 창에서 개발자 모드를 켜면 그 밑에 "열린 챕터" 슬라이드바(1 ~ 5)가
+//             나오고, 개발자 모드가 켜져 있는 동안은 그 수까지 열린 것처럼 보여요 (Progress.CanEnter, C-76). 끄면 깬 기록대로예요.
 //             열린 챕터를 누르면 큰 사진 창이 뜨고, 창을 누르면 게임 시작.
 //             아직 못 연 챕터는 버튼이 회색 + 잠금 표시이고, 누르면 흔들리기만 해요. 오른쪽 위 톱니는 소리 설정.
 // 칸은 LobbySceneBuilder 가 씬을 조립할 때 채워요.
@@ -18,7 +19,7 @@ public class LobbyManager : MonoBehaviour
     [SerializeField] GameObject chapterPanel;
     [SerializeField] GameObject popup;
     [SerializeField] GameObject settingsPanel;
-    [SerializeField] TMP_Text startText;            // 살살 커졌다 작아지는 "게임 시작하기"
+    [SerializeField] RectTransform startButton;     // 살살 커졌다 작아지는 "게임 시작하기" 버튼 (글자는 버튼 안 가운데)
 
     [Header("챕터 버튼")]
     [SerializeField] SimpleAnim[] cardAnims;        // 숫자 버튼 5개 (잠긴 것은 누르면 흔들려요)
@@ -33,11 +34,17 @@ public class LobbyManager : MonoBehaviour
     [Header("소리 설정")]
     [SerializeField] Slider bgmSlider;
     [SerializeField] Slider sfxSlider;
+    [SerializeField] RectTransform settingsCard;    // 설정 창 카드 : 개발자 모드가 꺼지면 한 줄만큼 짧아져요
+    [SerializeField] GameObject[] devOnlyRows;      // 개발자 모드가 켜졌을 때만 보이는 줄 ("열린 챕터" 이름 · 슬라이드바)
+    [SerializeField] Slider devChapterSlider;       // 열린 챕터 수 1 ~ 5 (C-76)
+    [SerializeField] TMP_Text devChapterNumber;     // 슬라이드바 손잡이 안의 숫자
+    [SerializeField] float devOnlyRowHeight = 140f; // 그 줄의 높이 (카드를 줄이는 만큼)
 
     static readonly string[] Names = { "소풍 준비", "비 오는 날 방 정리", "동생 생일 파티 준비", "도깨비 간식 바구니", "도깨비의 저주" };
 
     int popupChapter;
     float lastSfxSample;
+    float cardFullHeight = -1f;
 
     void Start()
     {
@@ -56,8 +63,8 @@ public class LobbyManager : MonoBehaviour
 
     void Update()
     {
-        if (startText != null && startPanel.activeSelf)
-            startText.transform.localScale = Vector3.one * (1f + 0.04f * Mathf.Sin(Time.unscaledTime * 3f));
+        if (startButton != null && startPanel.activeSelf)
+            startButton.localScale = Vector3.one * (1f + 0.04f * Mathf.Sin(Time.unscaledTime * 3f));
     }
 
     void ShowStart()
@@ -73,7 +80,7 @@ public class LobbyManager : MonoBehaviour
         RefreshChapters();
     }
 
-    /// <summary>열린 챕터는 컬러 버튼, 아직 못 연 챕터는 회색 버튼 + 잠금 표시. "챕터 모두 열기" 버튼을 누를 때도 불러요</summary>
+    /// <summary>열린 챕터는 컬러 버튼, 아직 못 연 챕터는 회색 버튼 + 잠금 표시. 개발자 모드 버튼 · "열린 챕터" 슬라이드바를 움직일 때도 불러요</summary>
     public void RefreshChapters()
     {
         for (int i = 0; i < 5; i++)
@@ -84,7 +91,7 @@ public class LobbyManager : MonoBehaviour
         }
     }
 
-    /// <summary>[버튼] 시작 화면 어디든 누르기</summary>
+    /// <summary>[버튼] 시작 화면의 "게임 시작하기" 버튼</summary>
     public void StartTap()
     {
         Sfx.Play(Sfx.Tap);
@@ -133,9 +140,27 @@ public class LobbyManager : MonoBehaviour
         {
             bgmSlider.SetValueWithoutNotify(Sfx.BgmVolume);
             sfxSlider.SetValueWithoutNotify(Sfx.SfxVolume);
+            RefreshSettings();
         }
         settingsPanel.SetActive(open);
         Time.timeScale = 1f;        // 로비에서는 멈출 게 없어요
+    }
+
+    /// <summary>개발자 모드가 켜졌을 때만 "열린 챕터" 줄을 보여 주고, 꺼지면 그 줄만큼 카드를 줄여요.
+    /// 설정 창을 열 때와 "개발자 모드" 버튼을 누를 때 불러요 (C-71 · C-76)</summary>
+    public void RefreshSettings()
+    {
+        bool dev = DevMode.On;
+        int count = Progress.DevOpenCount;
+        if (devChapterSlider != null) devChapterSlider.SetValueWithoutNotify(count);
+        if (devChapterNumber != null) devChapterNumber.text = count.ToString();
+        if (devOnlyRows != null)
+            foreach (var row in devOnlyRows) if (row != null) row.SetActive(dev);
+        if (settingsCard != null)
+        {
+            if (cardFullHeight < 0f) cardFullHeight = settingsCard.sizeDelta.y;
+            settingsCard.sizeDelta = new Vector2(settingsCard.sizeDelta.x, dev ? cardFullHeight : cardFullHeight - devOnlyRowHeight);
+        }
     }
 
     /// <summary>[버튼] 설정 창의 닫기 · 창 바깥 누르기</summary>
@@ -144,6 +169,17 @@ public class LobbyManager : MonoBehaviour
         if (!settingsPanel.activeSelf) return;
         Sfx.Play(Sfx.Tap);
         settingsPanel.SetActive(false);
+    }
+
+    /// <summary>[슬라이더] 개발자 모드 "열린 챕터" 수 1 ~ 5 (저장돼요, C-76). 뒤의 챕터 버튼 잠금을 바로 바꿔요</summary>
+    public void SetDevOpenChapters(float value)
+    {
+        int count = Mathf.RoundToInt(value);
+        if (count == Progress.DevOpenCount && Progress.DevOpenCountSaved) return;
+        Progress.DevOpenCount = count;
+        if (devChapterNumber != null) devChapterNumber.text = Progress.DevOpenCount.ToString();
+        Sfx.Play(Sfx.Tap);
+        RefreshChapters();
     }
 
     /// <summary>[슬라이더] 배경음 볼륨 (저장돼요)</summary>

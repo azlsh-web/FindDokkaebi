@@ -28,7 +28,7 @@ static partial class MvpSelfTest
             Add(1.2f, $"{st.Title} 대화", () =>
             {
                 Check(IsOn("DialoguePanel") && Find("Background").GetComponent<Image>().sprite != null, $"{st.Title} 대화 화면");
-                Check(!IsOn("HUD"), "대화 중에는 간식과 일시정지를 숨긴다");
+                Check(OnlySettings(), "대화 중에는 위 줄에 톱니만 보인다 (C-74)");
                 Check(IsOn("DialoguePanel/Boy"), "주인공이 보인다");
                 Check(!IsOn("DialoguePanel/GiveNote"), "대화 중에는 쪽지가 없다");
                 if (s == 0)
@@ -394,7 +394,7 @@ static partial class MvpSelfTest
         group = "ending";
         Add(3.2f, "이야기 종료", () =>
         {
-            Check(IsOn("EndingPanel") && !IsOn("HUD"), "이야기 종료 화면");
+            Check(IsOn("EndingPanel") && OnlySettings(), "이야기 종료 화면 (위 줄은 톱니만)");
             Check(Find("Background").GetComponent<Image>().sprite != null, "소풍 배경");
             Check(Find("EndingPanel/BagSlot").GetComponent<Image>().sprite == stages[1].AllWrongSprite, "포기한 2번째 물건은 받은 엉뚱한 물건이 놓인다");
             Check(Find("EndingPanel/MatSlot").GetComponent<Image>().sprite == stages[2].originalSprite, "찾은 물건은 진짜가 놓인다");

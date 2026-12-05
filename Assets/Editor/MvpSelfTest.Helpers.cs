@@ -156,7 +156,32 @@ static partial class MvpSelfTest
     static int CounterSide() => GetBool("leftIsCounter") ? 0 : 1;
 
     // 또렷하게 보이는 하트 수
-    static int LitHearts() => Lit("HUD/HeartGroup");
+    static int LitHearts()
+    {
+        int lit = 0;
+        for (int i = 0; i < 3; i++)
+            if (Find("HUD/HeartGroup/Heart_" + i).GetComponent<Image>().color.a > 0.9f) lit++;
+        return lit;
+    }
+
+    // 아직 타고 있는 도깨비 HP 불 수 (C-74)
+    static int LitFires()
+    {
+        int lit = 0;
+        for (int i = 0; i < 3; i++)
+            if (Find("HUD/DokkaebiHp/Flame_" + i).GetComponent<Image>().color.a > 0.9f) lit++;
+        return lit;
+    }
+
+    // 위 줄에 톱니만 보이는지 (대화 · 떠올리기 · 채점표 · 끝 장면, C-74)
+    static bool OnlySettings() => IsOn("HUD") && (IsOn("HUD/SettingsButton") || IsOn("ObservePanel") || IsOn("EndingPanel")) && !IsOn("HUD/MagnifierButton") && !IsOn("HUD/MagnifierBadge")
+        && !IsOn("HUD/CandyRow") && !IsOn("HUD/HeartGroup") && !IsOn("HUD/DokkaebiHp") && !IsOn("HUD/TimerGroup");
+
+    static object GetObj(string field) =>
+        typeof(GameManager).GetField(field, BindingFlags.NonPublic | BindingFlags.Instance).GetValue(Gm());
+
+    static string GetEnum(string field) =>
+        typeof(GameManager).GetField(field, BindingFlags.NonPublic | BindingFlags.Instance).GetValue(Gm()).ToString();
 
     // 또렷하게 보이는 사탕 수 = 남은 수
     static int CandiesLit() => Lit("HUD/CandyRow");

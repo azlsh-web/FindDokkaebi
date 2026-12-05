@@ -17,8 +17,6 @@ public partial class GameManager
         outcome = 2;
         HideSoul();
         lastPresent = null;
-        hud.SetActive(true);            // 위 줄 하트가 깎이는 게 보여요
-        timerGroup.SetActive(false);
         LoseHeart();
         resultItemImage.sprite = Stage.originalSprite;
         resultItemImage.enabled = true;
@@ -47,10 +45,93 @@ public partial class GameManager
             float k = t / 0.5f;
             heart.localScale = Vector3.one * (1f + 0.8f * Mathf.Sin(k * Mathf.PI) * (1f - k * 0.5f));
             heart.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(k * Mathf.PI * 4f) * 15f * (1f - k));
+            if (heartFace != null)      // 주인공 얼굴도 아파서 부르르
+                heartFace.rectTransform.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(k * Mathf.PI * 8f) * 12f * (1f - k));
             yield return null;
         }
         heart.localScale = Vector3.one;
         heart.localEulerAngles = Vector3.zero;
+        if (heartFace != null) heartFace.rectTransform.localEulerAngles = Vector3.zero;
+    }
+
+    // ───────────── 도깨비 HP (C-74) ─────────────
+    // 위 줄 하트와 톱니 사이 : 흑화 도깨비 얼굴 + 붉은 도깨비불 3개. 저주 빛이 일렁이고,
+    // 맞설 물건에 성공하면 결과 화면에서 불 하나가 확 타올랐다가 꺼져 재가 돼요. 3개가 다 꺼지면 해피 엔딩이에요.
+
+    static readonly Color HpFireOut = new Color(0.35f, 0.33f, 0.38f, 0.55f);
+    static readonly Color HpGlowColor = new Color(0.8f, 0.06f, 0.3f, 0.85f);
+    static readonly Color HpFireOn = new Color(1f, 0.55f, 0.7f, 1f);     // 주황 불을 붉게 물들여요 (저주)
+
+    void ResetDokkaebiFires()
+    {
+        if (dokkaebiHpFlames == null) return;
+        for (int i = 0; i < dokkaebiHpFlames.Length; i++)
+        {
+            bool on = i < dokkaebiHp;
+            dokkaebiHpFlames[i].color = on ? HpFireOn : HpFireOut;
+            dokkaebiHpFlames[i].rectTransform.localScale = on ? Vector3.one : Vector3.one * 0.6f;
+            dokkaebiHpGlows[i].enabled = on;
+        }
+        if (dokkaebiHpFace != null) dokkaebiHpFace.localEulerAngles = Vector3.zero;
+    }
+
+    // 남은 불은 저마다 일렁이고, 뒤의 저주 빛이 커졌다 작아져요 (Update 에서 불러요)
+    void FlickerDokkaebiFires()
+    {
+        if (dokkaebiHpGroup == null || !dokkaebiHpGroup.activeInHierarchy || dokkaebiHpRoutine != null) return;
+        for (int i = 0; i < dokkaebiHpFlames.Length && i < dokkaebiHp; i++)
+        {
+            float f = 1f + 0.08f * Mathf.Sin(Time.time * 9f + i * 2.1f) + 0.04f * Mathf.Sin(Time.time * 23f + i);
+            dokkaebiHpFlames[i].rectTransform.localScale = new Vector3(1f / f, f, 1f);
+            float g = 0.5f + 0.5f * Mathf.Sin(Time.time * 2.5f + i * 1.3f);
+            dokkaebiHpGlows[i].rectTransform.localScale = Vector3.one * (0.85f + 0.25f * g);
+            Color c = HpGlowColor;
+            c.a *= 0.6f + 0.4f * g;
+            dokkaebiHpGlows[i].color = c;
+        }
+    }
+
+    IEnumerator DokkaebiHit()
+    {
+        yield return new WaitForSeconds(0.85f);             // 쪽지가 번쩍 하며 물건으로 바뀐 뒤 (NoteToItem)
+        dokkaebiHp = Mathf.Max(0, dokkaebiHp - 1);
+        int i = dokkaebiHp;
+        if (dokkaebiHpFlames == null || i >= dokkaebiHpFlames.Length) { dokkaebiHpRoutine = null; yield break; }
+        RectTransform flame = dokkaebiHpFlames[i].rectTransform;
+        Image glow = dokkaebiHpGlows[i];
+        Sfx.Play(Sfx.Mark);
+        for (float t = 0f; t < 0.7f; t += Time.deltaTime)
+        {
+            float k = t / 0.7f;
+            // 확 타올랐다가 (밝게) 작아지며 꺼져요. 얼굴은 아파서 부르르
+            float flare = k < 0.3f ? Mathf.Lerp(1f, 1.7f, k / 0.3f) : Mathf.Lerp(1.7f, 0.6f, (k - 0.3f) / 0.7f);
+            flame.localScale = Vector3.one * flare;
+            dokkaebiHpFlames[i].color = k < 0.3f ? Color.Lerp(HpFireOn, new Color(1f, 1f, 0.85f), k / 0.3f)
+                                                 : Color.Lerp(new Color(1f, 1f, 0.85f), HpFireOut, (k - 0.3f) / 0.7f);
+            glow.color = new Color(1f, 0.4f, 0.3f, Mathf.Lerp(0.9f, 0f, k));
+            glow.rectTransform.localScale = Vector3.one * Mathf.Lerp(1.2f, 1.8f, k);
+            if (dokkaebiHpFace != null) dokkaebiHpFace.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(k * Mathf.PI * 8f) * 14f * (1f - k));
+            yield return null;
+        }
+        dokkaebiHpRoutine = null;
+        ResetDokkaebiFires();
+    }
+
+    // 판정 대기 : 빛나는 쪽지 앞에서 흑화 도깨비가 부르르 떨며 조금씩 뒤로 밀려나요. 빛이 가장 셀 때 움찔 (C-75)
+    Vector2 judgeDokHome;
+    bool judgeDokSaved;
+    void FlinchJudgeDokkaebi()
+    {
+        if (judgeCurseDokkaebi == null) return;
+        if (!judgeDokSaved) { judgeDokSaved = true; judgeDokHome = judgeCurseDokkaebi.anchoredPosition; }
+        float t = Time.time - judgeStartTime;
+        float push = Mathf.Min(1f, t / 2f);                                     // 2초에 걸쳐 밀려나요
+        float k = 0.5f + 0.5f * Mathf.Sin(Time.time * 4f);                      // PulseGlow 와 같은 박자
+        float jolt = Mathf.Pow(k, 6f);                                          // 빛이 가장 셀 때 움찔
+        float shiver = Mathf.Sin(Time.time * 47f) * (3f + 9f * jolt);
+        judgeCurseDokkaebi.anchoredPosition = judgeDokHome + new Vector2(shiver, -28f * push - 14f * jolt);
+        judgeCurseDokkaebi.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(Time.time * 31f) * (1.5f + 4f * jolt) - 3f * push);
+        judgeCurseDokkaebi.localScale = new Vector3(1f + 0.04f * jolt, 1f - 0.06f * jolt, 1f);   // 몸이 살짝 작아져요
     }
 
     // ───────────── 5챕터 연출 ─────────────
@@ -161,8 +242,6 @@ public partial class GameManager
         curseEnd = kind;
         curseEndTalking = false;
         gameOverPending = false;
-        hud.SetActive(false);                           // 엔딩에는 위 줄이 없어요
-        timerGroup.SetActive(false);
         scareOverlay.SetActive(false);
         bool happy = kind == 2;
         backgroundImage.sprite = happy ? forestBright : forestDark;

@@ -38,6 +38,10 @@ public static class LobbySceneBuilder
     static readonly Vector2 LevelButtonSize = new Vector2(290, 194);      // 그림 400 x 267 과 같은 비율. 손가락으로 누르기 넉넉하게
     const float LockSize = 96f;                                           // 버튼 오른쪽 위에 얹는 잠금 표시
 
+    // 시작 화면 "게임 시작하기" 버튼 (C-72) : 예전 글씨 자리(가운데 y ≈ 1653)에 폭 640, 글자는 버튼 테두리와 같은 진한 밤색
+    const float StartButtonX = 220f, StartButtonY = 1586f, StartButtonW = 640f;
+    static readonly Color StartTextColor = new Color32(69, 31, 27, 255);
+
     static TMP_FontAsset font;
     static Sprite cardSprite, pillCoral, pillCream, circleSprite;
 
@@ -111,17 +115,24 @@ public static class LobbySceneBuilder
         var mgrGo = new GameObject("LobbyManager");
         var mgr = mgrGo.AddComponent<LobbyManager>();
 
-        // ── 시작 화면 : 버튼 없이 아무 데나 누르면 챕터 선택 ──
+        // ── 시작 화면 : "게임 시작하기" 버튼을 눌러야만 챕터 선택 (C-72) ──
         var startPanel = NewPanel("StartPanel", frame);
         var startContent = NewContent(startPanel);
-        var startTap = NewTap("StartTap", startContent);
         NewSprite("TitleLogo", startContent, Ui("Title_Logo"), 180, 90, 720, 522);
         var boy = NewSprite("TitleBoy", startContent, Sp("Characters/Char_Boy_Normal.png"), 74, 826, 400, 608);
         Anim(boy.gameObject, SimpleAnim.Kind.Gentle, 1.2f, 0f, 15f);
         var dok = NewSprite("TitleDokkaebi", startContent, Sp("Characters/Char_Dokkaebi_Normal.png"), 506, 946, 500, 488);
         Anim(dok.gameObject, SimpleAnim.Kind.Gentle, 1.2f, 0.5f, 15f);
-        var startText = NewText("StartText", startContent, "게임 시작하기", 64, Color.black);
-        G(startText.rectTransform, 150, 1548, 780, 210);
+        // 아트팀 버튼 판(UI_Start_Button, 1844 x 388, 글자 없음) 안 가운데에 로비 글꼴(Jua, 미리 구운 글자)로 "게임 시작하기"
+        var startImg = NewImage("StartButton", startContent, Color.white);
+        startImg.sprite = Sp("LevelSelect/UI_Start_Button.png");
+        startImg.preserveAspect = true;
+        G(startImg.rectTransform, StartButtonX, StartButtonY, StartButtonW, StartButtonW * 388f / 1844f);
+        var startButton = startImg.gameObject.AddComponent<Button>();
+        startButton.transition = Selectable.Transition.None;
+        var startText = NewText("StartText", startImg.transform, "게임 시작하기", 64, StartTextColor);
+        Stretch(startText.rectTransform);
+        startText.alignment = TextAlignmentOptions.Center;
 
         // ── 챕터 선택 (C-70) : 물 위 나무 다리 그림에 숫자 버튼 5개 ──
         // 버튼이 다리 길 위에 그대로 있게, 화면 크기와 상관없이 그림과 버튼을 한 묶음(LevelBackground)으로 늘리고 줄여요.
@@ -229,23 +240,26 @@ public static class LobbySceneBuilder
         var devButton = ToggleRow("DevMode", "개발자 모드", settingsContent, 1050, out Image devBack, out TMP_Text devState);
         var devToggle = devBack.gameObject.AddComponent<DevModeToggle>();
         UnityEventTools.AddPersistentListener(devButton.onClick, devToggle.Toggle);
+        UnityEventTools.AddPersistentListener(devButton.onClick, mgr.RefreshSettings);    // 밑의 "열린 챕터" 줄을 보이기 ↔ 숨기기 (C-71 · C-76)
+        UnityEventTools.AddPersistentListener(devButton.onClick, mgr.RefreshChapters);    // 개발자 모드를 끄면 깬 기록대로, 켜면 슬라이드바 값대로
         var devSo = new SerializedObject(devToggle);
         Set(devSo, "stateText", devState);
         Set(devSo, "back", devBack);
         Set(devSo, "onSprite", pillCoral);
         Set(devSo, "offSprite", pillCream);
         devSo.ApplyModifiedPropertiesWithoutUndo();
-        // 챕터 모두 열기 (C-70, 테스트용) : 같은 모양 · 방식(저장돼요). 켜면 잠긴 챕터를 모두 바로 열 수 있어요
-        var allButton = ToggleRow("AllChapters", "챕터 모두 열기", settingsContent, 1190, out Image allBack, out TMP_Text allState);
-        var allToggle = allBack.gameObject.AddComponent<AllChaptersToggle>();
-        UnityEventTools.AddPersistentListener(allButton.onClick, allToggle.Toggle);
-        UnityEventTools.AddPersistentListener(allButton.onClick, mgr.RefreshChapters);     // 뒤에 있는 버튼 색 · 잠금 표시를 바로 바꿔요
-        var allSo = new SerializedObject(allToggle);
-        Set(allSo, "stateText", allState);
-        Set(allSo, "back", allBack);
-        Set(allSo, "onSprite", pillCoral);
-        Set(allSo, "offSprite", pillCream);
-        allSo.ApplyModifiedPropertiesWithoutUndo();
+        // 열린 챕터 (C-76, 테스트용, C-70 · C-71 의 "챕터 모두 열기" 버튼 대신) : 1 ~ 5 칸으로 딱딱 끊기는 슬라이드바, 손잡이 안에 숫자.
+        //   개발자 모드가 켜졌을 때만 이 줄이 보이고(LobbyManager.RefreshSettings), 켜져 있는 동안만 그 수까지 열린 것처럼 보여요
+        var devSlider = VolumeRow("DevChaptersSlider", "열린 챕터", settingsContent, 1190);
+        var devLabel = settingsContent.Find("DevChaptersSliderLabel").GetComponent<TMP_Text>();
+        devLabel.fontSize = 52;
+        G(devLabel.rectTransform, 90, 1195, 300, 90);
+        devSlider.wholeNumbers = true;
+        devSlider.minValue = 1f; devSlider.maxValue = 5f; devSlider.value = 5f;
+        var devNumber = NewText("Number", devSlider.handleRect, "5", 44, OutlineColor);
+        devNumber.raycastTarget = false;
+        Stretch(devNumber.rectTransform);
+        UnityEventTools.AddPersistentListener(devSlider.onValueChanged, mgr.SetDevOpenChapters);   // 뒤에 있는 버튼 색 · 잠금 표시도 바로 바꿔요
 
         // 겹치는 순서 : 시작 배경 < 챕터 선택 < Frame(시작 화면 · 톱니) < 사진 창 < 소리 설정 창
         topRt.SetAsLastSibling();
@@ -253,7 +267,7 @@ public static class LobbySceneBuilder
         settings.SetAsLastSibling();
 
         // ── 버튼 연결 ──
-        UnityEventTools.AddPersistentListener(startTap.onClick, mgr.StartTap);
+        UnityEventTools.AddPersistentListener(startButton.onClick, mgr.StartTap);
         for (int i = 0; i < 5; i++) UnityEventTools.AddIntPersistentListener(chapterButtons[i].onClick, mgr.ChapterTap, i);
         UnityEventTools.AddPersistentListener(popupCardButton.onClick, mgr.PopupPlay);
         UnityEventTools.AddPersistentListener(popupDimButton.onClick, mgr.ClosePopup);
@@ -269,7 +283,7 @@ public static class LobbySceneBuilder
         Set(so, "chapterPanel", chapterPanel.gameObject);
         Set(so, "popup", popup.gameObject);
         Set(so, "settingsPanel", settings.gameObject);
-        Set(so, "startText", startText);
+        Set(so, "startButton", startImg.rectTransform);
         SetArray(so, "cardAnims", cardAnims);
         SetArray(so, "chapterPhotos", photos);
         SetArray(so, "chapterButtons", buttonImages);
@@ -279,6 +293,10 @@ public static class LobbySceneBuilder
         Set(so, "popupName", popupName);
         Set(so, "bgmSlider", bgmSlider);
         Set(so, "sfxSlider", sfxSlider);
+        Set(so, "settingsCard", settingsCard.rectTransform);
+        SetArray(so, "devOnlyRows", new Object[] { devLabel.gameObject, devSlider.gameObject });
+        Set(so, "devChapterSlider", devSlider);
+        Set(so, "devChapterNumber", devNumber);
         var tint = so.FindProperty("chapter5Tint");
         if (tint != null) tint.colorValue = forestMissing ? DarkPhoto : Color.white;
         so.ApplyModifiedPropertiesWithoutUndo();
@@ -337,12 +355,12 @@ public static class LobbySceneBuilder
 
     // 챕터 선택 그림 (C-70) : 배경은 흐려지지 않게 4096 까지(원본 2248 x 3952 그대로, 다른 배경과 같은 압축).
     //   배경 원본은 대부분 알파 245(살짝 투명)라 뒤의 시작 화면이 비쳐 보여서, 알파를 버리고 불투명으로 가져와요 (투명한 곳은 잘라 낸 왼쪽 검은 줄뿐).
-    // 숫자 버튼은 원본 크기 그대로 압축 없이(또렷하게), 잠금 표시는 작게 띄우니 256 으로 줄여요. 바뀐 것만 다시 가져와요
+    // 숫자 버튼은 원본 크기 그대로 압축 없이(또렷하게), 잠금 표시는 작게 띄우니 256, 시작 버튼 판은 폭 640 으로 띄우니 1024 로 줄여요. 바뀐 것만 다시 가져와요
     static void EnsureLevelSelectSprites()
     {
         string[] files =
         {
-            "BG_Level_Select.png", "UI_Lock_Badge.png",
+            "BG_Level_Select.png", "UI_Lock_Badge.png", "UI_Start_Button.png",
             "Level_Button_1.png", "Level_Button_2.png", "Level_Button_3.png", "Level_Button_4.png", "Level_Button_5.png",
         };
         foreach (string f in files)
@@ -350,7 +368,7 @@ public static class LobbySceneBuilder
             var importer = AssetImporter.GetAtPath(SpriteFolder + "/LevelSelect/" + f) as TextureImporter;
             if (importer == null) continue;
             bool bg = f.StartsWith("BG_");
-            int max = bg ? 4096 : f.StartsWith("UI_Lock") ? 256 : 512;
+            int max = bg ? 4096 : f.StartsWith("UI_Lock") ? 256 : f.StartsWith("UI_Start") ? 1024 : 512;
             var compression = bg ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
             var alpha = bg ? TextureImporterAlphaSource.None : TextureImporterAlphaSource.FromInput;
             if (importer.textureType == TextureImporterType.Sprite && importer.spriteImportMode == SpriteImportMode.Single
@@ -449,14 +467,6 @@ public static class LobbySceneBuilder
         return t;
     }
 
-    // 화면 전체를 덮는 투명한 터치 영역
-    static Button NewTap(string name, Transform parent)
-    {
-        var img = NewImage(name, parent, new Color(1f, 1f, 1f, 0f));
-        Stretch(img.rectTransform);
-        return img.gameObject.AddComponent<Button>();
-    }
-
     static SimpleAnim Anim(GameObject go, SimpleAnim.Kind kind, float time, float delay, float distance)
     {
         var a = go.AddComponent<SimpleAnim>();
@@ -535,7 +545,7 @@ public static class LobbySceneBuilder
         rt.offsetMin = rt.offsetMax = Vector2.zero;
     }
 
-    // 설정 창의 켜짐/꺼짐 한 줄 : 이름 글자 + 크림색 알약 버튼 (개발자 모드 · 챕터 모두 열기)
+    // 설정 창의 켜짐/꺼짐 한 줄 : 이름 글자 + 크림색 알약 버튼 (개발자 모드)
     static Button ToggleRow(string name, string label, Transform parent, float y, out Image back, out TMP_Text state)
     {
         var text = NewText(name + "Label", parent, label, 52, OutlineColor);

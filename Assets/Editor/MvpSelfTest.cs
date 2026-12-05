@@ -372,7 +372,7 @@ static partial class MvpSelfTest
     static string group;            // 아래 Add 들이 속할 그룹
     static void Add(float wait, string name, Action run, Func<bool> until = null) => list.Add(new Step { wait = wait, name = name, run = run, until = until, group = group });
     // 제출한 뒤 건네기 대사를 끝까지 넘겨요 (주인공 → 먹기 → 읽기 → 찾으러 가기)
-    static void PassGive() { if (IsOn("DialoguePanel/GiveNote") || (IsOn("DialoguePanel") && IsOn("HUD"))) Gm().DialogueTap(); }
+    static void PassGive() { if (IsOn("DialoguePanel/GiveNote") || (IsOn("DialoguePanel") && GetEnum("state") == "Give")) Gm().DialogueTap(); }
     static bool ResultShown() { PassGive(); return IsOn("ResultPanel") && Find("ResultPanel/ReturnedItem").localScale.x > 0.99f; } // 결과 + 뿅 애니메이션 끝
 
     static List<Step> BuildSteps()
