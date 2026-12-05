@@ -8,7 +8,7 @@ using UnityEngine.UI;
 // 시작 화면 : "게임 시작하기" 버튼(UI_Start_Button)을 눌러야만 챕터 선택으로. 다른 곳을 누르면 아무 일도 없어요. (C-72)
 // 챕터 선택 : 물 위 나무 다리 그림(BG_Level_Select)에 숫자 버튼 1(아래) ~ 5(위, 등불 쪽). (C-70)
 //             앞 챕터를 깨야 다음 챕터가 열려요 (Progress.IsOpen). 설정 창에서 개발자 모드를 켜면 그 밑에 "열린 챕터" 슬라이드바(1 ~ 5)가
-//             나오고, 개발자 모드가 켜져 있는 동안은 그 수까지 열린 것처럼 보여요 (Progress.CanEnter, C-76). 끄면 깬 기록대로예요.
+//             나와요. 값을 바꾸면 실제 진행 기록과 챕터 잠금이 바로 바뀌어요.
 //             열린 챕터를 누르면 큰 사진 창이 뜨고, 창을 누르면 게임 시작.
 //             아직 못 연 챕터는 버튼이 회색 + 잠금 표시이고, 누르면 흔들리기만 해요. 오른쪽 위 톱니는 소리 설정.
 // 칸은 LobbySceneBuilder 가 씬을 조립할 때 채워요.
@@ -85,7 +85,7 @@ public class LobbyManager : MonoBehaviour
     {
         for (int i = 0; i < 5; i++)
         {
-            bool open = Progress.CanEnter(i + 1);
+            bool open = Progress.IsOpen(i + 1);
             if (chapterButtons != null && i < chapterButtons.Length && chapterButtons[i] != null) chapterButtons[i].material = open ? null : grayMaterial;
             if (lockBadges != null && i < lockBadges.Length && lockBadges[i] != null) lockBadges[i].SetActive(!open);
         }
@@ -102,7 +102,7 @@ public class LobbyManager : MonoBehaviour
     public void ChapterTap(int index)
     {
         int chapter = index + 1;
-        if (!Progress.CanEnter(chapter))
+        if (!Progress.IsOpen(chapter))
         {
             if (cardAnims != null && index < cardAnims.Length && cardAnims[index] != null)
                 cardAnims[index].Play(SimpleAnim.Kind.Shake);
@@ -151,7 +151,7 @@ public class LobbyManager : MonoBehaviour
     public void RefreshSettings()
     {
         bool dev = DevMode.On;
-        int count = Progress.DevOpenCount;
+        int count = Progress.OpenChapterCount;
         if (devChapterSlider != null) devChapterSlider.SetValueWithoutNotify(count);
         if (devChapterNumber != null) devChapterNumber.text = count.ToString();
         if (devOnlyRows != null)
@@ -174,10 +174,9 @@ public class LobbyManager : MonoBehaviour
     /// <summary>[슬라이더] 개발자 모드 "열린 챕터" 수 1 ~ 5 (저장돼요, C-76). 뒤의 챕터 버튼 잠금을 바로 바꿔요</summary>
     public void SetDevOpenChapters(float value)
     {
-        int count = Mathf.RoundToInt(value);
-        if (count == Progress.DevOpenCount && Progress.DevOpenCountSaved) return;
-        Progress.DevOpenCount = count;
-        if (devChapterNumber != null) devChapterNumber.text = Progress.DevOpenCount.ToString();
+        if (!DevMode.On) return;
+        Progress.SetOpenChapterCount(Mathf.RoundToInt(value));
+        if (devChapterNumber != null) devChapterNumber.text = Progress.OpenChapterCount.ToString();
         Sfx.Play(Sfx.Tap);
         RefreshChapters();
     }

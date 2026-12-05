@@ -10,9 +10,9 @@ using UnityEngine.UI;
 // ─────────────────────────────────────────────────────────────
 // 메뉴 [Tools → 찾아라도깨비 → 로비 사진 찍기] 또는 Temp/mvp_lobbyshots.flag
 //   → 로비 씬을 Play 해서 1챕터만 깬 상태, 개발자 모드 꺼짐으로 아래 6장을 Temp/LobbyShots/ 에 찍어요.
-//     0_시작 ("게임 시작하기" 버튼, C-72) → 1_잠김 (1 · 2 열림, 3 ~ 5 회색 + 잠금 표시) → 2_설정_개발자꺼짐 (챕터 모두 열기 줄 없음)
-//     → 3_설정_개발자켜짐 (개발자 모드 · 챕터 모두 열기를 켠 뒤) → 4_모두열기 → 5_팝업 (5챕터 큰 사진)
-//   → 끝나면 진행 저장 값과 "챕터 모두 열기" · 개발자 모드 설정을 원래대로 돌려놓고, 열려 있던 씬을 다시 열어요.
+//     0_시작 ("게임 시작하기" 버튼, C-72) → 1_잠김 (1 · 2 열림, 3 ~ 5 회색 + 잠금 표시) → 2_설정_개발자꺼짐 (열린 챕터 줄 없음)
+//     → 3_설정_개발자켜짐 (열린 챕터 3) → 4_모두열기 → 5_팝업 (5챕터 큰 사진)
+//   → 끝나면 진행 기록과 개발자 모드 설정을 원래대로 돌려놓고, 열려 있던 씬을 다시 열어요.
 // 게임 씬의 자동 테스트(MvpSelfTest)는 로비를 Play 하지 않아서, 로비 화면은 이 도구로 눈으로 확인해요.
 [InitializeOnLoad]
 static class LobbyShots
@@ -55,13 +55,11 @@ static class LobbyShots
         string s = "";
         for (int c = 1; c <= 5; c++) s += Progress.IsCleared(c) ? "1" : "0";
         s += Progress.BatKnown ? (Progress.BatFound ? "F" : "L") : "-";
-        s += Progress.DevOpenCountSaved ? Progress.DevOpenCount.ToString() : "-";
         s += DevMode.On ? "1" : "0";
         SessionState.SetString(SavedKey, s);
         SessionState.SetString(SceneKey, EditorSceneManager.GetActiveScene().path);
         Progress.ResetAll();
         Progress.MarkCleared(1);
-        Progress.ClearDevOpenCount();
         DevMode.On = false;
 
         EditorSceneManager.OpenScene(LobbyPath);
@@ -84,8 +82,7 @@ static class LobbyShots
             Progress.ResetAll();
             for (int c = 1; c <= 5; c++) if (s[c - 1] == '1') Progress.MarkCleared(c);
             if (s[5] != '-') Progress.BatFound = s[5] == 'F';
-            if (s[6] == '-') Progress.ClearDevOpenCount(); else Progress.DevOpenCount = s[6] - '0';
-            if (s.Length > 7) DevMode.On = s[7] == '1';
+            DevMode.On = s[s.Length - 1] == '1';
             string scene = SessionState.GetString(SceneKey, "");
             if (scene != "" && scene != LobbyPath && File.Exists(scene)) EditorSceneManager.OpenScene(scene);
             Debug.Log("[로비 사진] " + (File.Exists(Path.Combine(OutDir, "done.txt")) ? "다 찍었어요 : " : "중간에 멈췄어요 : ") + OutDir);

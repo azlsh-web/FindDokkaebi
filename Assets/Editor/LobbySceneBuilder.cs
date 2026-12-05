@@ -241,7 +241,7 @@ public static class LobbySceneBuilder
         var devToggle = devBack.gameObject.AddComponent<DevModeToggle>();
         UnityEventTools.AddPersistentListener(devButton.onClick, devToggle.Toggle);
         UnityEventTools.AddPersistentListener(devButton.onClick, mgr.RefreshSettings);    // 밑의 "열린 챕터" 줄을 보이기 ↔ 숨기기 (C-71 · C-76)
-        UnityEventTools.AddPersistentListener(devButton.onClick, mgr.RefreshChapters);    // 개발자 모드를 끄면 깬 기록대로, 켜면 슬라이드바 값대로
+        UnityEventTools.AddPersistentListener(devButton.onClick, mgr.RefreshChapters);    // 저장된 진행 기록대로 챕터를 다시 보여 줘요
         var devSo = new SerializedObject(devToggle);
         Set(devSo, "stateText", devState);
         Set(devSo, "back", devBack);
@@ -249,7 +249,7 @@ public static class LobbySceneBuilder
         Set(devSo, "offSprite", pillCream);
         devSo.ApplyModifiedPropertiesWithoutUndo();
         // 열린 챕터 (C-76, 테스트용, C-70 · C-71 의 "챕터 모두 열기" 버튼 대신) : 1 ~ 5 칸으로 딱딱 끊기는 슬라이드바, 손잡이 안에 숫자.
-        //   개발자 모드가 켜졌을 때만 이 줄이 보이고(LobbyManager.RefreshSettings), 켜져 있는 동안만 그 수까지 열린 것처럼 보여요
+        //   개발자 모드가 켜졌을 때만 이 줄이 보이고(LobbyManager.RefreshSettings), 값을 바꾸면 진행 기록에 저장돼요
         var devSlider = VolumeRow("DevChaptersSlider", "열린 챕터", settingsContent, 1190);
         var devLabel = settingsContent.Find("DevChaptersSliderLabel").GetComponent<TMP_Text>();
         devLabel.fontSize = 52;

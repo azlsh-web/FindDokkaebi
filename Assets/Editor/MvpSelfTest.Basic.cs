@@ -207,38 +207,34 @@ static partial class MvpSelfTest
         });
         Add(0.1f, "열린 챕터 슬라이드바", () =>
         {
-            bool devBefore = DevMode.On, savedBefore = Progress.DevOpenCountSaved;
-            int countBefore = Progress.DevOpenCount;
+            bool devBefore = DevMode.On;
             try
             {
-                Progress.ResetAll();        // 끝나면 RestoreProgress 가 원래 진행으로 돌려놔요
-                Progress.ClearDevOpenCount();
+                Progress.ResetAll();
+                Progress.BatFound = false;
                 DevMode.On = true;
-                Check(Progress.DevOpenCount == 1 && Progress.CanEnter(1) && !Progress.CanEnter(2), "한 번도 안 움직였으면 진행 기록대로 : 아무것도 안 깼으면 1챕터만 열린다");
-                Progress.DevOpenCount = 3;
-                Check(Progress.CanEnter(3) && !Progress.CanEnter(4) && PlayerPrefs.GetInt("dev_open_chapters") == 3, "개발자 모드 + 3 : 3챕터까지 열리고 값이 저장된다");
-                Progress.DevOpenCount = 5;
-                bool all = true;
-                for (int n = 1; n <= 5; n++) all &= Progress.CanEnter(n);
-                Check(all, "5 : 모든 챕터가 열린다");
-                Check(!Progress.IsOpen(2) && !Progress.IsCleared(1), "슬라이드바를 움직여도 깬 기록(진행도)은 그대로다");
-                Progress.DevOpenCount = 0;
-                Check(Progress.DevOpenCount == 1 && Progress.CanEnter(1), "1 아래로는 안 내려가고 1챕터는 늘 열려 있다");
-                Progress.DevOpenCount = 9;
-                Check(Progress.DevOpenCount == 5 && !Progress.CanEnter(0) && !Progress.CanEnter(6), "5 위로는 안 올라가고, 없는 챕터는 열리지 않는다");
-                Progress.MarkCleared(1); Progress.MarkCleared(2);
-                Progress.DevOpenCount = 1;
-                Check(!Progress.CanEnter(2), "개발자 모드에서는 깬 챕터도 슬라이드바 값보다 뒤면 잠겨 보인다");
+                Check(Progress.OpenChapterCount == 1 && Progress.IsOpen(1) && !Progress.IsOpen(2), "아무것도 안 깼으면 1챕터만 열린다");
+                Progress.SetOpenChapterCount(3);
+                Check(Progress.OpenChapterCount == 3 && Progress.IsCleared(1) && Progress.IsCleared(2) && !Progress.IsOpen(4), "3으로 올리면 1 · 2챕터를 깬 기록이 저장되고 3챕터까지 열린다");
                 DevMode.On = false;
-                Check(Progress.CanEnter(3) && !Progress.CanEnter(4), "개발자 모드를 끄면 깬 기록대로 (1 · 2챕터를 깼으면 3챕터까지)");
+                Check(Progress.IsOpen(3) && !Progress.IsOpen(4), "개발자 모드를 꺼도 바로 앞에서 정한 3챕터까지 열린다");
+                Progress.MarkCleared(3);
                 DevMode.On = true;
-                Check(!Progress.CanEnter(2) && Progress.DevOpenCount == 1, "개발자 모드를 다시 켜면 저장해 둔 슬라이드바 값대로");
+                Check(Progress.OpenChapterCount == 4 && Progress.IsOpen(4), "플레이로 3챕터를 깨면 슬라이드바도 4챕터까지 반영한다");
+                Progress.SetOpenChapterCount(9);
+                Check(Progress.OpenChapterCount == 5 && Progress.IsOpen(5) && !Progress.IsCleared(5) && !Progress.IsOpen(6), "5챕터는 열리지만 엔딩 완료는 실제로 깨야 저장된다");
+                Progress.MarkCleared(5);
+                Progress.SetOpenChapterCount(2);
+                DevMode.On = false;
+                Check(Progress.OpenChapterCount == 2 && Progress.IsOpen(2) && !Progress.IsOpen(3) && !Progress.IsOpen(4) && !Progress.IsOpen(5) && !Progress.IsCleared(5), "2로 다시 내리고 개발자 모드를 꺼도 3챕터부터 잠긴다");
+                Progress.SetOpenChapterCount(0);
+                Check(Progress.OpenChapterCount == 1 && Progress.IsOpen(1) && !Progress.IsOpen(2) && !Progress.IsOpen(0), "1 아래로는 안 내려가고 1챕터는 늘 열려 있다");
+                Check(Progress.BatKnown && !Progress.BatFound, "챕터 잠금을 바꿔도 방망이를 찾았는지에 대한 기록은 유지된다");
             }
             finally
             {
-                if (savedBefore) Progress.DevOpenCount = countBefore; else Progress.ClearDevOpenCount();
                 DevMode.On = devBefore;
-                Progress.ResetAll();        // 위에서 깬 1 · 2챕터를 지워요 (뒤의 1챕터 검사가 처음 하는 상태로 시작하게)
+                Progress.ResetAll();        // 뒤의 1챕터 검사가 처음 하는 상태로 시작해요
             }
         });
     }
