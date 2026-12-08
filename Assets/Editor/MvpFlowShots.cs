@@ -272,7 +272,18 @@ static class MvpFlowShots
                 gm.DialogueTap();
             }
 
-            yield return Snap("떠올리기 3초", 0.7f);
+            if (s == 0)
+            {
+                // 1챕터 첫 떠올리기 (C-79) : 카드 위 규칙 한 줄 + 도깨비불. 손을 멈춘 뒤 카드를 눌러야 3초가 시작돼요
+                yield return Snap("떠올리기 (1챕터 처음) : 카드 위 \"외워 둬!\", 카드를 눌러야 3초 시작", 0.7f);
+                yield return Wait(1.0f);
+                gm.ObserveCardTap();
+                yield return Snap("떠올리기 3초 : 규칙 한 줄은 3초 동안 떠 있음", 0.4f);
+                var timeLeftField = typeof(GameManager).GetField("timeLeft", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                yield return Until(() => (float)timeLeftField.GetValue(gm) < 0.15f || IsOn("DrawPanel"));
+                yield return Snap("3초 끝 : 그림이 떠올린 사람 머리로 빨려 들어가며 사라짐", 0f);
+            }
+            else yield return Snap("떠올리기 3초", 0.7f);
 
             // 그리기
             yield return Until(() => IsOn("DrawPanel"));
@@ -315,7 +326,7 @@ static class MvpFlowShots
             yield return Snap("그림을 그린 상태");
             yield return SubmitAndWait(st, -1, "판정 대기 : 도깨비가 찾으러 다님");
             yield return ResultLines("전부 틀림");
-            yield return Snap("다시 · 포기 버튼", 0.5f);
+            yield return Snap("채점표 + 다시 · 포기 : 고르기 전에 놓친 기준을 봄 (C-80)", 2.8f);
             gm.Retry();
 
             if (s == 0)
@@ -355,9 +366,7 @@ static class MvpFlowShots
                     FinishBoxes();
                     gm.ResultTap();
                 }
-                yield return Snap("다시 · 포기 버튼 (사탕이 남음)", 0.5f);
-                gm.ShowCompare();
-                yield return Snap("포기 : 채점표 (동그라미와 빗금)", 2.8f);
+                yield return Snap("채점표 + 다시 · 포기 (사탕이 남음, 포기하면 바로 다음 물건)", 2.8f);
                 gm.Retry();     // 사진을 위해 같은 단계를 이어 가요
 
                 if (s == 1)
@@ -533,7 +542,7 @@ static class MvpFlowShots
                 {
                     yield return SubmitAndWait(st, -1, "판정 대기 : 도깨비가 찾으러 다님");
                     yield return ResultLines("틀림");
-                    yield return Snap("다시 · 포기 버튼", 0.5f);
+                    yield return Snap("채점표 + 다시 · 포기", 2.8f);
                     gm.Retry();
                     if (c.guide == ChapterGuide.Magnifier)
                     {

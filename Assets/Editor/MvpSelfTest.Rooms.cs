@@ -177,8 +177,8 @@ static partial class MvpSelfTest
                 Check(Find("ResultPanel/DialogueBox/Face").GetComponent<Image>().sprite.name == "Char_DokkaebiFace_Tease", "틀리면 도깨비는 놀리는 얼굴");
                 TapResult();
                 Check(Plain("ResultPanel/DialogueBox/Line") == GameScript.RoomBoyResult(2, 0, false), "주인공 대사 : 2챕터 양말 틀림");
-                for (int k = 0; k < 3 && !IsOn("ResultPanel/ChoiceRow"); k++) Gm().ResultTap();
-                Check(IsOn("ResultPanel/ChoiceRow") && !IsOn("ResultPanel/GiftMagnifier"), "처음 틀렸을 때는 다시 · 포기");
+                for (int k = 0; k < 3 && !IsOn("ComparePanel"); k++) Gm().ResultTap();
+                Check(IsOn("ComparePanel/Paper/ChoiceRow"), "처음 틀렸을 때는 채점표 아래에 다시 · 포기 (C-80)");
                 Gm().Retry();
                 Gm().Submit();
             }, () => ResultShown() && CandiesLit() == 2);
@@ -191,7 +191,7 @@ static partial class MvpSelfTest
                     Gm().ResultTap();
                     Check(Find("ResultPanel/ReturnedItem").GetComponent<Image>().sprite == st.AllWrongSprite, "2번째 틀림 : 오답 그림 2번");
                     Check(Text("ResultPanel/DialogueBox/Line") == GameScript.MagnifierGift, "두 번째로 틀리면 도깨비가 돋보기를 빌려준다");
-                    Check(IsOn("ResultPanel/GiftMagnifier") && !IsOn("ResultPanel/ChoiceRow"), "돋보기가 도깨비에게서 나타난다");
+                    Check(IsOn("ResultPanel/GiftMagnifier") && !IsOn("ComparePanel/Paper/ChoiceRow"), "돋보기가 도깨비에게서 나타난다");
                     var gift = Find("ResultPanel/GiftMagnifier");
                     var dok = (RectTransform)Find("ResultPanel/Dokkaebi");
                     Vector3 local = dok.InverseTransformPoint(gift.position);
@@ -207,8 +207,8 @@ static partial class MvpSelfTest
                     Shot("c2_gift_landed");
                     Then(() =>
                     {
-                        for (int k = 0; k < 3 && !IsOn("ResultPanel/ChoiceRow"); k++) Gm().ResultTap();
-                        Check(IsOn("ResultPanel/ChoiceRow"), "그 뒤에 다시 · 포기 버튼");
+                        for (int k = 0; k < 3 && !IsOn("ComparePanel"); k++) Gm().ResultTap();
+                        Check(IsOn("ComparePanel/Paper/ChoiceRow"), "그 뒤에 채점표와 다시 · 포기 버튼");
                         Gm().Retry();
                         int global = GetInt("magnifiers");
                         Gm().MagnifierTap();

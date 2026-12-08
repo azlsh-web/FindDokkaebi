@@ -59,14 +59,45 @@ static partial class MvpSelfTest
                 Check(IsOn("ObservePanel/CountEdge/CountText"), "숫자 하나");
                 Check(IsOn("ObservePanel/DokkaebiRecall") == (s == 0) && IsOn("ObservePanel/BoyRecall") == (s != 0), "1단계는 도깨비, 그 뒤는 주인공이 떠올린다");
                 Check(Find("DialoguePanel") != null && !IsOn("DialoguePanel"), "떠올리는 장면은 대사 없이 나온다");
-                if (s == 0) Shot($"s{s + 1}_observe");
+                Check(IsOn("ObservePanel/Card/Hint") == (s == 0) && GetBool("observeWaiting") == (s == 0), "규칙 한 줄 \"외워 둬!\"는 1챕터 첫 떠올리기에만 (C-79)");
+                Check(Find("ObservePanel/Card/TargetImage").localScale.x > 0.99f && Find("ObservePanel/Card/TargetImage").GetComponent<Image>().color.a > 0.99f,
+                      "그림은 매번 제자리 · 제 크기에서 시작한다 (지난번에 빨려 들어간 채로 남지 않는다)");
+                if (s == 0)
+                {
+                    Check(Plain("ObservePanel/Card/Hint") == GameScript.RecallRule && IsOn("ObservePanel/Card/Highlight"), "카드 위에 규칙 한 줄, 둘레에 도깨비불");
+                    float before = GetFloat("timeLeft");
+                    Gm().ObserveCardTap();
+                    Check(GetBool("observeWaiting"), "화면이 뜨자마자 누른 터치로는 시작하지 않는다 (대사를 막 넘기던 손)");
+                    Shot($"s{s + 1}_observe");
+                    Then(() => Check(Mathf.Abs(GetFloat("timeLeft") - before) < 0.01f, "카드를 누르기 전에는 3초가 흐르지 않는다"));
+                }
             });
+            if (s == 0)
+            {
+                Add(1.2f, "1챕터 첫 떠올리기 : 막 두드리면 시작하지 않음", () =>
+                {
+                    Gm().ObserveScreenTap();        // 카드 바깥을 누름 : 손을 멈춘 시간을 처음부터
+                    Gm().ObserveCardTap();
+                    Check(GetBool("observeWaiting"), "계속 두드리는 동안에는 카드를 눌러도 시작하지 않는다");
+                });
+                Add(1.0f, "1챕터 첫 떠올리기 : 손을 멈춘 뒤 카드", () =>
+                {
+                    Gm().ObserveCardTap();
+                    Check(!GetBool("observeWaiting") && !IsOn("ObservePanel/Card/Highlight"), "손을 멈춘 뒤 카드를 누르면 3초가 시작된다");
+                    Check(IsOn("ObservePanel/Card/Hint"), "3초 동안에도 규칙 한 줄은 떠 있다");
+                });
+                Add(2.7f, "1챕터 첫 떠올리기 : 그림이 사라짐", () =>
+                {
+                    var img = Find("ObservePanel/Card/TargetImage");
+                    Check(IsOn("ObservePanel") && img.localScale.x < 0.9f, "3초 끝에는 그림이 작아지며 도깨비 머리 쪽으로 빨려 들어간다");
+                }, () => IsOn("ObservePanel") && GetFloat("timeLeft") < 0.2f);
+            }
 
             if (s == 0)
             {
                 // 1챕터 첫 그리기 : 도깨비가 펜 쓰는 법을 알려 줘요 (그려 보기 → 되돌리기 → 다 그렸어!). 그동안 시간이 흐르지 않아요
                 float timeAtGuide = 0f;
-                Add(3.0f, "1챕터 펜 안내 : 그려 보기", () =>
+                Add(0.7f, "1챕터 펜 안내 : 그려 보기", () =>
                 {
                     Check(IsOn("DrawPanel/PeekGuide") && Plain("DrawPanel/PeekGuide/DialogueBox/Line") == GameScript.PenDraw, "그리기를 시작하면 도깨비가 쪽지에 그려 보라고 한다");
                     Check(!IsOn("HUD/MagnifierButton") && !IsOn("HUD/MagnifierBadge"), "1챕터에는 돋보기가 없다");
@@ -242,7 +273,7 @@ static partial class MvpSelfTest
                     // AI 오류가 나면 사탕을 돌려주고, 대사를 누르면 그림 그대로 돌아가요
                     Invoke(Gm(), "OnJudgeError", "테스트용 가짜 오류");
                     Check(CandiesLit() == candiesAtDraw, "오류가 나면 사탕을 돌려준다");
-                    Check(IsOn("ResultPanel/DialogueBox") && !IsOn("ResultPanel/ChoiceRow"), "도깨비가 오류를 말한다");
+                    Check(IsOn("ResultPanel/DialogueBox") && !IsOn("ComparePanel"), "도깨비가 오류를 말한다");
                     Shot("s1_ai_error");
                     Then(() =>
                     {
@@ -263,16 +294,16 @@ static partial class MvpSelfTest
                     TapResult();
                     Gm().ResultTap();
                     Gm().ResultTap();
-                    Check(IsOn("ResultPanel/ChoiceRow") && !IsOn("ResultPanel/GiftMagnifier"), "처음 틀렸을 때는 무료 돋보기가 없다");
+                    Check(IsOn("ComparePanel/Paper/ChoiceRow") && !IsOn("ResultPanel/GiftMagnifier"), "처음 틀렸을 때는 무료 돋보기 없이 채점표와 다시 · 포기");
                     Gm().Retry();
                     Gm().Submit();
                 }, () => ResultShown() && CandiesLit() == 2);
                 Add(0.3f, "2번째 물건 2번째 실패 (1챕터는 무료 돋보기 없음)", () =>
                 {
                     TapResult();
-                    for (int k = 0; k < 3 && !IsOn("ResultPanel/ChoiceRow"); k++) Gm().ResultTap();
+                    for (int k = 0; k < 3 && !IsOn("ComparePanel"); k++) Gm().ResultTap();
                     Check(Find("ResultPanel/ReturnedItem").GetComponent<Image>().sprite == st.AllWrongSprite, "2번째 틀림 : 오답 그림 2번");
-                    Check(IsOn("ResultPanel/ChoiceRow") && !IsOn("ResultPanel/GiftMagnifier"), "1챕터는 두 번째로 틀려도 돋보기를 주지 않고 다시 · 포기");
+                    Check(IsOn("ComparePanel/Paper/ChoiceRow"), "1챕터는 두 번째로 틀려도 돋보기를 주지 않고 채점표와 다시 · 포기");
                     Gm().Retry();
                     Gm().Submit();
                 }, () => ResultShown() && CandiesLit() == 1);
@@ -282,7 +313,6 @@ static partial class MvpSelfTest
                     Check(!IsOn("ResultPanel/GiftMagnifier"), "무료 기회는 단계마다 한 번");
                     Check(Find("ResultPanel/ReturnedItem").GetComponent<Image>().sprite == st.AllWrongSprite, "3번째 틀림 : 오답 그림 3번");
                     TapResult();
-                    Check(!IsOn("ResultPanel/ChoiceRow"), "사탕이 없으면 다시 · 포기 버튼이 없다");
                     Check(Text("ResultPanel/DialogueBox/Line").Contains("사탕이 다 떨어졌어"), "사탕이 다 떨어졌다고 주인공이 말한다");
                     Check(Find("ResultPanel/DialogueBox/Face").GetComponent<Image>().sprite.name == "Char_BoyFace_Sad", "사탕이 떨어지면 우는 얼굴");
                     Shot("s2_out_of_snacks");
@@ -291,6 +321,7 @@ static partial class MvpSelfTest
                         Gm().ResultTap();   // 글자 다 보이기
                         Gm().ResultTap();   // 채점표로
                         Check(IsOn("ComparePanel"), "대사를 누르면 채점표로 넘어간다");
+                        Check(!IsOn("ComparePanel/Paper/ChoiceRow") && IsOn("ComparePanel/Paper/Arrow"), "사탕이 없으면 다시 · 포기 버튼 없이 → 만");
                     });
                 }, () => ResultShown() && CandiesLit() == 0);
             }
@@ -307,18 +338,32 @@ static partial class MvpSelfTest
                     {
                         TapResult();
                         Check(Find("ResultPanel/DialogueBox/Face").GetComponent<Image>().sprite.name == "Char_BoyFace_Sad", "엉뚱한 물건이 오면 주인공은 우는 얼굴");
-                        for (int k = 0; k < 3 && !IsOn("ResultPanel/ChoiceRow"); k++) Gm().ResultTap();
-                        Check(IsOn("ResultPanel/ChoiceRow/RetryButton") && IsOn("ResultPanel/ChoiceRow/GiveUpButton"), "대사 뒤에 다시 · 포기 버튼");
-                        Check(!IsOn("ResultPanel/DialogueBox"), "버튼은 대사 상자 자리에 나온다");
-                        if (s == 0) Shot("s1_choice");
-                        Gm().Retry();
+                        for (int k = 0; k < 3 && !IsOn("ComparePanel"); k++) Gm().ResultTap();
+                        Check(IsOn("ComparePanel/Paper/ChoiceRow/RetryButton") && IsOn("ComparePanel/Paper/ChoiceRow/GiveUpButton"), "대사 뒤에 채점표가 나오고, 종이 아래쪽에 다시 · 포기 버튼 (C-80)");
+                        Check(IsOn("ComparePanel/Paper/Row_1") && (IsOn("ComparePanel/Paper/Row_1/Circle") || IsOn("ComparePanel/Paper/Row_1/Slash"))
+                              && Find("ComparePanel/Paper/OriginalCard/Original").GetComponent<Image>().sprite == st.originalSprite, "고르기 전에 내 그림 · 원본 · 동그라미 빗금을 본다");
+                        Check(!IsOn("ComparePanel/Paper/Arrow") && !IsOn("ComparePanel/TapButton"), "고르는 동안은 → 와 화면 전체 터치가 없다");
+                        var rowBottom = (RectTransform)Find($"ComparePanel/Paper/Row_{st.features.Length}");
+                        var retryRt = (RectTransform)Find("ComparePanel/Paper/ChoiceRow/RetryButton");
+                        Check(retryRt.TransformPoint(retryRt.rect.max).y < rowBottom.TransformPoint(rowBottom.rect.min).y, "버튼은 마지막 기준 줄 아래에 있어 줄을 가리지 않는다");
+                        Gm().NextStage();
+                        Check(IsOn("ComparePanel"), "고르는 동안 다음으로 넘어가지 않는다");
                     };
                     if (s == 0 || s == 4) Then(next); else next();
                 }, ResultShown);
 
+                // 채점표가 다 나타난 뒤 (동그라미 · 빗금, 다시 · 포기가 늦게 떠요) 사진
+                if (s == 0)
+                    Add(2.5f, "1챕터 채점표 + 다시 · 포기", () =>
+                    {
+                        Check(Find("ComparePanel/Paper/ChoiceRow").GetComponent<CanvasGroup>().alpha > 0.99f, "다시 · 포기가 다 나타났다");
+                        Shot("s1_choice");
+                    });
                 // 다시 → 성공
                 Add(0.6f, $"{st.Title} 다시 그리기", () =>
                 {
+                    Check(IsOn("ComparePanel/Paper/ChoiceRow"), "다시를 누르기 전까지 채점표에 머문다");
+                    Gm().Retry();
                     Check(IsOn("DrawPanel") && Board().HasDrawn, "다시 그리기는 이전 그림에서 이어진다");
                     PutSketch(st, allDrawn: true);
                     Expect(st, -2);     // 이번엔 전부 그림
@@ -357,7 +402,6 @@ static partial class MvpSelfTest
                     if (s == 0) Check(Find("ResultPanel/Dokkaebi").GetComponent<Image>().sprite.name == "Char_Dokkaebi_Normal"
                                       && !Find("ResultPanel/ReturnedItem").GetComponent<Image>().enabled, "1단계를 맞히면 주인공이 말할 때 도깨비가 방망이를 집어 든다");
                     CheckOneBat("결과 : 주인공 대사");
-                    Check(!IsOn("ResultPanel/ChoiceRow"), "성공하면 다시 · 포기 버튼이 없다");
                     Check(Find("ResultPanel/DialogueBox/Face").GetComponent<Image>().sprite.name == "Char_BoyFace_Happy", "성공하면 기쁜 표정");
                     Shot($"s{s + 1}_result_success");
                     Then(() =>
@@ -365,6 +409,7 @@ static partial class MvpSelfTest
                         Gm().ResultTap();
                         Gm().ResultTap();
                         Check(IsOn("ComparePanel"), "대사를 누르면 채점표로 넘어간다");
+                        Check(!IsOn("ComparePanel/Paper/ChoiceRow") && IsOn("ComparePanel/Paper/Arrow") && IsOn("ComparePanel/TapButton"), "성공하면 다시 · 포기 없이 → 와 화면 터치");
                     });
                 }, () => ResultShown() && Find("ResultPanel/ReturnedItem").GetComponent<Image>().sprite == st.originalSprite);
             }
@@ -423,9 +468,10 @@ static partial class MvpSelfTest
             const string NoBat = "Char_Dokkaebi_NoBat";
             Gm().StartGame();
             Invoke(Gm(), "ShowResult", new object[] { new[] { false }, null });
-            Gm().ShowCompare();
-            Gm().NextStage();
-            Check(IsOn("DialoguePanel"), "채점표 다음은 바로 2단계 대화");
+            for (int k = 0; k < 4 && !IsOn("ComparePanel"); k++) Gm().ResultTap();
+            Check(IsOn("ComparePanel/Paper/ChoiceRow"), "틀리고 사탕이 남으면 채점표와 다시 · 포기");
+            Gm().GiveUp();
+            Check(IsOn("DialoguePanel"), "포기하면 채점표를 다시 보지 않고 바로 2단계 대화 (C-80)");
             Check(Shown("DialoguePanel/Dokkaebi/Image").name == NoBat, "방망이를 못 찾으면 2단계 대화에서 빈손");
             Invoke(Gm(), "ShowResult", new object[] { new[] { true }, null });
             Check(Shown("ResultPanel/Dokkaebi").name == NoBat, "다음 단계를 맞혀도 빈손");

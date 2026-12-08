@@ -204,6 +204,9 @@ static partial class MvpSelfTest
             Check(scene.Contains("m_MethodName: StartTap"), "버튼을 누르면 챕터 선택으로 간다");
             var jua = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Fonts/Jua-Regular SDF.asset");
             Check(jua != null && jua.HasCharacters("게임시작하기", out _, true, false), "버튼 글자 \"게임 시작하기\"가 미리 구운 글꼴(Jua)에 다 있다");
+            // 챕터 선택 왼쪽 위 ← (C-78) : 아트팀 그림, 누르면 시작 화면으로
+            Check(scene.Contains("guid: " + AssetDatabase.AssetPathToGUID("Assets/Sprites/LevelSelect/UI_Back_Button.png")) && scene.Contains("m_Name: BackButton"), "챕터 선택 왼쪽 위에 아트팀 ← 버튼 그림이 있다 (C-78)");
+            Check(scene.Contains("m_MethodName: BackToStart"), "← 버튼을 누르면 시작 화면으로 돌아간다 (C-78)");
         });
         Add(0.1f, "열린 챕터 슬라이드바", () =>
         {

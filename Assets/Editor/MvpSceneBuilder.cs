@@ -388,9 +388,22 @@ public static partial class MvpSceneBuilder
         BubbleDot(observeDokGroup, 254, 428, 18);
         MImage("Dokkaebi", observeDokGroup, dokkaebiNoBat, 176, 446, 176, 172);
         var observeImage = NewImage("TargetImage", observeCard, Color.white);
-        Stretch(observeImage.rectTransform, 60);
+        Stretch(observeImage.rectTransform, 60);            // GameManager.ObserveImageInset 과 같은 여백
         observeImage.preserveAspect = true;
         observeImage.raycastTarget = false;
+        // 1챕터 첫 떠올리기 (C-79) : 카드 위쪽에 규칙 한 줄, 카드 둘레에 도깨비불 셋. 손을 멈춘 뒤 카드를 눌러야 3초가 시작돼요
+        //   카드 바깥을 누르면 아무 일도 없이 손을 멈춘 시간만 다시 세요 (그래서 화면 전체 터치를 카드 뒤에 깔아요)
+        var observeTap = NewTap("TapButton", observe);
+        observeTap.transform.SetAsFirstSibling();
+        var observeCardButton = observeCard.gameObject.AddComponent<Button>();
+        observeCardButton.transition = Selectable.Transition.None;
+        var observeHint = NewText("Hint", observeCard, GameScript.RecallRule, 60, Vector2.zero, Vector2.zero);
+        PIn(observeHint.rectTransform, 10, 16, 292, 50);
+        observeHint.color = new Color32(214, 84, 70, 255);
+        var observeHighlight = (RectTransform)NewEmpty("Highlight", observeCard);
+        observeHighlight.anchorMin = observeHighlight.anchorMax = observeHighlight.pivot = new Vector2(0.5f, 0.5f);
+        observeHighlight.sizeDelta = Vector2.zero;
+        var observeFires = DokkaebiFires(observeHighlight, 120f);
         var countEdge = MImage("CountEdge", observe, circleSprite, 216, 462, 96, 96);
         countEdge.color = OutlineColor;
         var countFill = NewImage("CountFill", countEdge.transform, new Color32(242, 119, 107, 255));
@@ -821,31 +834,6 @@ public static partial class MvpSceneBuilder
         var resultBoxComp = NewDialogueBox(result, faceSurprised);
         var resultTapButton = NewTap("TapButton", result);
 
-        var choiceRow = NewEmpty("ChoiceRow", result);
-        Anim(choiceRow.gameObject, SimpleAnim.Kind.FadeIn, 0.25f, 0f, 0f);
-        choiceRow.gameObject.AddComponent<CanvasGroup>();
-        Button ChoiceButton(string name, float x, Color tint, Sprite icon, string label, Color labelColor)
-        {
-            var b = NewCard(name, choiceRow, Vector2.zero, Vector2.zero);
-            M((RectTransform)b, x, 513, 162, 104);
-            b.GetComponent<Image>().color = tint;
-            var iconImg = NewImage("Icon", b, Color.white);
-            iconImg.sprite = icon;
-            iconImg.preserveAspect = true;
-            iconImg.raycastTarget = false;
-            Anchor(iconImg.rectTransform, 0.5f, 0.5f, new Vector2(-96, 0), new Vector2(114, 114));
-            var t = NewText("Label", b, label, 72, Vector2.zero, Vector2.zero);
-            Anchor(t.rectTransform, 0.5f, 0.5f, new Vector2(66, 0), new Vector2(210, 120));
-            t.color = labelColor;
-            return b.gameObject.AddComponent<Button>();
-        }
-        var retryButton = ChoiceButton("RetryButton", 12, new Color32(242, 119, 107, 255), T("Result_IconRetry"), "다시", Color.white);
-        var retryCost = NewImage("Cost", retryButton.transform, Color.white);
-        retryCost.sprite = snack;
-        retryCost.preserveAspect = true;
-        retryCost.raycastTarget = false;
-        Anchor(retryCost.rectTransform, 1f, 1f, new Vector2(-21, -21), new Vector2(78, 84));
-        var giveUpButton = ChoiceButton("GiveUpButton", 186, Color.white, T("Result_IconGiveUp"), "포기", TextColor);
         // 무료 돋보기 : 도깨비 손에 쥐어져 있다가 맨 위 돋보기 자리로 날아가요 (GameManager.GiftFly 가 움직여요)
         //   기준점은 손잡이 끝 (손에 쥐는 곳)
         var giftMagnifier = MImage("GiftMagnifier", result, T("Magnifier_Icon"), 0, 0, 60, 70);
@@ -903,6 +891,34 @@ public static partial class MvpSceneBuilder
         scoreArrow.raycastTarget = false;
         Anchor(scoreArrow.rectTransform, 1f, 0f, new Vector2(-42, 36), new Vector2(54, 54));
         var compareTapButton = NewTap("TapButton", compare);
+
+        // 다시 · 포기 (C-80) : 틀렸고 사탕이 남았으면 채점표를 보면서 골라요. 아트팀 채점표 종이(Paper_Score)는 자르거나 늘리지 않고,
+        //   기준 줄(많아야 3줄, 178 ~ 370) 아래 빈 종이 위에 버튼 두 개를 올려요. 고르는 동안은 GameManager 가 화면 전체 터치를 꺼요
+        var choiceRow = NewEmpty("ChoiceRow", paper);
+        Anim(choiceRow.gameObject, SimpleAnim.Kind.FadeIn, 0.25f, 0.6f, 0f);
+        choiceRow.gameObject.AddComponent<CanvasGroup>();
+        Button ChoiceButton(string name, float x, Color tint, Sprite icon, string label, Color labelColor)
+        {
+            var b = NewCard(name, choiceRow, Vector2.zero, Vector2.zero);
+            PIn((RectTransform)b, x, 410, 140, 88);
+            b.GetComponent<Image>().color = tint;
+            var iconImg = NewImage("Icon", b, Color.white);
+            iconImg.sprite = icon;
+            iconImg.preserveAspect = true;
+            iconImg.raycastTarget = false;
+            Anchor(iconImg.rectTransform, 0.5f, 0.5f, new Vector2(-84, 0), new Vector2(100, 100));
+            var t = NewText("Label", b, label, 66, Vector2.zero, Vector2.zero);
+            Anchor(t.rectTransform, 0.5f, 0.5f, new Vector2(56, 0), new Vector2(190, 110));
+            t.color = labelColor;
+            return b.gameObject.AddComponent<Button>();
+        }
+        var retryButton = ChoiceButton("RetryButton", 14, new Color32(242, 119, 107, 255), T("Result_IconRetry"), "다시", Color.white);
+        var retryCost = NewImage("Cost", retryButton.transform, Color.white);
+        retryCost.sprite = snack;
+        retryCost.preserveAspect = true;
+        retryCost.raycastTarget = false;
+        Anchor(retryCost.rectTransform, 1f, 1f, new Vector2(-18, -18), new Vector2(70, 76));
+        var giveUpButton = ChoiceButton("GiveUpButton", 170, Color.white, T("Result_IconGiveUp"), "포기", TextColor);
 
         // ── 8. 이야기 종료 : 소풍 장면. 캐릭터는 땅에 서 있고, 돗자리 옆 사탕 통에 남은 사탕 ──
         var ending = NewPanel("EndingPanel", canvas);
@@ -1253,9 +1269,11 @@ public static partial class MvpSceneBuilder
         UnityEventTools.AddPersistentListener(magnifierButton.onClick, gm.MagnifierTap);
         UnityEventTools.AddPersistentListener(peekGuideTap.onClick, gm.PeekGuideTap);
         UnityEventTools.AddPersistentListener(retryButton.onClick, gm.Retry);
-        UnityEventTools.AddPersistentListener(giveUpButton.onClick, gm.ShowCompare);
+        UnityEventTools.AddPersistentListener(giveUpButton.onClick, gm.GiveUp);
         UnityEventTools.AddPersistentListener(resultTapButton.onClick, gm.ResultTap);
         UnityEventTools.AddPersistentListener(compareTapButton.onClick, gm.NextStage);
+        UnityEventTools.AddPersistentListener(observeTap.onClick, gm.ObserveScreenTap);
+        UnityEventTools.AddPersistentListener(observeCardButton.onClick, gm.ObserveCardTap);
         UnityEventTools.AddPersistentListener(endingTapButton.onClick, gm.EndingTap);
         foreach (Button b in new[] { pauseButton })
             UnityEventTools.AddPersistentListener(b.onClick, gm.ToggleSettings);
@@ -1423,6 +1441,12 @@ public static partial class MvpSceneBuilder
         Set(so, "resultDokkaebi", resultDok);
         Set(so, "resultDokkaebiAnim", resultDokAnim);
         Set(so, "choiceRow", choiceRow.gameObject);
+        Set(so, "compareArrow", scoreArrow.gameObject);
+        Set(so, "compareTap", compareTapButton.gameObject);
+        Set(so, "observeCard", (RectTransform)observeCard);
+        Set(so, "observeHint", observeHint.gameObject);
+        Set(so, "observeHighlight", observeHighlight);
+        SetArray(so, "observeFires", observeFires);
         SetArray(so, "scoreRows", scoreRows);
         SetArray(so, "scoreTexts", scoreTexts);
         SetArray(so, "scoreCircles", scoreCircles);

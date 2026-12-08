@@ -11,6 +11,7 @@ using UnityEngine.UI;
 //             나와요. 값을 바꾸면 실제 진행 기록과 챕터 잠금이 바로 바뀌어요.
 //             열린 챕터를 누르면 큰 사진 창이 뜨고, 창을 누르면 게임 시작.
 //             아직 못 연 챕터는 버튼이 회색 + 잠금 표시이고, 누르면 흔들리기만 해요. 오른쪽 위 톱니는 소리 설정.
+//             왼쪽 위 ← 버튼(UI_Back_Button)을 누르면 시작 화면으로 돌아가요. 시작 화면에서는 숨어요. (C-78)
 // 칸은 LobbySceneBuilder 가 씬을 조립할 때 채워요.
 public class LobbyManager : MonoBehaviour
 {
@@ -20,6 +21,7 @@ public class LobbyManager : MonoBehaviour
     [SerializeField] GameObject popup;
     [SerializeField] GameObject settingsPanel;
     [SerializeField] RectTransform startButton;     // 살살 커졌다 작아지는 "게임 시작하기" 버튼 (글자는 버튼 안 가운데)
+    [SerializeField] GameObject backButton;         // 챕터 선택 왼쪽 위 ← : 시작 화면으로 (C-78)
 
     [Header("챕터 버튼")]
     [SerializeField] SimpleAnim[] cardAnims;        // 숫자 버튼 5개 (잠긴 것은 누르면 흔들려요)
@@ -71,12 +73,14 @@ public class LobbyManager : MonoBehaviour
     {
         startPanel.SetActive(true);
         chapterPanel.SetActive(false);
+        if (backButton != null) backButton.SetActive(false);
     }
 
     void ShowChapters()
     {
         startPanel.SetActive(false);
         chapterPanel.SetActive(true);       // 챕터 선택 화면은 자기 배경(다리 그림)을 들고 시작 화면 위를 덮어요
+        if (backButton != null) backButton.SetActive(true);
         RefreshChapters();
     }
 
@@ -96,6 +100,14 @@ public class LobbyManager : MonoBehaviour
     {
         Sfx.Play(Sfx.Tap);
         ShowChapters();
+    }
+
+    /// <summary>[버튼] 챕터 선택 왼쪽 위 ← : 시작 화면으로 돌아가요 (C-78)</summary>
+    public void BackToStart()
+    {
+        Sfx.Play(Sfx.Tap);
+        popup.SetActive(false);
+        ShowStart();
     }
 
     /// <summary>[버튼] 챕터 숫자 버튼 누르기 (index = 0 ~ 4)</summary>
