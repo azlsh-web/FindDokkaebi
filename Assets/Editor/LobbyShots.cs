@@ -115,6 +115,10 @@ static class LobbyShots
             mgr.ChapterTap(4);
             yield return new WaitForSecondsRealtime(0.8f);
             yield return Capture("5_팝업");
+            mgr.ClosePopup();
+            mgr.BackToStart();                     // 왼쪽 위 ← : 시작 화면으로 (C-78)
+            yield return new WaitForSecondsRealtime(0.6f);
+            yield return Capture("6_뒤로_시작화면");
             File.WriteAllText(Path.Combine(OutDir, "done.txt"), "ok");
             EditorApplication.ExitPlaymode();
         }

@@ -386,7 +386,7 @@ class PlayDirector : MonoBehaviour
         yield return Wait(2f);
     }
 
-    // 보통 챕터 물건 하나 : 시도 → 다시/포기 → 채점표
+    // 보통 챕터 물건 하나 : 시도 → 채점표 (틀렸고 사탕이 남으면 채점표 아래 다시/포기, C-80)
     IEnumerator Item(int index)
     {
         string[] attempts = plan.items[index].Split('>');
@@ -397,12 +397,13 @@ class PlayDirector : MonoBehaviour
             if (a == 0) yield return Advance(() => On("DrawPanel"));
             else while (!On("DrawPanel")) yield return null;
             yield return DrawAttempt(stage, attempts[a], PlayPlans.Seed(plan.name, index, a), PlayPlans.PlaceSeed(plan, index, a), retry: a > 0);
-            yield return Advance(() => On("ResultPanel/ChoiceRow") || On("ComparePanel"));
-            if (On("ResultPanel/ChoiceRow"))
+            yield return Advance(() => On("ComparePanel"));
+            if (On("ComparePanel/Paper/ChoiceRow"))
             {
-                yield return Wait(Human(0.9f));
+                yield return Wait(Human(4.5f));         // 채점표를 보고 무엇을 놓쳤는지 읽어요
                 bool giveUp = a + 1 >= attempts.Length || PlayPlans.Combo(attempts[a + 1]) == "giveup";
-                yield return Click(Btn(giveUp ? "ShowCompare" : "Retry"));
+                yield return Click(Btn(giveUp ? "GiveUp" : "Retry"));
+                if (giveUp) yield break;                // 포기하면 바로 다음 물건
             }
         }
         while (!On("ComparePanel")) yield return Advance(() => On("ComparePanel"));
@@ -439,7 +440,12 @@ class PlayDirector : MonoBehaviour
         {
             // 대사 상자가 떠 있어도 넘기기 버튼이 없으면(쪽지 건네기 연출 등) 저절로 넘어가길 기다려요
             if (ActiveBox("DialoguePanel") != null && Btn("DialogueTap", quiet: true) != null) yield return ReadAndTap("DialoguePanel", "DialogueTap");
-            else if (On("ResultPanel") && !On("ResultPanel/ChoiceRow") && ActiveBox("ResultPanel") != null && Btn("ResultTap", quiet: true) != null) yield return ReadAndTap("ResultPanel", "ResultTap");
+            else if (On("ObservePanel") && (bool)typeof(GameManager).GetField("observeWaiting", Any).GetValue(gm))
+            {
+                yield return Wait(Human(1.6f));         // 1챕터 첫 떠올리기 : 규칙을 읽고 카드를 눌러요 (C-79)
+                yield return Click(Btn("ObserveCardTap"));
+            }
+            else if (On("ResultPanel") && ActiveBox("ResultPanel") != null && Btn("ResultTap", quiet: true) != null) yield return ReadAndTap("ResultPanel", "ResultTap");
             else yield return null;
         }
     }

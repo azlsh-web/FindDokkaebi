@@ -88,8 +88,13 @@ def art_inventory():
         if "Char_Dokkaebi_Dark" in rel or ("Char_DokkaebiFace_" in rel and rel.endswith("_Dark.png")):
             note = "아트팀 그림으로 교체 (11/30, C-69)"
         if rel.startswith("LevelSelect/"):
-            unused = rel.endswith(("UI_Back_Button.png", "UI_Flame_Title_Panel.png", "UI_Start_Button.png"))
-            note = "아트팀 그림 (11/30). 이번엔 쓰지 않아요 (C-70)." if unused else "아트팀 그림 (11/30). 챕터 선택 화면에 연결했어요 (C-70)."
+            unused = rel.endswith("UI_Flame_Title_Panel.png")
+            note = ("아트팀 그림 (11/30). 이번엔 쓰지 않아요 (C-70)." if unused else
+                    "아트팀 그림 (11/30). 시작 화면 버튼에 연결했어요 (C-72)." if rel.endswith("UI_Start_Button.png") else
+                    "아트팀 그림 (11/30). 챕터 선택 왼쪽 위 ← 에 연결했어요 (C-78, 12/8)." if rel.endswith("UI_Back_Button.png") else
+                    "아트팀 그림 (11/30). 챕터 선택 화면에 연결했어요 (C-70).")
+        if re.match(r"Chapter[2345]/Chapter_(Rain|Birthday|Snack|Forest)\.png$", rel):
+            method, note = "아트팀 챕터 사진 수령 (2026-12-08). 같은 파일 이름으로 바꿔 넣음", "Codex 임시 그림을 아트팀 그림으로 교체했어요 (12/8)."
         if rel.endswith(("Dialogue_Box.png", "Draw_Paper.png", "Paper_Score.png", "Chapter_Picnic.png")):
             method, note = "아트팀 수령 (2026-11-17, C-22·C-25)", "게임 연결 완료. 재요청하지 않아요."
         if rel.endswith(("HUD_CandleGauge.png", "HUD_CandleFlame.png")):

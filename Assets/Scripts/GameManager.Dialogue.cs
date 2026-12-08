@@ -219,6 +219,57 @@ public partial class GameManager
         Vector2 p = observeCountEdge.anchoredPosition;
         p.x = dokkaebiRecalls ? ObserveCountLeftX : ObserveCountRightX;
         observeCountEdge.anchoredPosition = p;
+
+        // 1챕터 첫 떠올리기 (C-79) : 대사를 다 건너뛰어도 규칙을 놓치지 않게, 카드 위에 규칙 한 줄을 띄우고
+        //   손을 멈춘 뒤 카드를 눌러야 3초가 시작돼요. 3초 동안에도 규칙은 떠 있어요. 챕터를 새로 시작할 때마다 한 번
+        observeWaiting = chapter.number == 1 && stageIndex == 0 && !recallTaught;
+        if (observeWaiting) recallTaught = true;
+        observeHint.SetActive(observeWaiting);
+        observeHighlight.gameObject.SetActive(observeWaiting);
+        observeCard.localScale = Vector3.one;
+        var img = observeImage.rectTransform;
+        img.localScale = Vector3.one;
+        img.offsetMin = new Vector2(ObserveImageInset, ObserveImageInset);      // 지난번 빨려 들어간 자리에서 제자리로 (MvpSceneBuilder 와 같은 여백)
+        img.offsetMax = new Vector2(-ObserveImageInset, observeWaiting ? -ObserveHintRoom : -ObserveImageInset);
+        observeImageHome = img.localPosition;
+        ObserveVanish(0f);
+        observeShownAt = Time.unscaledTime;
+        observeLastTap = -99f;
         ShowPanel(observePanel);
+    }
+
+    const float ObserveImageInset = 60f;    // 카드 안 그림 여백 (MvpSceneBuilder 의 Stretch(observeImage, 60))
+    const float ObserveHintRoom = 200f;     // 규칙 한 줄이 들어갈 카드 위쪽 자리 (그림을 그만큼 내려요)
+
+    /// <summary>[화면 터치] 떠올리기 화면의 카드 바깥 : 아무 일도 없고, 손을 멈춘 시간만 처음부터 다시 세요</summary>
+    public void ObserveScreenTap() => observeLastTap = Time.unscaledTime;
+
+    /// <summary>[버튼] 떠올리기 카드 : 1챕터 첫 떠올리기에서 손을 멈춘 뒤 누르면 3 · 2 · 1 이 시작돼요</summary>
+    public void ObserveCardTap()
+    {
+        float now = Time.unscaledTime;
+        bool calm = now - observeShownAt >= observeMinWait && now - observeLastTap >= observeQuietWait;
+        observeLastTap = now;
+        if (state != State.Observe || !observeWaiting || !calm) return;
+        observeWaiting = false;
+        observeHighlight.gameObject.SetActive(false);
+        observeCard.localScale = Vector3.one;
+        timeLeft = observeSeconds;
+        lastCount = 0;                  // Update 가 3 을 다시 띄우고 소리를 내요
+    }
+
+    /// <summary>3초 끝 : 그림이 작아지며 떠올린 사람(주인공 · 도깨비) 머리 쪽으로 빨려 들어가 사라져요. t = 0 이면 제자리</summary>
+    void ObserveVanish(float t)
+    {
+        var img = observeImage.rectTransform;
+        t = Mathf.Clamp01(t);
+        float e = t * t;
+        Transform who = BatItem ? observeDokkaebi.transform : observeBoy.transform;
+        var head = (RectTransform)who.GetChild(who.childCount - 1);         // 맨 뒤 자식이 캐릭터 그림
+        Vector3 headWorld = head.TransformPoint(new Vector3(head.rect.center.x, head.rect.center.y + head.rect.height * 0.25f, 0f));
+        Vector3 headLocal = img.parent.InverseTransformPoint(headWorld);
+        img.localPosition = Vector3.Lerp(observeImageHome, headLocal, e);
+        img.localScale = Vector3.one * Mathf.Lerp(1f, 0.08f, e);
+        observeImage.color = new Color(1f, 1f, 1f, 1f - e * e);
     }
 }

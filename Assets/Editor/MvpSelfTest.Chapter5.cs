@@ -114,7 +114,7 @@ static partial class MvpSelfTest
             Check(GetInt("dokkaebiHp") == 2 && LitFires() == 2, $"맞설 물건을 맞히면 도깨비 HP -1 (붉은 불 {LitFires()}개, C-74)");
             Check(Plain("ResultPanel/DialogueBox/Line") == GameScript.CurseCounterHitLine(0), "도깨비가 \"제법이군\"");
             Check(Find("ResultPanel/ReturnedItem").GetComponent<Image>().sprite == ChapterOf(5).counterItems[0].originalSprite, "진짜 맞설 물건이 나왔다");
-            Check(!IsOn("ResultPanel/ChoiceRow"), "다시 · 포기 버튼이 없다");
+            Check(!IsOn("ComparePanel/Paper/ChoiceRow"), "다시 · 포기 버튼이 없다");
             // C-69 : 결과에서 흑화 도깨비는 방망이를 휘둘러요. 1챕터 방망이를 못 찾았으면(batLost) 빈손이에요.
             //   검사 진행 상태는 방망이를 못 찾은 쪽이라, 이 화면만 방망이를 찾은 경우로 바꿔 사진을 찍고 되돌려요.
             FieldInfo batLostField = typeof(GameManager).GetField("batLost", BindingFlags.NonPublic | BindingFlags.Instance);
