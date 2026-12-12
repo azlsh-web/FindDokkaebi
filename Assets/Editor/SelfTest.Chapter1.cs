@@ -285,6 +285,18 @@ static partial class SelfTest
                 }
             }, () => { PassGive(); return IsOn("JudgePanel") && ((RectTransform)Find("JudgePanel/DokkaebiEnter")).anchoredPosition.x > -95f; });
 
+            if (s == 0)
+            {
+                // 같은 물건에서 AI 오류가 연달아 두 번째면 계산식 판정으로 대신해 바로 결과로 (C-81)
+                Add(0.3f, $"{st.Title} AI 오류 두 번째", () =>
+                {
+                    Invoke(Gm(), "OnJudgeError", "테스트용 가짜 오류 2");
+                    Check(IsOn("ResultPanel") && Find("ResultPanel/ReturnedItem").GetComponent<Image>().enabled && GetInt("judgeErrors") == 2,
+                          "두 번째 오류는 계산식 판정으로 대신해 물건을 가져온다");
+                    Check(CandiesLit() == candiesAtDraw - 1, "두 번째 오류에는 사탕을 돌려주지 않는다 (판정을 받았으니까)");
+                }, () => { PassGive(); return IsOn("JudgePanel") && ((RectTransform)Find("JudgePanel/DokkaebiEnter")).anchoredPosition.x > -95f; });
+            }
+
             if (s == 1)
             {
                 // 2단계 : 하나도 못 맞혀서 사탕 3개를 다 씀. 두 번째로 틀리면 무료 돋보기를 받아요

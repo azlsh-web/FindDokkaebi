@@ -46,6 +46,7 @@ using UnityEngine.UI;
 //
 // 판정 : 항상 자동이에요. 도깨비의 찾는 동작은 한 바퀴씩 반복하고, 응답이 오면 그 바퀴를 마치고 넘어가요.
 //   AI 오류가 나면 간식을 돌려주고, 그리던 그림 그대로 다시 제출하게 해요.
+//   같은 물건에서 AI 오류가 연달아 두 번째면, 기획서 6장 대체 기술인 계산식 판정(LocalJudge)으로 대신해요 (C-81).
 //
 // 대사는 GameScript, 소리는 Sfx 에 있어요.
 //
@@ -339,6 +340,7 @@ public partial class GameManager : MonoBehaviour
     bool[] cleared;
     Sprite[] itemsFound;    // 단계별로 마지막에 받은 물건 (이야기 종료 장면에 놓여요)
     int judgeTicket;        // 제출할 때마다 +1. 늦게 도착한 옛 판정 결과를 버리는 데 써요.
+    int judgeErrors;        // 이 물건에서 AI 판정이 연달아 실패한 횟수. 2번째부터는 계산식 판정으로 대신해요 (C-81)
     float judgeStartTime;
     bool snackIntroPending; // 단계 첫 그리기 때만 간식이 들어와요
     int dialogueLine;

@@ -271,6 +271,7 @@ public partial class GameManager
         int ticket = ++judgeTicket;
         if (devJudge != null) devJudge.Hide();
         //   AI 판정이 안 되면(서버·키·인터넷 문제) 간식을 돌려주고 다시 제출하게 해요 (OnJudgeError).
+        //   같은 물건에서 연달아 두 번째로 안 되면 계산식 판정(LocalJudge)으로 대신해요 (C-81).
         //   계산식 자동 판정(LocalJudge)은 자동 테스트(OpenAIJudge.DisableAI)에서만 써요.
         //   개발자 모드(C-66)는 AI 를 부르지 않고 기준마다 O · X 를 손으로 골라요.
         if (DevMode.JudgeByHand && devJudge != null)
@@ -284,7 +285,7 @@ public partial class GameManager
         else if (judge.IsReady)
         {
             StartCoroutine(judge.Judge(Stage, board.FlatTexture(),   // AI 에는 흰 바탕에 합친 그림을 보내요
-                v => { if (ticket == judgeTicket) StartCoroutine(FinishLoopThen(ticket, () => OnVerdict(v))); },
+                v => { if (ticket == judgeTicket) StartCoroutine(FinishLoopThen(ticket, () => { judgeErrors = 0; OnVerdict(v); })); },
                 e => { if (ticket == judgeTicket) StartCoroutine(FinishLoopThen(ticket, () => OnJudgeError(e))); }));
         }
         else
@@ -336,9 +337,19 @@ public partial class GameManager
     }
 
     // AI 판정이 실패했을 때 : 사탕을 돌려주고, 대사를 누르면 그림으로 돌아가요
+    //   같은 물건에서 연달아 두 번째 실패면 (사용량이 다 떨어졌을 수 있어요) 계산식 판정으로 대신해 결과로 가요 (C-81).
+    //   AI 가 한 번 답하면 다시 첫 실패부터 세요.
     void OnJudgeError(string message)
     {
         if (state != State.Judge) return;
+        judgeErrors++;
+        if (judgeErrors >= 2)
+        {
+            Debug.LogWarning($"[OpenAIJudge] {message} → 연달아 {judgeErrors}번째라 계산식 판정(LocalJudge)으로 대신해요");
+            judgeTicket++;      // 늦게 오는 AI 결과는 무시
+            OnVerdict(LocalJudge.Judge(Stage, board.Texture));
+            return;
+        }
         if (chapter.candies > 0) candies++;
         attempts[stageIndex]--;
         judgeTicket++;      // 이 제출은 끝난 것으로 (늦게 오는 결과는 무시)

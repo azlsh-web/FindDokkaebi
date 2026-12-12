@@ -16,6 +16,7 @@ public partial class GameManager
         freePeek = false;
         freeGiven = false;
         stageWrongs = 0;
+        judgeErrors = 0;
         snackIntroPending = true;
         lastPresent = null;
         gameOverPending = false;
