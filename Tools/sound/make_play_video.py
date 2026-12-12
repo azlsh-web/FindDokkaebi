@@ -1,4 +1,4 @@
-# 플레이 녹화(MvpPlayRecorder)를 소리 있는 mp4 로 묶어요
+# 플레이 녹화(PlayRecorder)를 소리 있는 mp4 로 묶어요
 #   python Tools/sound/make_play_video.py            → Temp/Recording 아래 다 끝난 녹화 전부
 #   python Tools/sound/make_play_video.py 1챕터 4챕터 → 그 이름만
 # 입력: Temp/Recording/<이름>/frame_*.jpg (초당 24장), audio.f32 (32비트 실수 PCM), audio.txt ("샘플레이트 채널수"), done.txt

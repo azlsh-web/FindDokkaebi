@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76559bebd3ca412438493db7848d8f3b, type: 3}
   m_Name: Ch5_Bujeok
-  m_EditorClassIdentifier: Assembly-CSharp::StageData
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
   stageNumber: 2
   targetName: "\uBD80\uC801"
   colorMode: 3

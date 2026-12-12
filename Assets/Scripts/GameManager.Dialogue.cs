@@ -229,7 +229,7 @@ public partial class GameManager
         observeCard.localScale = Vector3.one;
         var img = observeImage.rectTransform;
         img.localScale = Vector3.one;
-        img.offsetMin = new Vector2(ObserveImageInset, ObserveImageInset);      // 지난번 빨려 들어간 자리에서 제자리로 (MvpSceneBuilder 와 같은 여백)
+        img.offsetMin = new Vector2(ObserveImageInset, ObserveImageInset);      // 지난번 빨려 들어간 자리에서 제자리로 (SceneBuilder 와 같은 여백)
         img.offsetMax = new Vector2(-ObserveImageInset, observeWaiting ? -ObserveHintRoom : -ObserveImageInset);
         observeImageHome = img.localPosition;
         ObserveVanish(0f);
@@ -238,7 +238,7 @@ public partial class GameManager
         ShowPanel(observePanel);
     }
 
-    const float ObserveImageInset = 60f;    // 카드 안 그림 여백 (MvpSceneBuilder 의 Stretch(observeImage, 60))
+    const float ObserveImageInset = 60f;    // 카드 안 그림 여백 (SceneBuilder 의 Stretch(observeImage, 60))
     const float ObserveHintRoom = 200f;     // 규칙 한 줄이 들어갈 카드 위쪽 자리 (그림을 그만큼 내려요)
 
     /// <summary>[화면 터치] 떠올리기 화면의 카드 바깥 : 아무 일도 없고, 손을 멈춘 시간만 처음부터 다시 세요</summary>

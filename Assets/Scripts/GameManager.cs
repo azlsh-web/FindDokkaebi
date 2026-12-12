@@ -321,7 +321,7 @@ public partial class GameManager : MonoBehaviour
     int hearts;             // 주인공 하트 (요청 물건을 고르거나 맞설 물건을 틀리면 -1, 0이면 게임오버)
     int dokkaebiHp;         // 도깨비 HP (맞설 물건에 성공하면 -1, 3단계를 다 이기면 0)
     Coroutine dokkaebiHpRoutine;
-    StageData chosen;       // 이번 단계에 고른 물건
+    ItemData chosen;       // 이번 단계에 고른 물건
     bool chosenCounter;     // 고른 것이 맞설 물건인지
     bool curseTaken;        // 이번 결과는 요청 물건을 골라 빼앗긴 것인지
     bool leftIsCounter;     // 고르기 화면 왼쪽이 맞설 물건인지 (좌우를 섞어요)
@@ -358,14 +358,14 @@ public partial class GameManager : MonoBehaviour
     Vector2 boyTargetPos, boyTargetSize;
     Vector2 boyAnchorShift;     // 씬에서 주인공 자리 기준이 위쪽이 아닐 때(긴 폰용 가운데 기준) 더할 값
 
-    StageData[] stages => chapter.items;
+    ItemData[] stages => chapter.items;
     bool IsCurse => chapter != null && chapter.rule == ChapterRule.Curse;
     bool BatItem => chapter != null && chapter.number == 1 && stageIndex == 0;    // 1챕터 첫 물건 = 도깨비 방망이
     bool RoomChapter => chapter != null && !IsCurse && chapter.number != 1;        // 2~4챕터 : 방 시작 · 끝 장면
     // 방 대화 배경음 : 3챕터 저녁, 4챕터 밤 (C-65, 임시 곡), 나머지는 아침 방
     string RoomBgm => chapter == null ? Sfx.BgmRoom : chapter.number == 3 ? Sfx.BgmEvening : chapter.number == 4 ? Sfx.BgmNight : Sfx.BgmRoom;
     bool PenGuide => chapter.guide == ChapterGuide.Pen;
-    StageData Stage => IsCurse ? chosen : stages[stageIndex];
+    ItemData Stage => IsCurse ? chosen : stages[stageIndex];
 
     void Start()
     {

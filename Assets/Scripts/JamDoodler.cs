@@ -443,9 +443,6 @@ public class JamDoodler : MonoBehaviour
         marks.Clear();
     }
 
-    /// <summary>테스트용 : 지금 쪽지 위에 남아 있는 낙서 수</summary>
-    public int MarkCount => marks.Count;
-
     /// <summary>테스트용 : 켜진 뒤 지금까지 쪽지에 남긴 낙서 · 글씨 · 얼룩 수 (사라진 것도 셈)</summary>
     public int MarksMade { get; private set; }
 }

@@ -3,7 +3,7 @@
 #   원본 : ArtSource/원본/받은그림/CandleGauge/HUD_CandleGauge_원본.png (2172 x 724, 배경 투명, 막대 오른쪽 끝에 불꽃)
 #   결과 : Assets/Sprites/UI/HUD_CandleGauge.png (막대) · HUD_CandleFlame.png (불꽃)
 #   게임에서는 슬라이더처럼 막대가 왼쪽부터 채워지고(Filled), 불꽃이 핸들처럼 막대 끝을 따라가요.
-#   불꽃에 붙어 있던 막대 끝은 지워요. 불꽃 왼쪽 테두리가 막대 끝을 덮도록 자리를 맞춰요 (MvpSceneBuilder).
+#   불꽃에 붙어 있던 막대 끝은 지워요. 불꽃 왼쪽 테두리가 막대 끝을 덮도록 자리를 맞춰요 (SceneBuilder).
 import os
 
 import numpy as np

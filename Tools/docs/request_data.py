@@ -61,7 +61,7 @@ def art_inventory():
                  "5챕터 그림" if rel.startswith("Chapter5/") else
                  "도깨비 머리 불 색" if "/Mood/" in rel else
                  "방 배경" if "BG_Room" in rel and not rel.endswith("BG_Room.png") else
-                 "1챕터 물건" if rel.startswith("Stage") else "공통 그림")
+                 "1챕터 물건" if rel.startswith("Ch1_") else "공통 그림")
         received = "아트팀" in source or "기획서" in source or "기획 단계" in source
         method = source
         if "/Mood/" in rel or "BG_RoomRain" in rel or "BG_RoomEvening" in rel or "BG_RoomNight" in rel:

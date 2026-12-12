@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76559bebd3ca412438493db7848d8f3b, type: 3}
+  m_Name: Ch1_Friend
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  stageNumber: 5
+  targetName: "\uCE5C\uAD6C"
+  colorMode: 0
+  originalSprite: {fileID: 21300000, guid: cfd53b1f86548564799c0534cef16c02, type: 3}
+  shapeOnly: 1
+  serverKey: 
+  targetDescription: "\uC815\uBA74\uC5D0\uC11C \uBCF8 \uCE5C\uAD6C\uC785\uB2C8\uB2E4.
+    \uBA38\uB9AC\uB97C \uC591\uCABD\uC73C\uB85C \uD55C \uAC08\uB798\uC529 \uBB36\uC5C8\uC2B5\uB2C8\uB2E4."
+  features:
+  - id: F1
+    name: "\uC591 \uAC08\uB798 \uBA38\uB9AC"
+    criteria: "\uBA38\uB9AC \uC591\uC606\uC73C\uB85C \uBB36\uC740 \uBA38\uB9AC \uB450
+      \uAC08\uB798\uAC00 \uAD6C\uBD84\uB418\uC5B4\uC57C \uD569\uB2C8\uB2E4. \uB2E8\uBC1C\uC774\uB098
+      \uD55C \uAC08\uB798 \uBA38\uB9AC\uB294 \uC778\uC815\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."
+    check: 22
+    color: 0
+    area: 0
+  wrongSprites:
+  - {fileID: 21300000, guid: 2547e4d8989b0a949bc13e03f4216cde, type: 3}

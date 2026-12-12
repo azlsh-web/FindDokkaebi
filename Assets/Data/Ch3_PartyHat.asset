@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76559bebd3ca412438493db7848d8f3b, type: 3}
   m_Name: Ch3_PartyHat
-  m_EditorClassIdentifier: Assembly-CSharp::StageData
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
   stageNumber: 1
   targetName: "\uACE0\uAE54\uBAA8\uC790"
   colorMode: 1

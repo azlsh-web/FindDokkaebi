@@ -5,7 +5,7 @@ using UnityEngine;
 // HandSketch : 사람이 마우스로 그린 것 같은 "손그림"을 코드로 만드는 도구 (에디터 전용, 검사용)
 // ─────────────────────────────────────────────────────────────
 // - 쪽지와 같은 512x512 흰 종이에, 살짝 떨리는 선 · 살짝 안 닫힌 동그라미 · 쓱쓱 칠한 색을 그려요.
-// - 자동 플레이 테스트(MvpSelfTest)와 판정 전수 검사(MvpJudgeCases)가 같이 써요.
+// - 자동 플레이 테스트(SelfTest)가 써요.
 // - 좌표는 텍스처 기준 : 왼쪽 아래가 (0,0), 오른쪽 위가 (512,512)
 class HandSketch
 {
@@ -57,21 +57,6 @@ class HandSketch
             right = !right;
         }
         return Line(c, r, 2f, pts.ToArray());
-    }
-
-    /// <summary>동그라미 안을 지그재그로 꼼꼼히 칠하기</summary>
-    public HandSketch ScribbleCircle(Color32 c, int r, Vector2 center, float radius, float gap)
-    {
-        var pts = new List<Vector2>();
-        bool right = true;
-        for (float y = -radius; y <= radius; y += gap)
-        {
-            float half = Mathf.Sqrt(Mathf.Max(0f, radius * radius - y * y));
-            pts.Add(center + new Vector2(right ? -half : half, y));
-            pts.Add(center + new Vector2(right ? half : -half, y + gap * 0.5f));
-            right = !right;
-        }
-        return Line(c, r, 1f, pts.ToArray());
     }
 
     void Dot(Vector2 q, int r, Color32 c)

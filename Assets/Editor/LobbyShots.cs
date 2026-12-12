@@ -8,17 +8,17 @@ using UnityEngine.UI;
 // ─────────────────────────────────────────────────────────────
 // LobbyShots : 로비 챕터 선택 화면 사진 찍기 (에디터 전용, C-70)
 // ─────────────────────────────────────────────────────────────
-// 메뉴 [Tools → 찾아라도깨비 → 로비 사진 찍기] 또는 Temp/mvp_lobbyshots.flag
+// 메뉴 [Tools → 찾아라도깨비 → 로비 사진 찍기] 또는 Temp/lobbyshots.flag
 //   → 로비 씬을 Play 해서 1챕터만 깬 상태, 개발자 모드 꺼짐으로 아래 6장을 Temp/LobbyShots/ 에 찍어요.
 //     0_시작 ("게임 시작하기" 버튼, C-72) → 1_잠김 (1 · 2 열림, 3 ~ 5 회색 + 잠금 표시) → 2_설정_개발자꺼짐 (열린 챕터 줄 없음)
 //     → 3_설정_개발자켜짐 (열린 챕터 3) → 4_모두열기 → 5_팝업 (5챕터 큰 사진)
 //   → 끝나면 진행 기록과 개발자 모드 설정을 원래대로 돌려놓고, 열려 있던 씬을 다시 열어요.
-// 게임 씬의 자동 테스트(MvpSelfTest)는 로비를 Play 하지 않아서, 로비 화면은 이 도구로 눈으로 확인해요.
+// 게임 씬의 자동 테스트(SelfTest)는 로비를 Play 하지 않아서, 로비 화면은 이 도구로 눈으로 확인해요.
 [InitializeOnLoad]
 static class LobbyShots
 {
     const string LobbyPath = "Assets/Scenes/Lobby.unity";
-    const string Flag = "Temp/mvp_lobbyshots.flag";
+    const string Flag = "Temp/lobbyshots.flag";
     public const string OutDir = "Temp/LobbyShots";
     const string RunningKey = "LobbyShots.Running";
     const string SavedKey = "LobbyShots.Saved";

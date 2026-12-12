@@ -145,7 +145,7 @@ $artRoot = Join-Path $repoRoot 'Assets\Sprites\Chapter5'
 if ($Mode -eq 'Copies') {
   [Chapter5TempArt]::DarkCopy((Join-Path $repoRoot 'Assets\Sprites\Characters\Char_Dokkaebi_NoBat.png'), (Join-Path $artRoot 'Char_Dokkaebi_Dark.png'), $false)
   [Chapter5TempArt]::DarkCopy((Join-Path $repoRoot 'Assets\Sprites\Characters\Char_Dokkaebi_Normal.png'), (Join-Path $artRoot 'Char_Dokkaebi_DarkBat.png'), $true)
-  [Chapter5TempArt]::SpiritCopy((Join-Path $repoRoot 'Assets\Sprites\Stage5_Friend\Friend_Original.png'), (Join-Path $artRoot 'Char_Friend_Spirit.png'))
+  [Chapter5TempArt]::SpiritCopy((Join-Path $repoRoot 'Assets\Sprites\Ch1_Friend\Friend_Original.png'), (Join-Path $artRoot 'Char_Friend_Spirit.png'))
   Write-Output ('NoBat alpha differences: '+[Chapter5TempArt]::AlphaDifferences((Join-Path $repoRoot 'Assets\Sprites\Characters\Char_Dokkaebi_NoBat.png'),(Join-Path $artRoot 'Char_Dokkaebi_Dark.png')))
   Write-Output ('Bat alpha differences: '+[Chapter5TempArt]::AlphaDifferences((Join-Path $repoRoot 'Assets\Sprites\Characters\Char_Dokkaebi_Normal.png'),(Join-Path $artRoot 'Char_Dokkaebi_DarkBat.png')))
 } elseif ($Mode -eq 'Variants') {

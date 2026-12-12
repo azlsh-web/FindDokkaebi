@@ -9,7 +9,7 @@ using UnityEngine.Networking;
 // OpenAIJudge : 그림을 OpenAI(ChatGPT) 에 보내서 특징별로 판정받는 스크립트
 // ─────────────────────────────────────────────────────────────
 // 기획서 6장 "입력과 판정 결과의 흐름"
-//   입력 : 플레이어 그림(PNG) + 단계별 특징 목록(StageData.features)
+//   입력 : 플레이어 그림(PNG) + 단계별 특징 목록(ItemData.features)
 //   처리 : 기획서 부록 B 형식의 프롬프트 + 그림 → OpenAI Responses API → JSON
 //   출력 : features[i].status 가 "present" 인지 → bool[] (그렸다/빠뜨렸다)
 //   ※ 성공·실패·가져올 물건은 AI 가 아니라 GameManager 가 정해요.
@@ -88,7 +88,7 @@ public class OpenAIJudge : MonoBehaviour
     /// <summary>
     /// 코루틴(StartCoroutine 으로 실행). 응답이 오면 onDone, 문제가 생기면 onError 를 불러요.
     /// </summary>
-    public IEnumerator Judge(StageData stage, Texture2D drawing, Action<Verdict> onDone, Action<string> onError)
+    public IEnumerator Judge(ItemData stage, Texture2D drawing, Action<Verdict> onDone, Action<string> onError)
     {
         LoadSettings();
 
@@ -152,7 +152,7 @@ public class OpenAIJudge : MonoBehaviour
     // 판정 중계 서버로 보내기 : { stage, image } → { ok, text | error }
     [Serializable] class ServerReply { public bool ok; public string text; public string error; }
 
-    IEnumerator JudgeByServer(StageData stage, string imageUrl, Action<Verdict> onDone, Action<string> onError)
+    IEnumerator JudgeByServer(ItemData stage, string imageUrl, Action<Verdict> onDone, Action<string> onError)
     {
         string body = "{\"stage\":" + Quote(stage.ServerStageKey) + ",\"image\":" + Quote(imageUrl) + "}";
         using (var request = new UnityWebRequest(serverUrl, "POST"))
@@ -189,7 +189,7 @@ public class OpenAIJudge : MonoBehaviour
     // 검은색 단계(방망이·가방)는 방망이 프롬프트, 색 단계(돗자리·김밥·친구)는 돗자리 프롬프트의 문장을 쓰고,
     // 단계 이름 · 목표 대상 · 특징 목록만 그 단계 것으로 바꿔 넣어요.
 
-    public static string BuildPrompt(StageData stage)
+    public static string BuildPrompt(ItemData stage)
     {
         bool usesColor = !stage.shapeOnly && stage.colorMode != ColorMode.BlackOnly;
         string t = stage.targetName;
@@ -318,7 +318,7 @@ public class OpenAIJudge : MonoBehaviour
     }
 
     // AI 가 쓴 JSON → 특징 순서대로 bool[] 로
-    static Verdict ParseVerdict(StageData stage, string judgeJson)
+    static Verdict ParseVerdict(ItemData stage, string judgeJson)
     {
         JudgeReply reply = JsonUtility.FromJson<JudgeReply>(judgeJson);
         if (reply == null) throw new Exception("JSON 형식이 아니에요");

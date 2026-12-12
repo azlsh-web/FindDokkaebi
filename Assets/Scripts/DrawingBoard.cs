@@ -33,9 +33,6 @@ public class DrawingBoard : MonoBehaviour, IPointerDownHandler, IDragHandler, IP
     public const int TextureHeight = 604;
 
     [Header("붓 설정")]
-    [Tooltip("지우개 반지름 (픽셀)")]
-    [SerializeField] int eraserRadius = 15;
-
     [Tooltip("되돌리기를 몇 번까지 기억할지")]
     [SerializeField] int maxUndo = 20;
 
@@ -44,9 +41,6 @@ public class DrawingBoard : MonoBehaviour, IPointerDownHandler, IDragHandler, IP
 
     /// <summary>쪽지에 그린 게 있는지. 빈 쪽지면 제출·되돌리기·모두 지우기 버튼을 막아요.</summary>
     public bool HasDrawn { get; private set; }
-
-    /// <summary>선을 긋는 중인지 (도구 줄이 떠 있던 띠를 닫는 데 써요)</summary>
-    public bool Stroking => stroking;
 
     /// <summary>두 손가락으로 종이를 움직이는 동안은 그리지 않아요 (PaperView 가 정해요)</summary>
     public bool Locked { get; set; }
@@ -94,7 +88,6 @@ public class DrawingBoard : MonoBehaviour, IPointerDownHandler, IDragHandler, IP
     readonly List<Color32[]> redoStack = new List<Color32[]>();
     Color32 inkColor = new Color32(0, 0, 0, 255); // 지금 펜 색
     int penRadius = 5;      // 지금 펜 굵기(반지름)
-    bool isEraser;          // true 면 지우개 모드
     Vector2 lastPixel;      // 직전 손가락 위치(픽셀 좌표). 그림판 밖일 수도 있어요. (선을 끊기지 않게 잇는 데 사용)
     bool stroking;          // 선을 긋는 중인지
     int strokePointer;      // 그 선을 긋는 손가락 번호 (다른 손가락은 무시)
@@ -143,7 +136,7 @@ public class DrawingBoard : MonoBehaviour, IPointerDownHandler, IDragHandler, IP
 
     /// <summary>
     /// 미리 만든 정사각형 그림(512x512 픽셀)을 쪽지 세로 가운데에 넣기.
-    /// 자동 검사(판정 전수 검사)에서 손그림 샘플을 넣을 때 써요. 나중에 "저장한 그림 불러오기"에도 쓸 수 있어요.
+    /// 자동 테스트에서 손그림 샘플을 넣을 때 써요. 나중에 "저장한 그림 불러오기"에도 쓸 수 있어요.
     /// </summary>
     public void LoadPixels(Color32[] source)
     {
@@ -191,23 +184,16 @@ public class DrawingBoard : MonoBehaviour, IPointerDownHandler, IDragHandler, IP
         HasDrawn = ScanForInk();
     }
 
-    /// <summary>펜 색 바꾸기 (지우개 모드는 꺼져요)</summary>
+    /// <summary>펜 색 바꾸기</summary>
     public void SetColor(Color color)
     {
         inkColor = color;
-        isEraser = false;
     }
 
     /// <summary>펜 굵기(반지름 픽셀) 바꾸기</summary>
     public void SetPenSize(int radius)
     {
         penRadius = radius;
-    }
-
-    /// <summary>지우개 모드</summary>
-    public void UseEraser()
-    {
-        isEraser = true;
     }
 
     // ───────────── 마우스/터치 이벤트 ─────────────
@@ -246,12 +232,11 @@ public class DrawingBoard : MonoBehaviour, IPointerDownHandler, IDragHandler, IP
         lastPixel = p;
     }
 
-    // 손을 뗀 순간 : 지우개로 다 지웠을 수도 있으니 한 번 확인
+    // 손을 뗀 순간 : 긋기 끝
     public void OnPointerUp(PointerEventData eventData)
     {
         if (!stroking || eventData.pointerId != strokePointer) return;
         stroking = false;
-        if (isEraser) HasDrawn = ScanForInk();
     }
 
     /// <summary>긋던 선을 없던 일로 (두 번째 손가락이 닿았을 때)</summary>
@@ -340,8 +325,8 @@ public class DrawingBoard : MonoBehaviour, IPointerDownHandler, IDragHandler, IP
     // 동그란 붓 자국 하나 찍기
     void DrawDot(Vector2 center)
     {
-        int radius = isEraser ? eraserRadius : penRadius;
-        Color32 color = isEraser ? Blank : inkColor;
+        int radius = penRadius;
+        Color32 color = inkColor;
         int cx = Mathf.RoundToInt(center.x);
         int cy = Mathf.RoundToInt(center.y);
 
@@ -360,7 +345,7 @@ public class DrawingBoard : MonoBehaviour, IPointerDownHandler, IDragHandler, IP
             }
         }
 
-        if (!isEraser) HasDrawn = true;
+        HasDrawn = true;
     }
 
     // 바꾼 픽셀 배열을 실제 텍스처에 반영 (이걸 해야 화면에 보여요)

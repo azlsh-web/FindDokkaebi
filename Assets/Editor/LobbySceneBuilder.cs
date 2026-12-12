@@ -12,7 +12,7 @@ using UnityEngine.UI;
 // LobbySceneBuilder : 로비 씬(Assets/Scenes/Lobby.unity) 자동 조립 도구 (에디터 전용)
 // ─────────────────────────────────────────────────────────────
 // 메뉴 [Tools → 찾아라도깨비 → 로비 씬 만들기] 를 누르거나,
-// Temp/mvp_lobby.flag 파일이 생기면 (아래 LobbyAutoBuild) 조립해요.
+// Temp/lobby.flag 파일이 생기면 (아래 LobbyAutoBuild) 조립해요.
 // 시작 화면 + 챕터 선택 + 사진 팝업 + 소리 설정 창이 한 씬에 들어 있고, 로직은 LobbyManager 에 있어요.
 // 끝나면 Build Settings 에 [Lobby, Game] 순서로 등록해요.
 // 좌표는 모두 1080 x 1899 화면 기준, 왼쪽 위에서 (x, y, 폭, 높이) 예요.
@@ -411,7 +411,7 @@ public static class LobbySceneBuilder
     static Sprite Sp(string relative) => AssetDatabase.LoadAssetAtPath<Sprite>($"{SpriteFolder}/{relative}");
     static Sprite Ui(string name) => Sp("UI/" + name + ".png");
 
-    // ───────────── UI 도우미 (MvpSceneBuilder 에서 필요한 것만 옮겨 왔어요) ─────────────
+    // ───────────── UI 도우미 (SceneBuilder 에서 필요한 것만 옮겨 왔어요) ─────────────
 
     static Transform NewEmpty(string name, Transform parent)
     {
@@ -622,11 +622,11 @@ public static class LobbySceneBuilder
     }
 }
 
-// Temp/mvp_lobby.flag 파일이 생기면 로비 씬을 조립해요 (MvpAutoBuild 와 같은 방식)
+// Temp/lobby.flag 파일이 생기면 로비 씬을 조립해요 (AutoBuild 와 같은 방식)
 [InitializeOnLoad]
 static class LobbyAutoBuild
 {
-    const string Flag = "Temp/mvp_lobby.flag";
+    const string Flag = "Temp/lobby.flag";
     static double nextCheck;
     static bool refreshed;
 

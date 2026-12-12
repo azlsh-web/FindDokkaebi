@@ -9,8 +9,8 @@ using UnityEngine;
 // 물건 × 판정 조합(PlayPlans 의 O/X)마다 아이가 그릴 법한 낙서를 손으로 정해 뒀어요.
 //   O 인 기준은 그 특징이 보이게, X 인 기준은 빠뜨리거나 다르게 그려요.
 //   획마다 이름(key)이 있어요. 다시 그릴 때 앞 시도와 같은 획은 남기고, 다른 획부터 되돌려 다시 그려요.
-// 좌표 : 쪽지 정사각형 512 기준, 왼쪽 아래가 (0,0) (MvpPlayRecorder 의 ToScreen 과 같아요)
-// 미리 보기 : 메뉴 [Tools → 찾아라도깨비 → 녹화 그림 미리 보기] 또는 Temp/mvp_tracepreview.flag
+// 좌표 : 쪽지 정사각형 512 기준, 왼쪽 아래가 (0,0) (PlayRecorder 의 ToScreen 과 같아요)
+// 미리 보기 : 메뉴 [Tools → 찾아라도깨비 → 녹화 그림 미리 보기] 또는 Temp/tracepreview.flag
 //   → Temp/TracePreview/*.png (왼쪽 결과 그림, 오른쪽 낙서)
 
 /// <summary>붓 색 하나 : 누를 팔레트 단추 순서와 그 결과 색</summary>
@@ -212,7 +212,7 @@ static class PlayDoodles
     // ───────────── 낙서 목록 ─────────────
 
     /// <summary>물건 · 조합의 낙서 (그리는 순서대로). 정해 두지 않은 조합이면 null</summary>
-    public static List<SketchStroke> For(StageData stage, string combo, ColorMode penMode)
+    public static List<SketchStroke> For(ItemData stage, string combo, ColorMode penMode)
     {
         mode = penMode;
         cur = new List<SketchStroke>();
@@ -227,43 +227,43 @@ static class PlayDoodles
         switch (name + "/" + combo)
         {
             // ── 1챕터 (검정 펜) ──
-            case "Stage1_Bat/X":
+            case "Ch1_Bat/X":
                 Shape("handle", V(238, 58), V(274, 58), V(280, 240), V(246, 240));
                 Ell("headSmooth", 262, 338, 72, 96);                                  // 매끈한 타원 머리 : 돌기 없음
                 return true;
-            case "Stage1_Bat/O":
+            case "Ch1_Bat/O":
                 Shape("handle", V(238, 58), V(274, 58), V(280, 240), V(246, 240));
                 Shape("headBumpy", BumpyPts(262, 338, 70, 92, 7));                    // 돌기가 난 머리
                 return true;
-            case "Stage2_Bag/O":
+            case "Ch1_Bag/O":
                 Shape("body", RoundRectPts(110, 70, 402, 330, 26));
                 Line("handle", ArcPts(256, 330, 70, 88, 180, 0));
                 Shape("pocket", RoundRectPts(180, 110, 332, 225, 12));
                 Line("flap", V(182, 196), V(330, 196));
                 return true;
-            case "Stage3_Mat/X":
+            case "Ch1_Mat/X":
                 Ell("matRound", 256, 256, 175, 150);                                  // 동그란 돗자리
                 return true;
-            case "Stage3_Mat/O":
+            case "Ch1_Mat/O":
                 Shape("matQuad", V(80, 140), V(420, 120), V(440, 360), V(100, 385));  // 비스듬한 네모
                 Line("matLine1", V(98, 205), V(424, 186));
                 Line("matLine2", V(106, 300), V(432, 283));
                 return true;
-            case "Stage4_Gimbap/O":
+            case "Ch1_Gimbap/O":
                 Ell("nori", 256, 256, 150, 145);
                 Ell("rice", 256, 256, 108, 104, 250);
                 Shape("filling1", V(205, 300), V(250, 312), V(246, 262), V(208, 258));   // 재료 : 단무지 · 시금치 · 계란
                 Shape("filling2", V(268, 300), V(312, 268), V(266, 248));
                 Ell("filling3", 262, 205, 34, 16, 160);
                 return true;
-            case "Stage5_Friend/X":
+            case "Ch1_Friend/X":
                 Friend();
                 var bob = new List<Vector2> { V(184, 288) };                           // 단발
                 bob.AddRange(ArcPts(256, 340, 74, 74, 180, 0));
                 bob.Add(V(330, 288));
                 Line("bob", bob);
                 return true;
-            case "Stage5_Friend/O":
+            case "Ch1_Friend/O":
                 Friend();
                 Line("cap", ArcPts(256, 340, 72, 72, 165, 15));
                 Ell("tailL", 166, 368, 30, 42);                                       // 양 갈래
@@ -675,7 +675,7 @@ static class HumanMotion
 [InitializeOnLoad]
 static class DoodlePreview
 {
-    const string Flag = "Temp/mvp_tracepreview.flag";
+    const string Flag = "Temp/tracepreview.flag";
     static double nextCheck;
     static bool refreshed;
     static DoodlePreview() { EditorApplication.update += Poll; }

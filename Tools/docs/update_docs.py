@@ -22,7 +22,7 @@ TEMP = os.path.join(ROOT, "Temp")
 sys.stdout.reconfigure(encoding="utf-8")
 
 # 플레이 화면이 달라질 수 있는 파일 : 사진까지 다시 찍어요
-SCREEN = ("Assets/Scripts/", "Assets/Scenes/", "Assets/Sprites/", "Assets/Data/", "Assets/Editor/MvpSceneBuilder", "Assets/Editor/LobbySceneBuilder", "Assets/Editor/MvpFlowShots", "Assets/Fonts/")
+SCREEN = ("Assets/Scripts/", "Assets/Scenes/", "Assets/Sprites/", "Assets/Data/", "Assets/Editor/SceneBuilder", "Assets/Editor/LobbySceneBuilder", "Assets/Editor/FlowShots", "Assets/Fonts/")
 # 문서를 만드는 데이터 : 사진 없이 문서만 다시 만들어요
 DOC_DATA = ("Assets/Resources/", "Tools/docs/request_data.py", "Tools/docs/art_tree_data.py", "Tools/docs/make_", "Tools/docs/dialogue_lines.py", "Tools/docs/flow_shots.py", "Tools/docs/doc_pdf.py", "Tools/docs/paths.py", "Tools/art_temp/build_judge_variant")
 
@@ -91,7 +91,7 @@ def take_shots():
         print("[문서] 경고 : Unity 가 꺼져 있어서 플로우 사진을 다시 찍지 못했어요. 사진은 이전 그대로예요.")
         return False
     before = screen_signature()
-    flag = os.path.join(TEMP, "mvp_flowshots.flag")
+    flag = os.path.join(TEMP, "flowshots.flag")
     done = os.path.join(TEMP, "FlowShots", "done.txt")
     if os.path.exists(done):
         os.remove(done)

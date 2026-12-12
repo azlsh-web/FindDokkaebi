@@ -1,8 +1,208 @@
 {
   "basis": "C-57: user-approved result-color judging, grouped color criterion, chapter 5 three-primary mixtures.",
-  "mask_order": "StageData.features order (F1, F2, ...); O=present, X=absent",
+  "mask_order": "ItemData.features order (F1, F2, ...); O=present, X=absent",
   "generation": "Built-in image_gen, original referenced as edit target, one call per variant.",
   "items": [
+    {
+      "item": "Ch1_Bag",
+      "chapter": 1,
+      "target": "가방",
+      "judged_in_current_flow": true,
+      "stage_data": "Assets/Data/Ch1_Bag.asset",
+      "original": "Assets/Sprites/Ch1_Bag/Bag_Original.png",
+      "original_sha256": "73c1f3622464b5c008cca9c825666d322ad41ab74392745810df5b1fabda402a",
+      "features": [
+        {
+          "id": "F1",
+          "name": "네모 몸체 + 위쪽 손잡이 + 앞주머니",
+          "criteria": "네 변을 가진 사각형에 가까운 몸체 외곽, 몸체 위쪽에 이어진 고리나 아치 모양 손잡이, 몸체 안쪽의 작은 사각형 주머니가 모두 식별되어야 합니다. 모서리가 둥글거나 선이 삐뚤어도 인정합니다. 원형이나 삼각형 몸체, 옆이나 아래에만 있는 손잡이는 인정하지 않습니다."
+        }
+      ],
+      "variants": [
+        {
+          "mask": "O",
+          "present": [
+            "F1"
+          ],
+          "absent": [],
+          "file": "Assets/Sprites/Ch1_Bag/Bag_Original.png",
+          "exists": true,
+          "status": "original",
+          "required_for_current_flow": true
+        },
+        {
+          "mask": "X",
+          "present": [],
+          "absent": [
+            "F1"
+          ],
+          "file": "Assets/Sprites/Ch1_Bag/Bag_Wrong_XX.png",
+          "exists": true,
+          "status": "reuse_original_all_wrong",
+          "required_for_current_flow": true
+        }
+      ]
+    },
+    {
+      "item": "Ch1_Bat",
+      "chapter": 1,
+      "target": "방망이",
+      "judged_in_current_flow": true,
+      "stage_data": "Assets/Data/Ch1_Bat.asset",
+      "original": "Assets/Sprites/Ch1_Bat/Bat_Original.png",
+      "original_sha256": "d092162bc81d3780468a9893250a873d31b43b65a54f253ca861dfff28bd243c",
+      "features": [
+        {
+          "id": "F1",
+          "name": "굵은 머리 + 돌기",
+          "criteria": "굵은 머리가 표현되어 있고, 머리 바깥 윤곽에 튀어나온 돌기가 두 개 이상 구분되어야 합니다. 뾰족한 돌기, 둥근 혹, 구름 모양을 인정합니다. 매끈한 원이나 타원 머리, 머리 안쪽의 무늬, 손잡이의 리본은 돌기로 인정하지 않습니다. 손잡이의 유무와 길이는 판정하지 않습니다."
+        }
+      ],
+      "variants": [
+        {
+          "mask": "O",
+          "present": [
+            "F1"
+          ],
+          "absent": [],
+          "file": "Assets/Sprites/Ch1_Bat/Bat_Original.png",
+          "exists": true,
+          "status": "original",
+          "required_for_current_flow": true
+        },
+        {
+          "mask": "X",
+          "present": [],
+          "absent": [
+            "F1"
+          ],
+          "file": "Assets/Sprites/Ch1_Bat/Bat_Wrong_X.png",
+          "exists": true,
+          "status": "reuse_original_all_wrong",
+          "required_for_current_flow": true
+        }
+      ]
+    },
+    {
+      "item": "Ch1_Friend",
+      "chapter": 1,
+      "target": "친구",
+      "judged_in_current_flow": true,
+      "stage_data": "Assets/Data/Ch1_Friend.asset",
+      "original": "Assets/Sprites/Ch1_Friend/Friend_Original.png",
+      "original_sha256": "51b6d4b422c62d2b33df679d8d59d5f38f18b231d0834bdc40a488764878f9e6",
+      "features": [
+        {
+          "id": "F1",
+          "name": "양 갈래 머리",
+          "criteria": "머리 양옆으로 묶은 머리 두 갈래가 구분되어야 합니다. 단발이나 한 갈래 머리는 인정하지 않습니다."
+        }
+      ],
+      "variants": [
+        {
+          "mask": "O",
+          "present": [
+            "F1"
+          ],
+          "absent": [],
+          "file": "Assets/Sprites/Ch1_Friend/Friend_Original.png",
+          "exists": true,
+          "status": "original",
+          "required_for_current_flow": true
+        },
+        {
+          "mask": "X",
+          "present": [],
+          "absent": [
+            "F1"
+          ],
+          "file": "Assets/Sprites/Ch1_Friend/Friend_Wrong_XXXXX.png",
+          "exists": true,
+          "status": "reuse_original_all_wrong",
+          "required_for_current_flow": true
+        }
+      ]
+    },
+    {
+      "item": "Ch1_Gimbap",
+      "chapter": 1,
+      "target": "김밥",
+      "judged_in_current_flow": true,
+      "stage_data": "Assets/Data/Ch1_Gimbap.asset",
+      "original": "Assets/Sprites/Ch1_Gimbap/Gimbap_Original.png",
+      "original_sha256": "1fbf72e58b92f5b106f2a6c856e07fcaff81f0f560673a68a49d603f473c90f3",
+      "features": [
+        {
+          "id": "F1",
+          "name": "둥근 테두리",
+          "criteria": "둥근 바깥 테두리가 둘러져 있어야 합니다. 살짝 찌그러지거나 선이 조금 끊겨도 전체적으로 둥근 외곽이 식별되면 인정합니다. 사각형 외곽이나 크게 열린 곡선은 인정하지 않습니다. 선의 색과 굵기, 안쪽 재료의 유무와 배치는 판정하지 않습니다."
+        }
+      ],
+      "variants": [
+        {
+          "mask": "O",
+          "present": [
+            "F1"
+          ],
+          "absent": [],
+          "file": "Assets/Sprites/Ch1_Gimbap/Gimbap_Original.png",
+          "exists": true,
+          "status": "original",
+          "required_for_current_flow": true
+        },
+        {
+          "mask": "X",
+          "present": [],
+          "absent": [
+            "F1"
+          ],
+          "file": "Assets/Sprites/Ch1_Gimbap/Gimbap_Wrong_XXXX.png",
+          "exists": true,
+          "status": "reuse_original_all_wrong",
+          "required_for_current_flow": true
+        }
+      ]
+    },
+    {
+      "item": "Ch1_Mat",
+      "chapter": 1,
+      "target": "돗자리",
+      "judged_in_current_flow": true,
+      "stage_data": "Assets/Data/Ch1_Mat.asset",
+      "original": "Assets/Sprites/Ch1_Mat/Mat_Original.png",
+      "original_sha256": "e80a1103a44353e60a0a9b47bfa2724b0294368aa54ec0810760568b60a5353d",
+      "features": [
+        {
+          "id": "F1",
+          "name": "사각형 외곽",
+          "criteria": "네 변을 가진 사각형에 가까운 외곽이 식별되어야 합니다. 비스듬하거나 선이 삐뚤고 비율이 달라도 인정합니다. 원형이나 삼각형처럼 명확히 다른 외곽이면 인정하지 않습니다."
+        }
+      ],
+      "variants": [
+        {
+          "mask": "O",
+          "present": [
+            "F1"
+          ],
+          "absent": [],
+          "file": "Assets/Sprites/Ch1_Mat/Mat_Original.png",
+          "exists": true,
+          "status": "original",
+          "required_for_current_flow": true
+        },
+        {
+          "mask": "X",
+          "present": [],
+          "absent": [
+            "F1"
+          ],
+          "file": "Assets/Sprites/Ch1_Mat/Mat_Wrong_XXX.png",
+          "exists": true,
+          "status": "reuse_original_all_wrong",
+          "required_for_current_flow": true
+        }
+      ]
+    },
     {
       "item": "Ch2_Pillow",
       "chapter": 2,
@@ -1874,206 +2074,6 @@
           "file": "Assets/Sprites/Chapter5/Ch5_PatBag_Wrong_XXX.png",
           "exists": true,
           "status": "reviewed",
-          "required_for_current_flow": true
-        }
-      ]
-    },
-    {
-      "item": "Stage1_Bat",
-      "chapter": 1,
-      "target": "방망이",
-      "judged_in_current_flow": true,
-      "stage_data": "Assets/Data/Stage1_Bat.asset",
-      "original": "Assets/Sprites/Stage1_Bat/Bat_Original.png",
-      "original_sha256": "d092162bc81d3780468a9893250a873d31b43b65a54f253ca861dfff28bd243c",
-      "features": [
-        {
-          "id": "F1",
-          "name": "굵은 머리 + 돌기",
-          "criteria": "굵은 머리가 표현되어 있고, 머리 바깥 윤곽에 튀어나온 돌기가 두 개 이상 구분되어야 합니다. 뾰족한 돌기, 둥근 혹, 구름 모양을 인정합니다. 매끈한 원이나 타원 머리, 머리 안쪽의 무늬, 손잡이의 리본은 돌기로 인정하지 않습니다. 손잡이의 유무와 길이는 판정하지 않습니다."
-        }
-      ],
-      "variants": [
-        {
-          "mask": "O",
-          "present": [
-            "F1"
-          ],
-          "absent": [],
-          "file": "Assets/Sprites/Stage1_Bat/Bat_Original.png",
-          "exists": true,
-          "status": "original",
-          "required_for_current_flow": true
-        },
-        {
-          "mask": "X",
-          "present": [],
-          "absent": [
-            "F1"
-          ],
-          "file": "Assets/Sprites/Stage1_Bat/Bat_Wrong_X.png",
-          "exists": true,
-          "status": "reuse_original_all_wrong",
-          "required_for_current_flow": true
-        }
-      ]
-    },
-    {
-      "item": "Stage2_Bag",
-      "chapter": 1,
-      "target": "가방",
-      "judged_in_current_flow": true,
-      "stage_data": "Assets/Data/Stage2_Bag.asset",
-      "original": "Assets/Sprites/Stage2_Bag/Bag_Original.png",
-      "original_sha256": "73c1f3622464b5c008cca9c825666d322ad41ab74392745810df5b1fabda402a",
-      "features": [
-        {
-          "id": "F1",
-          "name": "네모 몸체 + 위쪽 손잡이 + 앞주머니",
-          "criteria": "네 변을 가진 사각형에 가까운 몸체 외곽, 몸체 위쪽에 이어진 고리나 아치 모양 손잡이, 몸체 안쪽의 작은 사각형 주머니가 모두 식별되어야 합니다. 모서리가 둥글거나 선이 삐뚤어도 인정합니다. 원형이나 삼각형 몸체, 옆이나 아래에만 있는 손잡이는 인정하지 않습니다."
-        }
-      ],
-      "variants": [
-        {
-          "mask": "O",
-          "present": [
-            "F1"
-          ],
-          "absent": [],
-          "file": "Assets/Sprites/Stage2_Bag/Bag_Original.png",
-          "exists": true,
-          "status": "original",
-          "required_for_current_flow": true
-        },
-        {
-          "mask": "X",
-          "present": [],
-          "absent": [
-            "F1"
-          ],
-          "file": "Assets/Sprites/Stage2_Bag/Bag_Wrong_XX.png",
-          "exists": true,
-          "status": "reuse_original_all_wrong",
-          "required_for_current_flow": true
-        }
-      ]
-    },
-    {
-      "item": "Stage3_Mat",
-      "chapter": 1,
-      "target": "돗자리",
-      "judged_in_current_flow": true,
-      "stage_data": "Assets/Data/Stage3_Mat.asset",
-      "original": "Assets/Sprites/Stage3_Mat/Mat_Original.png",
-      "original_sha256": "e80a1103a44353e60a0a9b47bfa2724b0294368aa54ec0810760568b60a5353d",
-      "features": [
-        {
-          "id": "F1",
-          "name": "사각형 외곽",
-          "criteria": "네 변을 가진 사각형에 가까운 외곽이 식별되어야 합니다. 비스듬하거나 선이 삐뚤고 비율이 달라도 인정합니다. 원형이나 삼각형처럼 명확히 다른 외곽이면 인정하지 않습니다."
-        }
-      ],
-      "variants": [
-        {
-          "mask": "O",
-          "present": [
-            "F1"
-          ],
-          "absent": [],
-          "file": "Assets/Sprites/Stage3_Mat/Mat_Original.png",
-          "exists": true,
-          "status": "original",
-          "required_for_current_flow": true
-        },
-        {
-          "mask": "X",
-          "present": [],
-          "absent": [
-            "F1"
-          ],
-          "file": "Assets/Sprites/Stage3_Mat/Mat_Wrong_XXX.png",
-          "exists": true,
-          "status": "reuse_original_all_wrong",
-          "required_for_current_flow": true
-        }
-      ]
-    },
-    {
-      "item": "Stage4_Gimbap",
-      "chapter": 1,
-      "target": "김밥",
-      "judged_in_current_flow": true,
-      "stage_data": "Assets/Data/Stage4_Gimbap.asset",
-      "original": "Assets/Sprites/Stage4_Gimbap/Gimbap_Original.png",
-      "original_sha256": "1fbf72e58b92f5b106f2a6c856e07fcaff81f0f560673a68a49d603f473c90f3",
-      "features": [
-        {
-          "id": "F1",
-          "name": "둥근 테두리",
-          "criteria": "둥근 바깥 테두리가 둘러져 있어야 합니다. 살짝 찌그러지거나 선이 조금 끊겨도 전체적으로 둥근 외곽이 식별되면 인정합니다. 사각형 외곽이나 크게 열린 곡선은 인정하지 않습니다. 선의 색과 굵기, 안쪽 재료의 유무와 배치는 판정하지 않습니다."
-        }
-      ],
-      "variants": [
-        {
-          "mask": "O",
-          "present": [
-            "F1"
-          ],
-          "absent": [],
-          "file": "Assets/Sprites/Stage4_Gimbap/Gimbap_Original.png",
-          "exists": true,
-          "status": "original",
-          "required_for_current_flow": true
-        },
-        {
-          "mask": "X",
-          "present": [],
-          "absent": [
-            "F1"
-          ],
-          "file": "Assets/Sprites/Stage4_Gimbap/Gimbap_Wrong_XXXX.png",
-          "exists": true,
-          "status": "reuse_original_all_wrong",
-          "required_for_current_flow": true
-        }
-      ]
-    },
-    {
-      "item": "Stage5_Friend",
-      "chapter": 1,
-      "target": "친구",
-      "judged_in_current_flow": true,
-      "stage_data": "Assets/Data/Stage5_Friend.asset",
-      "original": "Assets/Sprites/Stage5_Friend/Friend_Original.png",
-      "original_sha256": "51b6d4b422c62d2b33df679d8d59d5f38f18b231d0834bdc40a488764878f9e6",
-      "features": [
-        {
-          "id": "F1",
-          "name": "양 갈래 머리",
-          "criteria": "머리 양옆으로 묶은 머리 두 갈래가 구분되어야 합니다. 단발이나 한 갈래 머리는 인정하지 않습니다."
-        }
-      ],
-      "variants": [
-        {
-          "mask": "O",
-          "present": [
-            "F1"
-          ],
-          "absent": [],
-          "file": "Assets/Sprites/Stage5_Friend/Friend_Original.png",
-          "exists": true,
-          "status": "original",
-          "required_for_current_flow": true
-        },
-        {
-          "mask": "X",
-          "present": [],
-          "absent": [
-            "F1"
-          ],
-          "file": "Assets/Sprites/Stage5_Friend/Friend_Wrong_XXXXX.png",
-          "exists": true,
-          "status": "reuse_original_all_wrong",
           "required_for_current_flow": true
         }
       ]

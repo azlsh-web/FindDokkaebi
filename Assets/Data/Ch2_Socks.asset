@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76559bebd3ca412438493db7848d8f3b, type: 3}
   m_Name: Ch2_Socks
-  m_EditorClassIdentifier: Assembly-CSharp::StageData
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
   stageNumber: 1
   targetName: "\uC904\uBB34\uB2AC \uC591\uB9D0"
   colorMode: 0
