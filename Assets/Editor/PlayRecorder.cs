@@ -16,10 +16,13 @@ using UnityEngine.UI;
 // ─────────────────────────────────────────────────────────────
 // 메뉴 [Tools → 찾아라도깨비 → 플레이 영상 녹화 (6개 전부)] 또는 Temp/record.flag
 //   flag 파일이 비어 있으면 6개 전부, 이름을 적으면 그것만 (예: "1챕터" 또는 "5챕터_해피 5챕터_게임오버")
+//   이름 뒤에 @초 를 붙이면 그 초만큼만 찍어요 (예: "1챕터@30" = 소리가 담기는지 짧게 확인)
 //   → 로비 시작 화면 → 챕터 사진 → 큰 사진을 눌러 들어가서, 사람이 하는 속도로 끝까지 플레이해요.
 //     엔딩 뒤 로비 챕터 선택 화면이 뜨면 2초 뒤에 끝나요.
 //   → Temp/Recording/<이름>/frame_00001.jpg … (초당 24장, 게임 시간 기준이라 끊김 없음)
 //   → 게임 소리는 Temp/Recording/<이름>/audio.f32 (AudioRenderer, 녹화하는 동안 스피커로는 안 나와요)
+//     11/25 영상은 소리가 비어 있었어요 → 녹화하는 동안 에디터 소리 끄기(Mute Audio)를 풀고, 볼륨이 아주 작으면 키워요.
+//     끝나면 가장 큰 소리를 로그와 audio_peak.txt 에 남겨요 (-60dB 아래면 경고).
 //   → python Tools/sound/make_play_video.py 로 묶어서 Recordings/플레이영상_<이름>.mp4
 // 판정은 하지 않아요 : AI 도 LocalJudge 계산도 안 쓰고, PlayPlans 에 정해 둔 O/X 를 그대로 띄워요.
 // 그림은 그 O/X 에 맞게 손으로 정해 둔 낙서(PlayDoodles)를 HumanMotion 이 사람 손처럼 그려요.
@@ -33,6 +36,7 @@ static class PlayRecorder
     const string QueueKey = "PlayRecorder.Queue";
     const string CurrentKey = "PlayRecorder.Current";
     const string SavedKey = "PlayRecorder.SavedProgress";
+    const string LimitKey = "PlayRecorder.LimitSeconds";
     public const string OutRoot = "Temp/Recording";
     static double nextCheck;
     static bool refreshed;
@@ -65,6 +69,19 @@ static class PlayRecorder
     public static void Run(string names)
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+        // "이름@초" : 그 초만큼만 찍어요
+        int limit = 0;
+        var tokens = new List<string>();
+        foreach (string t in (names ?? "").Split(' '))
+        {
+            if (t == "") continue;
+            int at = t.IndexOf('@');
+            if (at > 0 && int.TryParse(t.Substring(at + 1), out int sec)) { limit = sec; tokens.Add(t.Substring(0, at)); }
+            else if (at == 0 && int.TryParse(t.Substring(1), out int sec2)) limit = sec2;
+            else tokens.Add(t);
+        }
+        names = string.Join(" ", tokens);
+        SessionState.SetInt(LimitKey, limit);
         var list = new List<string>();
         foreach (var p in PlayPlans.All)
             if (string.IsNullOrEmpty(names) || (" " + names + " ").Contains(" " + p.name + " ")) list.Add(p.name);
@@ -126,6 +143,7 @@ static class PlayRecorder
             var d = go.AddComponent<PlayDirector>();
             d.plan = PlayPlans.Find(SessionState.GetString(CurrentKey, ""));
             d.outDir = OutDir;
+            d.maxSeconds = SessionState.GetInt(LimitKey, 0);
             d.cursorSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/Common_Circle.png");
         }
         if (change == PlayModeStateChange.EnteredEditMode)
@@ -253,6 +271,10 @@ class PlayDirector : MonoBehaviour
     FileStream audioOut;
     int channels;
     float bgmBefore, sfxBefore;
+    bool muteBefore;
+    float audioPeak;
+    public int maxSeconds;      // 0 이면 끝까지
+    bool limitHit, scriptDone;
     System.Random rng;
     string pendingCombo;
     readonly List<string> onBoard = new List<string>();   // 쪽지에 남아 있는 획 이름 (그린 순서)
@@ -274,6 +296,11 @@ class PlayDirector : MonoBehaviour
         };
         bgmBefore = Sfx.BgmVolume;
         sfxBefore = Sfx.SfxVolume;
+        // 소리가 비어 있지 않게 : 에디터 소리 끄기를 풀고, 볼륨이 아주 작으면 키워요 (끝나면 원래대로)
+        muteBefore = EditorUtility.audioMasterMute;
+        EditorUtility.audioMasterMute = false;
+        if (Sfx.BgmVolume < 0.2f) Sfx.BgmVolume = 0.8f;
+        if (Sfx.SfxVolume < 0.2f) Sfx.SfxVolume = 0.8f;
         channels = AudioSettings.speakerMode == AudioSpeakerMode.Mono ? 1 : 2;
         audioOut = new FileStream(Path.Combine(outDir, "audio.f32"), FileMode.Create);
         File.WriteAllText(Path.Combine(outDir, "audio.txt"), $"{AudioSettings.outputSampleRate} {channels}");
@@ -281,7 +308,9 @@ class PlayDirector : MonoBehaviour
         MakeOverlay();
         cursor = MakeCursor();
         StartCoroutine(Grab());
-        yield return Script();
+        Coroutine run = StartCoroutine(RunScript());
+        while (!scriptDone && !limitHit) yield return null;
+        if (limitHit) StopCoroutine(run);
         recording = false;
         yield return null;
         yield return null;
@@ -290,7 +319,12 @@ class PlayDirector : MonoBehaviour
         audioOut = null;
         Sfx.BgmVolume = bgmBefore;      // 사람이 정해 둔 볼륨으로 돌려놔요
         Sfx.SfxVolume = sfxBefore;
+        EditorUtility.audioMasterMute = muteBefore;
         Time.captureFramerate = 0;
+        float peakDb = audioPeak > 0f ? 20f * Mathf.Log10(audioPeak) : -999f;
+        File.WriteAllText(Path.Combine(outDir, "audio_peak.txt"), peakDb.ToString("0.0"));
+        if (peakDb < -60f) Debug.LogWarning($"[녹화] {plan.name} 소리가 비어 있어요 (가장 큰 소리 {peakDb:0.0} dB). 다시 찍어요");
+        else Debug.Log($"[녹화] {plan.name} 가장 큰 소리 {peakDb:0.0} dB");
         File.WriteAllText(Path.Combine(outDir, "done.txt"), frame.ToString());
         Debug.Log($"[녹화] {plan.name} 끝 : {frame}장 ({frame / (float)Fps / 60f:0.0}분)");
         EditorApplication.ExitPlaymode();
@@ -301,6 +335,7 @@ class PlayDirector : MonoBehaviour
         if (audioOut != null) { AudioRenderer.Stop(); audioOut.Close(); audioOut = null; }
         Sfx.BgmVolume = bgmBefore;
         Sfx.SfxVolume = sfxBefore;
+        EditorUtility.audioMasterMute = muteBefore;
         Time.captureFramerate = 0;
     }
 
@@ -315,6 +350,7 @@ class PlayDirector : MonoBehaviour
             {
                 var buf = new NativeArray<float>(n * channels, Allocator.Temp);
                 AudioRenderer.Render(buf);
+                for (int k = 0; k < buf.Length; k++) { float v = Mathf.Abs(buf[k]); if (v > audioPeak) audioPeak = v; }
                 byte[] bytes = buf.Reinterpret<byte>(4).ToArray();
                 audioOut.Write(bytes, 0, bytes.Length);
                 buf.Dispose();
@@ -322,6 +358,7 @@ class PlayDirector : MonoBehaviour
             Texture2D tex = ScreenCapture.CaptureScreenshotAsTexture();
             if (tex == null) continue;
             frame++;
+            if (maxSeconds > 0 && frame >= maxSeconds * Fps) { limitHit = true; yield break; }
             // 시나리오가 어딘가에서 멈추면 사진이 끝없이 쌓여요. 15분을 넘으면 멈춰요.
             if (frame > Fps * 60 * 15)
             {
@@ -336,6 +373,12 @@ class PlayDirector : MonoBehaviour
     }
 
     // ───────────── 시나리오 ─────────────
+
+    IEnumerator RunScript()
+    {
+        yield return Script();
+        scriptDone = true;
+    }
 
     IEnumerator Script()
     {
