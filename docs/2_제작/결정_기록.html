@@ -1,6 +1,6 @@
 <!doctype html><html lang='ko'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>결정 기록 · 찾아라! 도깨비</title><link rel='stylesheet' href='../style.css'></head><body><div class='wrap'><a class='back' href='../index.html'>← 문서 목록</a><article class='doc'><h1 id="결정-기록">결정 기록</h1>
 <blockquote>
-<p><strong>상태</strong> 최신 · <strong>담당</strong> 개발 · 기획자와 합의 · <strong>마지막 갱신</strong> 2026-12-12</p>
+<p><strong>상태</strong> 최신 · <strong>담당</strong> 개발 · 기획자와 합의 · <strong>마지막 갱신</strong> 2026-12-13</p>
 </blockquote>
 <p>기획서와 달라진 점을 모은 문서예요. 기획서를 기준으로 두고, 바꿔야 하는 내용은 먼저 협의한 뒤 이곳에 남겨요.</p>
 <h2 id="변경-요약">변경 요약</h2>
@@ -736,6 +736,15 @@
 <td><strong>같은 물건에서 AI 판정이 연달아 두 번째로 실패하면 게임 안 계산식 판정(<code>LocalJudge</code>, 기획서 6장 "색은 HSV, 형태는 계산")으로 대신해 결과로 감. 첫 실패는 지금처럼 사탕을 돌려주고 다시 그리기. AI 가 한 번 답하면 다시 첫 실패부터 셈. 이유 : 사용자 요청, 진행이 막히지 않게. 계산식 판정은 서툰 그림에 AI 보다 약함</strong></td>
 <td>✅</td>
 <td>웹 배포 전</td>
+</tr>
+<tr>
+<td><strong>C-82</strong></td>
+<td>2026-12-13</td>
+<td>5챕터 부적 무늬 (C-73 그림 변경)</td>
+<td>갈색 네모 테두리 + 노란 종이 + 테두리와 같은 갈색의 간단한 무늬(동그라미 + 세로 획 + 가로 획 셋)</td>
+<td><strong>무늬를 실제 부적 글씨처럼 빨간 붓글씨로 바꿈 : 위에 글자 뭉치, 가운데 세로 줄기에 번개처럼 꺾인 획 · 갈고리 · 작은 동그라미 둘, 아래 끝은 소용돌이. 테두리 갈색 · 종이 노랑은 그대로. 판정 기준은 C-73 그대로(안쪽 무늬는 있기만 하면 O, 모양 · 색은 안 봄)라 어려워지지 않고, 판정 서버 프롬프트는 대상 설명 한 줄만 바뀜. 떠올리는 대사 '(맞아! 갈색 네모 테두리에 빨간 글씨였지…)'. 그림 8장 : Antigravity CLI(agy) 그림 도구로 그린 네모 · 동그라미 2장(<code>Tools/art_temp/source/Bujeok_1213/</code>)을 <code>make_bujeok_variants.py</code> 로 색 맞춤 · 무늬 지우기 · 파란 테두리(임시). 녹화용 낙서도 새 무늬를 닮게. 이유 : 팀장 피드백 "부적이 너무 부적 같지 않다(무늬), 글씨가 빨간색이어야 한다" (12/9)</strong></td>
+<td>✅</td>
+<td>임시</td>
 </tr>
 </tbody>
 </table>
