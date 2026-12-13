@@ -66,7 +66,7 @@ static class GameViewSize
             index = total;
         }
         var gameViewT = asm.GetType("UnityEditor.GameView");
-        var view = EditorWindow.GetWindow(gameViewT);
+        var view = EditorWindow.GetWindow(gameViewT, false, null, false);   // focus=false : Unity 창을 앞으로 가져오지 않아요
         gameViewT.GetMethod("SizeSelectionCallback", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)
                  .Invoke(view, new object[] { index, null });
     }
