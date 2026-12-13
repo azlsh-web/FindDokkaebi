@@ -1,8 +1,8 @@
 # 아트 트리 데이터 : 게임 그림이 어느 화면 · 오브젝트에 들어가고 어디서 왔는지 (3번 · 4번 문서가 같이 써요)
 G9, G10, G11 = "기획서 그림 9", "기획서 그림 10", "기획서 그림 11과 BG_Start의 차이로 오림"
 TEAM, CODEX, CODE, TEMP = "아트팀", "Codex", "코드로 그림", "개발 임시 그림"
-# 부적 (C-73) : 사용자가 Gemini 앱으로 그린 네모 · 동그라미 2장을 Claude 스크립트로 8장(색 맞춤 · 무늬 지움 · 파란 테두리)
-BUJEOK = "임시 그림 : 사용자 Gemini 앱 그림 2장 + Claude 스크립트(Tools/art_temp/make_bujeok_variants.py) (C-73, 11/30)"
+# 부적 (C-73 → C-82) : Antigravity CLI(agy) 그림 도구로 그린 빨간 글씨 네모 · 동그라미 2장을 Claude 스크립트로 8장(색 맞춤 · 무늬 지움 · 파란 테두리)
+BUJEOK = "임시 그림 : Antigravity CLI(agy) 그림 2장 + Claude 스크립트(Tools/art_temp/make_bujeok_variants.py) (C-82, 12/13 빨간 글씨, C-73 바탕)"
 LV = TEAM + " 챕터 선택 화면 그림 (11/30 수령 C-69, 화면 연결 C-70)"
 LU = TEAM + " 챕터 선택 화면 그림 (11/30 수령 C-69). C-70 에서는 쓰지 않기로 함"
 

@@ -18,8 +18,8 @@ MonoBehaviour:
   originalSprite: {fileID: 21300000, guid: c20d81d33633e534bb92b2165e727cf0, type: 3}
   shapeOnly: 0
   serverKey: curse-2
-  targetDescription: "\uAC08\uC0C9 \uB124\uBAA8 \uD14C\uB450\uB9AC \uC548\uC5D0 \uAC04\uB2E8\uD55C
-    \uBD80\uC801 \uBB34\uB2AC\uAC00 \uC788\uB294 \uB178\uB780 \uC885\uC774\uC785\uB2C8\uB2E4.
+  targetDescription: "\uAC08\uC0C9 \uB124\uBAA8 \uD14C\uB450\uB9AC \uC548\uC5D0 \uBE68\uAC04
+    \uBD80\uC801 \uAE00\uC528\uAC00 \uC788\uB294 \uB178\uB780 \uC885\uC774\uC785\uB2C8\uB2E4.
     \uAC08\uC0C9\uC740 \uBE68\uAC15 \xB7 \uB178\uB791 \xB7 \uD30C\uB791\uC744 \uC11E\uC5B4
     \uB9CC\uB4E4\uC5B4\uC694."
   features:

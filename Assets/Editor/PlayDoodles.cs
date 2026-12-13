@@ -399,17 +399,26 @@ static class PlayDoodles
 
             // ── 5챕터 (자유 섞기) ──
             case "Ch5_Bujeok/OOO":
-                // C-73 : 노란 종이(판정 안 함) → 갈색 네모 테두리 → 같은 갈색으로 간단한 무늬 (동그라미 + 세로 획 + 가로 획 셋)
+                // C-73 : 노란 종이(판정 안 함) → 갈색 네모 테두리 → 빨간 부적 글씨 (C-82, 위 글자 뭉치 + 세로 줄기 + 번개 + 점 둘 + 아래 소용돌이)
                 Fill("fillPaper", Mix(0, 1, 0), InRect(170, 40, 342, 470), new Rect(170, 40, 172, 430), vertical: true);
                 var brown = Mix(2, 2, 1);
                 var paper = RoundRectPts(170, 40, 342, 470, 8);
                 paper.Add(paper[0]);
                 ColorLine("paper", brown, paper);
-                ColorLine("ring", brown, EllPts(256, 400, 26, 26, 100f, 14));
-                ColorLine("main", brown, new List<Vector2> { V(256, 372), V(256, 90) });
-                ColorLine("bar1", brown, new List<Vector2> { V(212, 320), V(300, 320) });
-                ColorLine("bar2", brown, new List<Vector2> { V(212, 240), V(300, 240) });
-                ColorLine("bar3", brown, new List<Vector2> { V(212, 160), V(300, 160) });
+                var cinnabar = Mix(1, 0, 0);
+                ColorLine("tick1", cinnabar, new List<Vector2> { V(228, 446), V(236, 428) });
+                ColorLine("tick2", cinnabar, new List<Vector2> { V(256, 450), V(256, 430) });
+                ColorLine("tick3", cinnabar, new List<Vector2> { V(284, 446), V(276, 428) });
+                ColorLine("roof", cinnabar, new List<Vector2> { V(208, 390), V(214, 410), V(256, 414), V(298, 410), V(304, 390) });
+                ColorLine("roofL", cinnabar, new List<Vector2> { V(240, 404), V(230, 380) });
+                ColorLine("roofR", cinnabar, new List<Vector2> { V(272, 404), V(282, 380) });
+                ColorLine("main", cinnabar, new List<Vector2> { V(256, 400), V(256, 150) });
+                ColorLine("bar1", cinnabar, new List<Vector2> { V(214, 352), V(298, 352) });
+                ColorLine("zig", cinnabar, new List<Vector2> { V(234, 330), V(284, 300), V(230, 262), V(282, 232) });
+                ColorLine("dotL", cinnabar, EllPts(216, 282, 9, 9, 100f, 10));
+                ColorLine("dotR", cinnabar, EllPts(296, 282, 9, 9, 100f, 10));
+                ColorLine("bar2", cinnabar, new List<Vector2> { V(214, 196), V(298, 196) });
+                ColorLine("swirl", cinnabar, new List<Vector2> { V(256, 150), V(240, 136), V(234, 112), V(246, 90), V(272, 86), V(288, 102), V(284, 124), V(264, 128), V(254, 114), V(262, 102) });
                 return true;
             case "Ch5_DakpiBowl/OOX":
                 Bowl();
