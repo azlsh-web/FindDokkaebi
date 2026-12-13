@@ -1,6 +1,6 @@
 <!doctype html><html lang='ko'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>결정 기록 · 찾아라! 도깨비</title><link rel='stylesheet' href='../style.css'></head><body><div class='wrap'><a class='back' href='../index.html'>← 문서 목록</a><article class='doc'><h1 id="결정-기록">결정 기록</h1>
 <blockquote>
-<p><strong>상태</strong> 최신 · <strong>담당</strong> 개발 · 기획자와 합의 · <strong>마지막 갱신</strong> 2026-12-08</p>
+<p><strong>상태</strong> 최신 · <strong>담당</strong> 개발 · 기획자와 합의 · <strong>마지막 갱신</strong> 2026-12-12</p>
 </blockquote>
 <p>기획서와 달라진 점을 모은 문서예요. 기획서를 기준으로 두고, 바꿔야 하는 내용은 먼저 협의한 뒤 이곳에 남겨요.</p>
 <h2 id="변경-요약">변경 요약</h2>
@@ -728,6 +728,15 @@
 <td>✅</td>
 <td>확인 전</td>
 </tr>
+<tr>
+<td><strong>C-81</strong></td>
+<td>2026-12-12</td>
+<td>판정이 막혔을 때 (기획서 6장 대체 기술)</td>
+<td>AI 판정이 실패하면 사탕을 돌려주고 다시 그리기. 사용량이 다 떨어지면 다음 물건으로 못 감</td>
+<td><strong>같은 물건에서 AI 판정이 연달아 두 번째로 실패하면 게임 안 계산식 판정(<code>LocalJudge</code>, 기획서 6장 "색은 HSV, 형태는 계산")으로 대신해 결과로 감. 첫 실패는 지금처럼 사탕을 돌려주고 다시 그리기. AI 가 한 번 답하면 다시 첫 실패부터 셈. 이유 : 사용자 요청, 진행이 막히지 않게. 계산식 판정은 서툰 그림에 AI 보다 약함</strong></td>
+<td>✅</td>
+<td>웹 배포 전</td>
+</tr>
 </tbody>
 </table>
 <p>C-23은 사용자가 정한 규칙이에요: 시범은 공짜라 "전체 1번"이 그대로 남고, 무료 기회를 그 단계에서 안 쓰면 사라져요. 전체 1번이 남아 있으면 무료 기회와 합쳐 그 단계에서 2번 쓸 수 있어요. 받았던 초콜릿 그림은 <code>ArtSource/원본/미사용/HUD_Chocolate.png</code>로 옮겼어요. 도깨비불과 테두리 띠 그림은 Claude가 있는 그림(향 불꽃, 돋보기 테두리)으로 만든 임시 그림이에요 (<code>Tools/docs/art_pipeline/make_candy_jar.py</code>). 대사 상자의 마지막 줄에 <code>줘.</code>처럼 짧은 조각만 남지 않게 끝 어절을 묶어 줄을 바꿔요 (기획 변경 아님). 자세한 규칙은 <a href="마일스톤.html#돋보기-규칙">할 일 목록의 돋보기 규칙</a>에 있어요.</p>
@@ -1001,6 +1010,16 @@
 <li><strong>파일 나눔:</strong> <code>GameManager</code>, <code>MvpSelfTest</code>, <code>MvpSceneBuilder</code>를 <code>partial class</code>로 여러 파일에 나눴어요. 코드는 옮기기만 했어요. Unity에는 여전히 같은 클래스라서 씬과 데이터 파일이 그대로예요.</li>
 <li><strong>미룬 것:</strong> <code>Stage</code>/<code>Ch</code> 이름 정리, <code>Mvp</code> 접두어 빼기, 씬 조립 함수 <code>Build()</code>(1,300줄) 쪼개기는 마감 뒤에 해요. 데이터 파일 · 씬 · 메뉴 · 문서 도구가 함께 바뀌어서 지금은 깨질 위험이 커요. (<a href="백로그.html">백로그</a>)</li>
 <li><strong>커밋 검사:</strong> 커밋 훅(<code>.githooks/pre-commit</code>)을 켜고, 게임 코드가 바뀐 커밋은 그 코드로 돌린 전체 테스트가 PASS여야 커밋되게 했어요(<code>Tools/hooks/check_commit.py</code>). "커밋 전에 전체 테스트"를 사람이 잊어도 지켜지게 하려는 거예요.</li>
+</ul>
+<h3 id="마감-뒤-코드-정리-2026-12-12-기획-변경-아님">마감 뒤 코드 정리 (2026-12-12, 기획 변경 아님)</h3>
+<p>11/20에 미룬 정리를 했어요. 게임 동작은 바뀌지 않아요.</p>
+<ul>
+<li><strong>이름:</strong> 물건 데이터 <code>StageData</code> → <code>ItemData</code> (<code>.meta</code>를 함께 옮겨 GUID가 같아서 데이터 연결은 그대로). 1챕터 데이터 · 그림 폴더 <code>Stage1_Bat</code> ~ <code>Stage5_Friend</code> → <code>Ch1_Bat</code> ~ <code>Ch1_Friend</code> (2~5챕터 <code>Ch2_*</code> ~ <code>Ch5_*</code>와 같은 규칙). 부분 테스트 그룹 <code>stage1~5</code> → <code>item1~5</code>.</li>
+<li><strong><code>Mvp</code> 접두어:</strong> 에디터 도구 <code>MvpSceneBuilder</code> → <code>SceneBuilder</code>, <code>MvpSelfTest</code> → <code>SelfTest</code> 등 12개. 메뉴 <code>MVP 씬 만들기</code> → <code>게임 씬 만들기</code>, flag 파일 <code>Temp/mvp_*.flag</code> → <code>Temp/*.flag</code> (예: <code>Temp/selftest.flag</code>).</li>
+<li><strong>씬 조립 나눔:</strong> 1,300줄 <code>Build()</code>를 화면마다 함수 하나(<code>Setup</code> · <code>Hud</code> · <code>DialogueScreen</code> … <code>Save</code>, 15개)로 나눴어요. 여러 화면이 함께 쓰는 오브젝트는 <code>GameScene</code> 칸(필드)으로 넘겨요. 지역 변수가 어느 화면에서 쓰이는지 C# 분석 도구로 계산해 옮겼어요.</li>
+<li><strong>지운 것:</strong> 고장 난 옛 도구 <code>판정 전수 검사</code>(<code>JudgeCases</code>, 챕터 구조 전의 데이터를 찾다가 멈췄어요. 자동 테스트 <code>judge</code> 그룹이 같은 일을 해요), 지우개 모드 · 옛 색 섞기 안내(물감 잠금, 붓 · 물감 둘레 도깨비불)처럼 부르는 곳이 없는 코드, 옛 이름 방식의 오답 그림 41장(<code>*_Wrong1~3.png</code>, 지금은 <code>*_Wrong_OX.png</code> 방식만 씀).</li>
+<li><strong>문서 도구:</strong> PDF를 Windows Edge가 없으면 Chrome · Chromium으로 만들어요 (클라우드에서도 문서를 다시 만들 수 있게).</li>
+<li><strong>확인:</strong> 클라우드에는 Unity가 없어서 C# 이름 · 문법 검사만 했어요. Unity에서 씬 다시 조립 + 전체 자동 테스트를 돌려야 끝나요.</li>
 </ul>
 <h2 id="아트-구조-정리-2026-11-04">아트 구조 정리 (2026-11-04)</h2>
 <p>기획 내용은 그대로예요. 시연 영상(<code>Recordings/시연용영상.mp4</code>) 뒤에 바꿨어요. <strong>원칙: 우리가 해결할 수 있는 건 직접 하고, 아트팀에는 꼭 필요한 것만 요청해요.</strong></p>

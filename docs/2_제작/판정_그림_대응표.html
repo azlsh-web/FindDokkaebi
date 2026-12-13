@@ -66,8 +66,8 @@
 <tbody>
 <tr>
 <td>물건 설명·판정 기준·그림 파일 목록</td>
-<td><code>Assets/Editor/MvpSceneBuilder.Data.cs</code>의 <code>CreateStageDataFiles</code></td>
-<td>Unity가 켜진 상태에서 <code>Temp/mvp_wrongart.flag</code> 파일 생성</td>
+<td><code>Assets/Editor/SceneBuilder.Data.cs</code>의 <code>CreateItemDataFiles</code></td>
+<td>Unity가 켜진 상태에서 <code>Temp/wrongart.flag</code> 파일 생성</td>
 </tr>
 <tr>
 <td>실제 물건 데이터</td>
@@ -76,7 +76,7 @@
 </tr>
 <tr>
 <td>판정 O/X에 맞는 그림 선택</td>
-<td><code>Assets/Scripts/StageData.cs</code>의 <code>SpriteFor</code></td>
+<td><code>Assets/Scripts/ItemData.cs</code>의 <code>SpriteFor</code></td>
 <td>F1부터 X를 1로 읽은 값 − 1번 오답 칸 선택</td>
 </tr>
 <tr>
@@ -102,53 +102,8 @@
 </tbody>
 </table>
 <p>오답 배열 순서: 기준 1개는 X, 2개는 OX / XO / XX, 3개는 OOX / OXO / OXX / XOO / XOX / XXO / XXX예요. 전부 O이면 원본이에요.</p>
-<h2 id="1챕터-방망이-stage1_bat">1챕터 · 방망이 (Stage1_Bat)</h2>
-<p>데이터: <code>Assets/Data/Stage1_Bat.asset</code></p>
-<table>
-<thead>
-<tr>
-<th>항목</th>
-<th>이름</th>
-<th>충족 기준</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>F1</td>
-<td>굵은 머리 + 돌기</td>
-<td>굵은 머리가 표현되어 있고, 머리 바깥 윤곽에 튀어나온 돌기가 두 개 이상 구분되어야 합니다. 뾰족한 돌기, 둥근 혹, 구름 모양을 인정합니다. 매끈한 원이나 타원 머리, 머리 안쪽의 무늬, 손잡이의 리본은 돌기로 인정하지 않습니다. 손잡이의 유무와 길이는 판정하지 않습니다.</td>
-</tr>
-</tbody>
-</table>
-<table>
-<thead>
-<tr>
-<th>조합</th>
-<th>충족</th>
-<th>미충족</th>
-<th>가져올 그림</th>
-<th>파일</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>O</td>
-<td>F1</td>
-<td>없음</td>
-<td><img src="../_assets/judge-variants/Stage1_Bat/Bat_Original.png" width="90" loading="lazy" alt="방망이 O"></td>
-<td><a href="../_assets/judge-variants/Stage1_Bat/Bat_Original.png">Bat_Original.png</a></td>
-</tr>
-<tr>
-<td>X</td>
-<td>없음</td>
-<td>F1</td>
-<td><img src="../_assets/judge-variants/Stage1_Bat/Bat_Wrong_X.png" width="90" loading="lazy" alt="방망이 X"></td>
-<td><a href="../_assets/judge-variants/Stage1_Bat/Bat_Wrong_X.png">Bat_Wrong_X.png</a></td>
-</tr>
-</tbody>
-</table>
-<h2 id="1챕터-가방-stage2_bag">1챕터 · 가방 (Stage2_Bag)</h2>
-<p>데이터: <code>Assets/Data/Stage2_Bag.asset</code></p>
+<h2 id="1챕터-가방-ch1_bag">1챕터 · 가방 (Ch1_Bag)</h2>
+<p>데이터: <code>Assets/Data/Ch1_Bag.asset</code></p>
 <table>
 <thead>
 <tr>
@@ -180,20 +135,20 @@
 <td>O</td>
 <td>F1</td>
 <td>없음</td>
-<td><img src="../_assets/judge-variants/Stage2_Bag/Bag_Original.png" width="90" loading="lazy" alt="가방 O"></td>
-<td><a href="../_assets/judge-variants/Stage2_Bag/Bag_Original.png">Bag_Original.png</a></td>
+<td><img src="../_assets/judge-variants/Ch1_Bag/Bag_Original.png" width="90" loading="lazy" alt="가방 O"></td>
+<td><a href="../_assets/judge-variants/Ch1_Bag/Bag_Original.png">Bag_Original.png</a></td>
 </tr>
 <tr>
 <td>X</td>
 <td>없음</td>
 <td>F1</td>
-<td><img src="../_assets/judge-variants/Stage2_Bag/Bag_Wrong_XX.png" width="90" loading="lazy" alt="가방 X"></td>
-<td><a href="../_assets/judge-variants/Stage2_Bag/Bag_Wrong_XX.png">Bag_Wrong_XX.png</a></td>
+<td><img src="../_assets/judge-variants/Ch1_Bag/Bag_Wrong_XX.png" width="90" loading="lazy" alt="가방 X"></td>
+<td><a href="../_assets/judge-variants/Ch1_Bag/Bag_Wrong_XX.png">Bag_Wrong_XX.png</a></td>
 </tr>
 </tbody>
 </table>
-<h2 id="1챕터-돗자리-stage3_mat">1챕터 · 돗자리 (Stage3_Mat)</h2>
-<p>데이터: <code>Assets/Data/Stage3_Mat.asset</code></p>
+<h2 id="1챕터-방망이-ch1_bat">1챕터 · 방망이 (Ch1_Bat)</h2>
+<p>데이터: <code>Assets/Data/Ch1_Bat.asset</code></p>
 <table>
 <thead>
 <tr>
@@ -205,8 +160,8 @@
 <tbody>
 <tr>
 <td>F1</td>
-<td>사각형 외곽</td>
-<td>네 변을 가진 사각형에 가까운 외곽이 식별되어야 합니다. 비스듬하거나 선이 삐뚤고 비율이 달라도 인정합니다. 원형이나 삼각형처럼 명확히 다른 외곽이면 인정하지 않습니다.</td>
+<td>굵은 머리 + 돌기</td>
+<td>굵은 머리가 표현되어 있고, 머리 바깥 윤곽에 튀어나온 돌기가 두 개 이상 구분되어야 합니다. 뾰족한 돌기, 둥근 혹, 구름 모양을 인정합니다. 매끈한 원이나 타원 머리, 머리 안쪽의 무늬, 손잡이의 리본은 돌기로 인정하지 않습니다. 손잡이의 유무와 길이는 판정하지 않습니다.</td>
 </tr>
 </tbody>
 </table>
@@ -225,65 +180,20 @@
 <td>O</td>
 <td>F1</td>
 <td>없음</td>
-<td><img src="../_assets/judge-variants/Stage3_Mat/Mat_Original.png" width="90" loading="lazy" alt="돗자리 O"></td>
-<td><a href="../_assets/judge-variants/Stage3_Mat/Mat_Original.png">Mat_Original.png</a></td>
+<td><img src="../_assets/judge-variants/Ch1_Bat/Bat_Original.png" width="90" loading="lazy" alt="방망이 O"></td>
+<td><a href="../_assets/judge-variants/Ch1_Bat/Bat_Original.png">Bat_Original.png</a></td>
 </tr>
 <tr>
 <td>X</td>
 <td>없음</td>
 <td>F1</td>
-<td><img src="../_assets/judge-variants/Stage3_Mat/Mat_Wrong_XXX.png" width="90" loading="lazy" alt="돗자리 X"></td>
-<td><a href="../_assets/judge-variants/Stage3_Mat/Mat_Wrong_XXX.png">Mat_Wrong_XXX.png</a></td>
+<td><img src="../_assets/judge-variants/Ch1_Bat/Bat_Wrong_X.png" width="90" loading="lazy" alt="방망이 X"></td>
+<td><a href="../_assets/judge-variants/Ch1_Bat/Bat_Wrong_X.png">Bat_Wrong_X.png</a></td>
 </tr>
 </tbody>
 </table>
-<h2 id="1챕터-김밥-stage4_gimbap">1챕터 · 김밥 (Stage4_Gimbap)</h2>
-<p>데이터: <code>Assets/Data/Stage4_Gimbap.asset</code></p>
-<table>
-<thead>
-<tr>
-<th>항목</th>
-<th>이름</th>
-<th>충족 기준</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>F1</td>
-<td>둥근 테두리</td>
-<td>둥근 바깥 테두리가 둘러져 있어야 합니다. 살짝 찌그러지거나 선이 조금 끊겨도 전체적으로 둥근 외곽이 식별되면 인정합니다. 사각형 외곽이나 크게 열린 곡선은 인정하지 않습니다. 선의 색과 굵기, 안쪽 재료의 유무와 배치는 판정하지 않습니다.</td>
-</tr>
-</tbody>
-</table>
-<table>
-<thead>
-<tr>
-<th>조합</th>
-<th>충족</th>
-<th>미충족</th>
-<th>가져올 그림</th>
-<th>파일</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>O</td>
-<td>F1</td>
-<td>없음</td>
-<td><img src="../_assets/judge-variants/Stage4_Gimbap/Gimbap_Original.png" width="90" loading="lazy" alt="김밥 O"></td>
-<td><a href="../_assets/judge-variants/Stage4_Gimbap/Gimbap_Original.png">Gimbap_Original.png</a></td>
-</tr>
-<tr>
-<td>X</td>
-<td>없음</td>
-<td>F1</td>
-<td><img src="../_assets/judge-variants/Stage4_Gimbap/Gimbap_Wrong_XXXX.png" width="90" loading="lazy" alt="김밥 X"></td>
-<td><a href="../_assets/judge-variants/Stage4_Gimbap/Gimbap_Wrong_XXXX.png">Gimbap_Wrong_XXXX.png</a></td>
-</tr>
-</tbody>
-</table>
-<h2 id="1챕터-친구-stage5_friend">1챕터 · 친구 (Stage5_Friend)</h2>
-<p>데이터: <code>Assets/Data/Stage5_Friend.asset</code></p>
+<h2 id="1챕터-친구-ch1_friend">1챕터 · 친구 (Ch1_Friend)</h2>
+<p>데이터: <code>Assets/Data/Ch1_Friend.asset</code></p>
 <table>
 <thead>
 <tr>
@@ -315,15 +225,105 @@
 <td>O</td>
 <td>F1</td>
 <td>없음</td>
-<td><img src="../_assets/judge-variants/Stage5_Friend/Friend_Original.png" width="90" loading="lazy" alt="친구 O"></td>
-<td><a href="../_assets/judge-variants/Stage5_Friend/Friend_Original.png">Friend_Original.png</a></td>
+<td><img src="../_assets/judge-variants/Ch1_Friend/Friend_Original.png" width="90" loading="lazy" alt="친구 O"></td>
+<td><a href="../_assets/judge-variants/Ch1_Friend/Friend_Original.png">Friend_Original.png</a></td>
 </tr>
 <tr>
 <td>X</td>
 <td>없음</td>
 <td>F1</td>
-<td><img src="../_assets/judge-variants/Stage5_Friend/Friend_Wrong_XXXXX.png" width="90" loading="lazy" alt="친구 X"></td>
-<td><a href="../_assets/judge-variants/Stage5_Friend/Friend_Wrong_XXXXX.png">Friend_Wrong_XXXXX.png</a></td>
+<td><img src="../_assets/judge-variants/Ch1_Friend/Friend_Wrong_XXXXX.png" width="90" loading="lazy" alt="친구 X"></td>
+<td><a href="../_assets/judge-variants/Ch1_Friend/Friend_Wrong_XXXXX.png">Friend_Wrong_XXXXX.png</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="1챕터-김밥-ch1_gimbap">1챕터 · 김밥 (Ch1_Gimbap)</h2>
+<p>데이터: <code>Assets/Data/Ch1_Gimbap.asset</code></p>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>이름</th>
+<th>충족 기준</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1</td>
+<td>둥근 테두리</td>
+<td>둥근 바깥 테두리가 둘러져 있어야 합니다. 살짝 찌그러지거나 선이 조금 끊겨도 전체적으로 둥근 외곽이 식별되면 인정합니다. 사각형 외곽이나 크게 열린 곡선은 인정하지 않습니다. 선의 색과 굵기, 안쪽 재료의 유무와 배치는 판정하지 않습니다.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>조합</th>
+<th>충족</th>
+<th>미충족</th>
+<th>가져올 그림</th>
+<th>파일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>O</td>
+<td>F1</td>
+<td>없음</td>
+<td><img src="../_assets/judge-variants/Ch1_Gimbap/Gimbap_Original.png" width="90" loading="lazy" alt="김밥 O"></td>
+<td><a href="../_assets/judge-variants/Ch1_Gimbap/Gimbap_Original.png">Gimbap_Original.png</a></td>
+</tr>
+<tr>
+<td>X</td>
+<td>없음</td>
+<td>F1</td>
+<td><img src="../_assets/judge-variants/Ch1_Gimbap/Gimbap_Wrong_XXXX.png" width="90" loading="lazy" alt="김밥 X"></td>
+<td><a href="../_assets/judge-variants/Ch1_Gimbap/Gimbap_Wrong_XXXX.png">Gimbap_Wrong_XXXX.png</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="1챕터-돗자리-ch1_mat">1챕터 · 돗자리 (Ch1_Mat)</h2>
+<p>데이터: <code>Assets/Data/Ch1_Mat.asset</code></p>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>이름</th>
+<th>충족 기준</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1</td>
+<td>사각형 외곽</td>
+<td>네 변을 가진 사각형에 가까운 외곽이 식별되어야 합니다. 비스듬하거나 선이 삐뚤고 비율이 달라도 인정합니다. 원형이나 삼각형처럼 명확히 다른 외곽이면 인정하지 않습니다.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>조합</th>
+<th>충족</th>
+<th>미충족</th>
+<th>가져올 그림</th>
+<th>파일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>O</td>
+<td>F1</td>
+<td>없음</td>
+<td><img src="../_assets/judge-variants/Ch1_Mat/Mat_Original.png" width="90" loading="lazy" alt="돗자리 O"></td>
+<td><a href="../_assets/judge-variants/Ch1_Mat/Mat_Original.png">Mat_Original.png</a></td>
+</tr>
+<tr>
+<td>X</td>
+<td>없음</td>
+<td>F1</td>
+<td><img src="../_assets/judge-variants/Ch1_Mat/Mat_Wrong_XXX.png" width="90" loading="lazy" alt="돗자리 X"></td>
+<td><a href="../_assets/judge-variants/Ch1_Mat/Mat_Wrong_XXX.png">Mat_Wrong_XXX.png</a></td>
 </tr>
 </tbody>
 </table>
