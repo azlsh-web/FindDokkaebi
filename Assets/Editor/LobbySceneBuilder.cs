@@ -12,7 +12,7 @@ using UnityEngine.UI;
 // LobbySceneBuilder : 로비 씬(Assets/Scenes/Lobby.unity) 자동 조립 도구 (에디터 전용)
 // ─────────────────────────────────────────────────────────────
 // 메뉴 [Tools → 찾아라도깨비 → 로비 씬 만들기] 를 누르거나,
-// Temp/mvp_lobby.flag 파일이 생기면 (아래 LobbyAutoBuild) 조립해요.
+// Temp/lobby.flag 파일이 생기면 (아래 LobbyAutoBuild) 조립해요.
 // 시작 화면 + 챕터 선택 + 사진 팝업 + 소리 설정 창이 한 씬에 들어 있고, 로직은 LobbyManager 에 있어요.
 // 끝나면 Build Settings 에 [Lobby, Game] 순서로 등록해요.
 // 좌표는 모두 1080 x 1899 화면 기준, 왼쪽 위에서 (x, y, 폭, 높이) 예요.
@@ -199,6 +199,12 @@ public static class LobbySceneBuilder
         gearImg.preserveAspect = true;
         G(gearImg.rectTransform, 902, 45, 110, 112);
         var gearButton = gearImg.gameObject.AddComponent<Button>();
+        // 챕터 선택 왼쪽 위 ← (C-78) : 아트팀 그림 UI_Back_Button. 톱니와 좌우 대칭 자리, 시작 화면에서는 LobbyManager 가 숨겨요
+        var backImg = NewImage("BackButton", topRt, Color.white);
+        backImg.sprite = Sp("LevelSelect/UI_Back_Button.png");
+        backImg.preserveAspect = true;
+        G(backImg.rectTransform, 1080 - 902 - 110, 45, 110, 112);
+        var backButton = backImg.gameObject.AddComponent<Button>();
 
         // ── 큰 사진 창 : 어둡게 덮고, 창을 누르면 게임 시작 · 바깥을 누르면 닫기 ──
         var popup = NewEmpty("Popup", root);
@@ -241,7 +247,7 @@ public static class LobbySceneBuilder
         var devToggle = devBack.gameObject.AddComponent<DevModeToggle>();
         UnityEventTools.AddPersistentListener(devButton.onClick, devToggle.Toggle);
         UnityEventTools.AddPersistentListener(devButton.onClick, mgr.RefreshSettings);    // 밑의 "열린 챕터" 줄을 보이기 ↔ 숨기기 (C-71 · C-76)
-        UnityEventTools.AddPersistentListener(devButton.onClick, mgr.RefreshChapters);    // 개발자 모드를 끄면 깬 기록대로, 켜면 슬라이드바 값대로
+        UnityEventTools.AddPersistentListener(devButton.onClick, mgr.RefreshChapters);    // 저장된 진행 기록대로 챕터를 다시 보여 줘요
         var devSo = new SerializedObject(devToggle);
         Set(devSo, "stateText", devState);
         Set(devSo, "back", devBack);
@@ -249,7 +255,7 @@ public static class LobbySceneBuilder
         Set(devSo, "offSprite", pillCream);
         devSo.ApplyModifiedPropertiesWithoutUndo();
         // 열린 챕터 (C-76, 테스트용, C-70 · C-71 의 "챕터 모두 열기" 버튼 대신) : 1 ~ 5 칸으로 딱딱 끊기는 슬라이드바, 손잡이 안에 숫자.
-        //   개발자 모드가 켜졌을 때만 이 줄이 보이고(LobbyManager.RefreshSettings), 켜져 있는 동안만 그 수까지 열린 것처럼 보여요
+        //   개발자 모드가 켜졌을 때만 이 줄이 보이고(LobbyManager.RefreshSettings), 값을 바꾸면 진행 기록에 저장돼요
         var devSlider = VolumeRow("DevChaptersSlider", "열린 챕터", settingsContent, 1190);
         var devLabel = settingsContent.Find("DevChaptersSliderLabel").GetComponent<TMP_Text>();
         devLabel.fontSize = 52;
@@ -272,6 +278,7 @@ public static class LobbySceneBuilder
         UnityEventTools.AddPersistentListener(popupCardButton.onClick, mgr.PopupPlay);
         UnityEventTools.AddPersistentListener(popupDimButton.onClick, mgr.ClosePopup);
         UnityEventTools.AddPersistentListener(gearButton.onClick, mgr.ToggleSettings);
+        UnityEventTools.AddPersistentListener(backButton.onClick, mgr.BackToStart);
         UnityEventTools.AddPersistentListener(closeButton.onClick, mgr.CloseSettings);
         UnityEventTools.AddPersistentListener(settingsDimButton.onClick, mgr.CloseSettings);
         UnityEventTools.AddPersistentListener(bgmSlider.onValueChanged, mgr.SetBgmVolume);
@@ -284,6 +291,7 @@ public static class LobbySceneBuilder
         Set(so, "popup", popup.gameObject);
         Set(so, "settingsPanel", settings.gameObject);
         Set(so, "startButton", startImg.rectTransform);
+        Set(so, "backButton", backImg.gameObject);
         SetArray(so, "cardAnims", cardAnims);
         SetArray(so, "chapterPhotos", photos);
         SetArray(so, "chapterButtons", buttonImages);
@@ -355,12 +363,12 @@ public static class LobbySceneBuilder
 
     // 챕터 선택 그림 (C-70) : 배경은 흐려지지 않게 4096 까지(원본 2248 x 3952 그대로, 다른 배경과 같은 압축).
     //   배경 원본은 대부분 알파 245(살짝 투명)라 뒤의 시작 화면이 비쳐 보여서, 알파를 버리고 불투명으로 가져와요 (투명한 곳은 잘라 낸 왼쪽 검은 줄뿐).
-    // 숫자 버튼은 원본 크기 그대로 압축 없이(또렷하게), 잠금 표시는 작게 띄우니 256, 시작 버튼 판은 폭 640 으로 띄우니 1024 로 줄여요. 바뀐 것만 다시 가져와요
+    // 숫자 버튼은 원본 크기 그대로 압축 없이(또렷하게), 잠금 표시 · ← 버튼은 작게 띄우니 256, 시작 버튼 판은 폭 640 으로 띄우니 1024 로 줄여요. 바뀐 것만 다시 가져와요
     static void EnsureLevelSelectSprites()
     {
         string[] files =
         {
-            "BG_Level_Select.png", "UI_Lock_Badge.png", "UI_Start_Button.png",
+            "BG_Level_Select.png", "UI_Lock_Badge.png", "UI_Start_Button.png", "UI_Back_Button.png",
             "Level_Button_1.png", "Level_Button_2.png", "Level_Button_3.png", "Level_Button_4.png", "Level_Button_5.png",
         };
         foreach (string f in files)
@@ -368,7 +376,7 @@ public static class LobbySceneBuilder
             var importer = AssetImporter.GetAtPath(SpriteFolder + "/LevelSelect/" + f) as TextureImporter;
             if (importer == null) continue;
             bool bg = f.StartsWith("BG_");
-            int max = bg ? 4096 : f.StartsWith("UI_Lock") ? 256 : f.StartsWith("UI_Start") ? 1024 : 512;
+            int max = bg ? 4096 : f.StartsWith("UI_Lock") || f.StartsWith("UI_Back") ? 256 : f.StartsWith("UI_Start") ? 1024 : 512;
             var compression = bg ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
             var alpha = bg ? TextureImporterAlphaSource.None : TextureImporterAlphaSource.FromInput;
             if (importer.textureType == TextureImporterType.Sprite && importer.spriteImportMode == SpriteImportMode.Single
@@ -403,7 +411,7 @@ public static class LobbySceneBuilder
     static Sprite Sp(string relative) => AssetDatabase.LoadAssetAtPath<Sprite>($"{SpriteFolder}/{relative}");
     static Sprite Ui(string name) => Sp("UI/" + name + ".png");
 
-    // ───────────── UI 도우미 (MvpSceneBuilder 에서 필요한 것만 옮겨 왔어요) ─────────────
+    // ───────────── UI 도우미 (SceneBuilder 에서 필요한 것만 옮겨 왔어요) ─────────────
 
     static Transform NewEmpty(string name, Transform parent)
     {
@@ -614,11 +622,11 @@ public static class LobbySceneBuilder
     }
 }
 
-// Temp/mvp_lobby.flag 파일이 생기면 로비 씬을 조립해요 (MvpAutoBuild 와 같은 방식)
+// Temp/lobby.flag 파일이 생기면 로비 씬을 조립해요 (AutoBuild 와 같은 방식)
 [InitializeOnLoad]
 static class LobbyAutoBuild
 {
-    const string Flag = "Temp/mvp_lobby.flag";
+    const string Flag = "Temp/lobby.flag";
     static double nextCheck;
     static bool refreshed;
 

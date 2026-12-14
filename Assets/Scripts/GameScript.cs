@@ -172,7 +172,7 @@ public static class GameScript
     {
         new[] { new Line(Face.Dokkaebi, "짚신을 내놔! 한 걸음에 널 따라잡아 주지!"),
                 new Line(Face.Friend, "(속닥) 네가 말해 줬잖아. 부적을 싫어한다고!"),
-                new Line(Face.BoyNormal, "(맞아! 갈색 네모 테두리에 간단한 무늬였지…)") },
+                new Line(Face.BoyNormal, "(맞아! 갈색 네모 테두리에 빨간 글씨였지…)") },
         new[] { new Line(Face.Dokkaebi, "도깨비 부채를 내놔! 숲길을 꽁꽁 막아 주지!"),
                 new Line(Face.Friend, "(속닥) 닭피 얘기에 떨었다며? 같이 떠올려 보자."),
                 new Line(Face.BoyNormal, "(그래, 닭피 그릇! 이번엔 내가 친구를 지킬 거야!)") },
@@ -424,6 +424,9 @@ public static class GameScript
     // 4챕터 건네기 : 사탕 없이 쪽지만
     public const string GiveBoyNoCandy = "여기 쪽지! 사탕은 없지만, 찾은 간식은 다 줄게!";
 
+    // 1챕터 첫 떠올리기 : 카드 위에 떠 있는 규칙 한 줄. 카드를 눌러야 3초가 시작되고, 3초 동안에도 떠 있어요 (C-79)
+    public const string RecallRule = "3초만 보여 줄게! 잘 외워 둬!";
+
     // 챕터 안내 : 1챕터 펜, 3챕터 색
     public const string PenDraw = "손가락으로 쪽지에 쓱쓱 그려 봐!";
     public const string PenUndo = "앗, 잘못 그렸어? 이걸 누르면 되돌릴 수 있어!";
@@ -483,7 +486,7 @@ public static class GameScript
         foreach (string[][] table in new[] { DokkaebiSuccess, DokkaebiPartial, DokkaebiAllWrong })
             foreach (string[] stage in table) foreach (string l in stage) yield return l;
         foreach (string l in new[] { BoyBatSuccess, BoyBatWrong, BoySuccess, BoyWrong, BoyFriendSuccess, BoyFriendWrong,
-                                     MagnifierShow, MagnifierHow, MagnifierRule, MagnifierGift, BoyOutOfSnacks, JudgeError, EndingBye })
+                                     MagnifierShow, MagnifierHow, MagnifierRule, MagnifierGift, BoyOutOfSnacks, JudgeError, EndingBye, RecallRule })
             yield return l;
         foreach (Line[] c in RoomOpening) foreach (Line l in c) yield return l.text;
         foreach (Line[][] c in RoomItemIntro) foreach (Line[] item in c) foreach (Line l in item) yield return l.text;

@@ -76,10 +76,10 @@ public partial class GameManager
         scareRoutine = null;
     }
 
-    /// <summary>[화면 터치] 도깨비 대사 → 주인공 대사 → 다시 · 포기 또는 채점표</summary>
+    /// <summary>[화면 터치] 도깨비 대사 → 주인공 대사 → 채점표 (틀렸고 사탕이 남았으면 채점표 아래에 다시 · 포기)</summary>
     public void ResultTap()
     {
-        if (state != State.Result || resultPhase == ResultPhase.Choose) return;
+        if (state != State.Result) return;
         if (resultBox.FinishTyping()) return;
         Sfx.Play(Sfx.Tap);
 
@@ -128,10 +128,8 @@ public partial class GameManager
         }
         else if (outcome != 0 && candies > 0)
         {
-            // 대사 상자 자리에 다시 · 포기 버튼이 나란히 나와요
-            resultPhase = ResultPhase.Choose;
-            resultBox.gameObject.SetActive(false);
-            choiceRow.SetActive(true);
+            // 채점표를 먼저 보여 주고 그 아래에서 다시 · 포기를 골라요 : 어느 기준을 놓쳤는지 보고 다시 그려요 (C-80)
+            ShowScore(true);
         }
         else
         {
@@ -143,14 +141,28 @@ public partial class GameManager
     public void Retry()
     {
         Sfx.Play(Sfx.Tap);
+        scoreChoosing = false;
         savedDrawTime = drawSeconds;
         StartDraw(true);
     }
 
-    /// <summary>[버튼 · 터치] 채점표 : 내 그림, 원본, 번호마다 동그라미 또는 빗금</summary>
-    public void ShowCompare()
+    /// <summary>[버튼] 포기 : 채점표는 이미 봤으니 바로 다음 물건으로 (C-80)</summary>
+    public void GiveUp()
+    {
+        if (state != State.Compare || !scoreChoosing) return;
+        scoreChoosing = false;
+        LeaveItem();
+        NextStage();
+    }
+
+    /// <summary>채점표 (이 물건을 마치며) : 맞혔거나 사탕이 없을 때. 화면을 누르면 다음 물건</summary>
+    public void ShowCompare() => ShowScore(false);
+
+    /// <summary>채점표 : 내 그림, 원본, 번호마다 동그라미 또는 빗금. choose = true 면 종이 아래쪽에 다시 · 포기 (C-80)</summary>
+    void ShowScore(bool choose)
     {
         state = State.Compare;
+        scoreChoosing = choose;
         compareMyDrawing.texture = board.Texture;
         compareOriginal.sprite = Stage.originalSprite;
 
@@ -165,18 +177,28 @@ public partial class GameManager
             scoreSlashes[i].SetActive(!ok);
         }
 
-        freePeek = false;           // 무료 기회는 그 물건에서만
+        choiceRow.SetActive(choose);
+        compareArrow.SetActive(!choose);
+        compareTap.SetActive(!choose);      // 고르는 동안 종이를 눌러도 넘어가지 않아요
         StopGift();
+        if (!choose) LeaveItem();
         UpdateSnacks();
-        if (BatItem) batLost = !cleared[0];
         jamOverlay.SetActive(false);
         Sfx.Play(Sfx.Mark);
         ShowPanel(comparePanel);
     }
 
+    // 이 물건을 마쳐요 : 무료 기회는 그 물건에서만, 1챕터 첫 물건은 방망이를 찾았는지 정해져요
+    void LeaveItem()
+    {
+        freePeek = false;
+        if (BatItem) batLost = !cleared[0];
+    }
+
     /// <summary>[화면 터치] 채점표 다음으로</summary>
     public void NextStage()
     {
+        if (scoreChoosing) return;          // 다시 · 포기를 골라야 해요
         Sfx.Play(Sfx.Tap);
         jarCandies += Mathf.Max(0, candies);            // 이 물건에서 남은 사탕은 끝 장면 사탕 통으로
         if (stageIndex + 1 < stages.Length) StartStage(stageIndex + 1);

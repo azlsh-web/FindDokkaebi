@@ -12,13 +12,13 @@ public class DevJudgePanel : MonoBehaviour
     [SerializeField] Sprite offSprite;      // X : 빠뜨렸다
     [SerializeField] RectTransform confirm; // 결과 보기 버튼 : 줄 수에 맞춰 위로 당겨요
 
-    const float RowTop = 150f, RowStep = 125f;     // 씬 조립(MvpSceneBuilder)의 줄 위치와 같아요
+    const float RowTop = 150f, RowStep = 125f;     // 씬 조립(SceneBuilder)의 줄 위치와 같아요
 
-    StageData stage;
+    ItemData stage;
     bool[] present;
     Action<OpenAIJudge.Verdict> done;
 
-    public void Show(StageData s, Action<OpenAIJudge.Verdict> onDone)
+    public void Show(ItemData s, Action<OpenAIJudge.Verdict> onDone)
     {
         stage = s;
         done = onDone;

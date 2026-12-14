@@ -1,5 +1,5 @@
 # 게임 플로우 사진 찾기. 문서 스크립트들이 같이 써요.
-#   사진은 Unity 메뉴 "게임 플로우 사진 찍기"(MvpFlowShots)가 Temp/FlowShots 에 찍고,
+#   사진은 Unity 메뉴 "게임 플로우 사진 찍기"(FlowShots)가 Temp/FlowShots 에 찍고,
 #   make_flow_doc.py 가 줄여서 문서 폴더(paths.PHOTOS)로 옮겨요.
 import base64
 import csv

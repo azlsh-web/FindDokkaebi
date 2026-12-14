@@ -1,4 +1,4 @@
-"""현재 StageData의 모든 O/X 조합과 제작할 그림을 목록으로 저장해요.
+"""현재 ItemData의 모든 O/X 조합과 제작할 그림을 목록으로 저장해요.
 
 실행: py Tools/art_temp/build_judge_variant_manifest.py
 원본과 게임 데이터는 변경하지 않아요. 그림 생성이나 AI 판정 요청도 하지 않아요.
@@ -18,11 +18,11 @@ OUT = ROOT / "ArtSource" / "JudgeVariants" / "manifest.json"
 # 5챕터 요청 물건은 고르면 바로 빼앗겨요. 현재 흐름에서 그림 판정을 받지 않아요.
 REQUEST_ONLY = {"Ch5_Jipsin", "Ch5_Buchae", "Ch5_Gamtu"}
 LEGACY_ALL_WRONG = {
-    "Stage1_Bat": "Stage1_Bat/Bat_Wrong_X.png",
-    "Stage2_Bag": "Stage2_Bag/Bag_Wrong_XX.png",
-    "Stage3_Mat": "Stage3_Mat/Mat_Wrong_XXX.png",
-    "Stage4_Gimbap": "Stage4_Gimbap/Gimbap_Wrong_XXXX.png",
-    "Stage5_Friend": "Stage5_Friend/Friend_Wrong_XXXXX.png",
+    "Ch1_Bat": "Ch1_Bat/Bat_Wrong_X.png",
+    "Ch1_Bag": "Ch1_Bag/Bag_Wrong_XX.png",
+    "Ch1_Mat": "Ch1_Mat/Mat_Wrong_XXX.png",
+    "Ch1_Gimbap": "Ch1_Gimbap/Gimbap_Wrong_XXXX.png",
+    "Ch1_Friend": "Ch1_Friend/Friend_Wrong_XXXXX.png",
 }
 
 
@@ -53,7 +53,7 @@ def build():
         if "features" not in data:
             continue
         original = sprites[data["originalSprite"]["guid"]]
-        chapter = 1 if asset.stem.startswith("Stage") else int(asset.stem[2])
+        chapter = int(asset.stem[2])   # Ch1_Bat → 1
         features = [{"id": f["id"], "name": f["name"], "criteria": f["criteria"]}
                     for f in data["features"]]
         variants = []
@@ -91,7 +91,7 @@ def build():
 
     document = {
         "basis": "C-57: user-approved result-color judging, grouped color criterion, chapter 5 three-primary mixtures.",
-        "mask_order": "StageData.features order (F1, F2, ...); O=present, X=absent",
+        "mask_order": "ItemData.features order (F1, F2, ...); O=present, X=absent",
         "generation": "Built-in image_gen, original referenced as edit target, one call per variant.",
         "items": items,
     }

@@ -13,8 +13,6 @@ using UnityEngine.UI;
 //   - 굵기 점 세 개 중 고른 점은 지금 색으로 칠하고 고리를 둘러요.
 public class ToolBar : MonoBehaviour
 {
-    public const ColorMode GameplayColorMode = ColorMode.MixFree;
-
     [Header("연결")]
     [SerializeField] DrawingBoard board;
     [SerializeField] ColorMixer mixer;
@@ -76,12 +74,6 @@ public class ToolBar : MonoBehaviour
         SelectSize(1);
     }
 
-    /// <summary>색 섞기 시범이 끝나면 붓을 다시 검정으로 (플레이어가 처음부터 섞어요)</summary>
-    public void ResetPaints()
-    {
-        mixer.Setup(mode == ColorMode.MixTwo || mode == ColorMode.MixFree, mode == ColorMode.MixTwo ? 2 : 3);
-    }
-
     void Update()
     {
         undoButton.interactable = board.CanUndo;
@@ -116,9 +108,6 @@ public class ToolBar : MonoBehaviour
         palette.SetActive(false);
     }
 
-    /// <summary>예전 이름 (색 섞기 시범 · 자동 테스트) : 팔레트 열기</summary>
-    public void OpenMixer() => OpenPanel();
-
     /// <summary>[버튼] 검정</summary>
     public void BlackTap() => mixer.SetPure(0);
 
@@ -144,9 +133,6 @@ public class ToolBar : MonoBehaviour
 
     /// <summary>[버튼 ↷] 다시 하기</summary>
     public void Redo() => board.Redo();
-
-    /// <summary>모두 지우기 (자동 테스트용. 화면에는 버튼이 없어요)</summary>
-    public void ClearAll() => board.Clear();
 
     // ───────────── 내부 ─────────────
 

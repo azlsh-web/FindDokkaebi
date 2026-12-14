@@ -1,8 +1,8 @@
 # 아트 트리 데이터 : 게임 그림이 어느 화면 · 오브젝트에 들어가고 어디서 왔는지 (3번 · 4번 문서가 같이 써요)
 G9, G10, G11 = "기획서 그림 9", "기획서 그림 10", "기획서 그림 11과 BG_Start의 차이로 오림"
 TEAM, CODEX, CODE, TEMP = "아트팀", "Codex", "코드로 그림", "개발 임시 그림"
-# 부적 (C-73) : 사용자가 Gemini 앱으로 그린 네모 · 동그라미 2장을 Claude 스크립트로 8장(색 맞춤 · 무늬 지움 · 파란 테두리)
-BUJEOK = "임시 그림 : 사용자 Gemini 앱 그림 2장 + Claude 스크립트(Tools/art_temp/make_bujeok_variants.py) (C-73, 11/30)"
+# 부적 (C-73 → C-82) : Antigravity CLI(agy) 그림 도구로 그린 빨간 글씨 네모 · 동그라미 2장을 Claude 스크립트로 8장(색 맞춤 · 무늬 지움 · 파란 테두리)
+BUJEOK = "임시 그림 : Antigravity CLI(agy) 그림 2장 + Claude 스크립트(Tools/art_temp/make_bujeok_variants.py) (C-82, 12/13 빨간 글씨, C-73 바탕)"
 LV = TEAM + " 챕터 선택 화면 그림 (11/30 수령 C-69, 화면 연결 C-70)"
 LU = TEAM + " 챕터 선택 화면 그림 (11/30 수령 C-69). C-70 에서는 쓰지 않기로 함"
 
@@ -45,17 +45,17 @@ TREE = [
         ("Chapter_4/Button", "LevelSelect/Level_Button_4", LV),
         ("Chapter_5/Button (5챕터, 등불 쪽 맨 위)", "LevelSelect/Level_Button_5", LV),
         ("Chapter_1~5/Button/Lock (못 연 챕터만, 버튼은 회색 재질 UI_Grayscale)", "LevelSelect/UI_Lock_Badge", LV),
-        ("(지금은 안 씀) 뒤로 버튼", "LevelSelect/UI_Back_Button", LU),
+        ("BackButton (챕터 선택 왼쪽 위 ←, 누르면 시작 화면)", "LevelSelect/UI_Back_Button", TEAM + " 챕터 선택 화면 그림 (11/30 수령 C-69, 연결 C-78 12/8)"),
         ("(지금은 안 씀) 불꽃 제목 판", "LevelSelect/UI_Flame_Title_Panel", LU),
-        ("(지금은 안 씀) 시작 버튼", "LevelSelect/UI_Start_Button", LU),
+        ("(시작 화면에서 씀) 게임 시작하기 버튼", "LevelSelect/UI_Start_Button", TEAM + " 챕터 선택 화면 그림 (11/30 수령 C-69, 시작 화면 연결 C-72)"),
         ("(지금은 안 씀) 예전 자물쇠", "UI/Chapter_Lock", TEMP + ". 11/18 못 연 챕터를 흑백 사진으로 바꾸며 뺐어요"),
     ]),
     ("1-3. 챕터 큰 사진 창 (로비 씬, 숫자 버튼을 누르면)", "Lobby/Popup/PopupCard/Photo", [
         ("1챕터 소풍 사진", "UI/Chapter_Picnic", TEAM),
-        ("2챕터 비 오는 날 방 정리 사진", "Chapter2/Chapter_Rain", CODEX + " 임시 그림 (11/18)"),
-        ("3챕터 동생 생일 파티 사진", "Chapter3/Chapter_Birthday", CODEX + " 임시 그림 (11/18)"),
-        ("4챕터 도깨비 간식 바구니 사진", "Chapter4/Chapter_Snack", CODEX + " 임시 그림 (11/18)"),
-        ("5챕터 도깨비의 저주 사진", "Chapter5/Chapter_Forest", CODEX + " 임시 그림 (11/18)"),
+        ("2챕터 비 오는 날 방 정리 사진", "Chapter2/Chapter_Rain", TEAM + " (12/8 수령, Codex 임시 그림 교체)"),
+        ("3챕터 동생 생일 파티 사진", "Chapter3/Chapter_Birthday", TEAM + " (12/8 수령, Codex 임시 그림 교체)"),
+        ("4챕터 도깨비 간식 바구니 사진", "Chapter4/Chapter_Snack", TEAM + " (12/8 수령, Codex 임시 그림 교체)"),
+        ("5챕터 도깨비의 저주 사진", "Chapter5/Chapter_Forest", TEAM + " (12/8 수령, Codex 임시 그림 교체)"),
     ]),
     ("2. 대화 + 오프닝 + 건네기", "Frame/DialoguePanel", [
         ("Boy", "Characters/Char_Boy_Normal", TEAM),
@@ -154,35 +154,14 @@ TREE = [
         ("Char_DokkaebiFace_Tease (3챕터 주황 머리)", "Characters/Mood/Char_DokkaebiFace_Tease_M1", TEMP + ", Char_DokkaebiFace_Tease 의 노란 머리 색만 바꿈 (make_dokkaebi_mood.py)"),
         ("Char_DokkaebiFace_Tease (4챕터 붉음 머리)", "Characters/Mood/Char_DokkaebiFace_Tease_M2", TEMP + ", Char_DokkaebiFace_Tease 의 노란 머리 색만 바꿈 (make_dokkaebi_mood.py)"),
         ("Socks Original", "Chapter2/Ch2_Socks_Original", CODEX + " 임시 그림"),
-        ("Socks Wrong1", "Chapter2/Ch2_Socks_Wrong1", CODEX + " 임시 그림"),
-        ("Socks Wrong2", "Chapter2/Ch2_Socks_Wrong2", CODEX + " 임시 그림"),
-        ("Socks Wrong3", "Chapter2/Ch2_Socks_Wrong3", CODEX + " 임시 그림"),
         ("Umbrella Original", "Chapter2/Ch2_Umbrella_Original", CODEX + " 임시 그림"),
-        ("Umbrella Wrong1", "Chapter2/Ch2_Umbrella_Wrong1", CODEX + " 임시 그림"),
-        ("Umbrella Wrong2", "Chapter2/Ch2_Umbrella_Wrong2", CODEX + " 임시 그림"),
-        ("Umbrella Wrong3", "Chapter2/Ch2_Umbrella_Wrong3", CODEX + " 임시 그림"),
         ("Pillow Original", "Chapter2/Ch2_Pillow_Original", CODEX + " 임시 그림"),
-        ("Pillow Wrong1", "Chapter2/Ch2_Pillow_Wrong1", CODEX + " 임시 그림"),
-        ("Pillow Wrong2", "Chapter2/Ch2_Pillow_Wrong2", CODEX + " 임시 그림"),
-        ("Pillow Wrong3", "Chapter2/Ch2_Pillow_Wrong3", CODEX + " 임시 그림"),
         ("PartyHat Original", "Chapter3/Ch3_PartyHat_Original", CODEX + " 임시 그림"),
-        ("PartyHat Wrong1", "Chapter3/Ch3_PartyHat_Wrong1", CODEX + " 임시 그림"),
-        ("PartyHat Wrong2", "Chapter3/Ch3_PartyHat_Wrong2", CODEX + " 임시 그림"),
-        ("PartyHat Wrong3", "Chapter3/Ch3_PartyHat_Wrong3", CODEX + " 임시 그림"),
         ("Balloons Original", "Chapter3/Ch3_Balloons_Original", CODEX + " 임시 그림"),
-        ("Balloons Wrong1", "Chapter3/Ch3_Balloons_Wrong1", CODEX + " 임시 그림"),
-        ("Balloons Wrong2", "Chapter3/Ch3_Balloons_Wrong2", CODEX + " 임시 그림"),
-        ("Balloons Wrong3", "Chapter3/Ch3_Balloons_Wrong3", CODEX + " 임시 그림"),
         ("GiftBox Original", "Chapter3/Ch3_GiftBox_Original", CODEX + " 임시 그림"),
-        ("GiftBox Wrong1", "Chapter3/Ch3_GiftBox_Wrong1", CODEX + " 임시 그림"),
-        ("GiftBox Wrong2", "Chapter3/Ch3_GiftBox_Wrong2", CODEX + " 임시 그림"),
-        ("GiftBox Wrong3", "Chapter3/Ch3_GiftBox_Wrong3", CODEX + " 임시 그림"),
         ("Tangerine Original", "Chapter4/Ch4_Tangerine_Original", CODEX + " 임시 그림"),
-        ("Tangerine Wrong1", "Chapter4/Ch4_Tangerine_Wrong1", CODEX + " 임시 그림"),
         ("Grapes Original", "Chapter4/Ch4_Grapes_Original", CODEX + " 임시 그림"),
-        ("Grapes Wrong1", "Chapter4/Ch4_Grapes_Wrong1", CODEX + " 임시 그림"),
         ("Candy Original", "Chapter4/Ch4_Candy_Original", CODEX + " 임시 그림"),
-        ("Candy Wrong1", "Chapter4/Ch4_Candy_Wrong1", CODEX + " 임시 그림"),
     ]),
     ("5챕터 · 도깨비의 저주 (codex 임시 그림, 11/18)", "Frame (5챕터)", [
         ("Background (밝은 숲)", "Chapter5/BG_ForestBright", CODEX + " 임시 그림"),
@@ -200,32 +179,12 @@ TREE = [
         ("DialogueBox/Face (흑화 도깨비 · 보통)", "Chapter5/Char_DokkaebiFace_Normal_Dark", TEAM + " 흑화 몸 그림(DarkDokkaebi)에서 얼굴을 오림, 아트팀 그림으로 교체 (11/30, C-69)"),
         ("DialogueBox/Face (흑화 도깨비 · 뿌듯)", "Chapter5/Char_DokkaebiFace_Proud_Dark", TEAM + " 흑화 몸 그림(Dokkaebi_EmptyHand)에서 얼굴을 오림, 아트팀 그림으로 교체 (11/30, C-69)"),
         ("DialogueBox/Face (흑화 도깨비 · 놀림)", "Chapter5/Char_DokkaebiFace_Tease_Dark", TEAM + " 흑화 몸 그림(DarkDokkaebi_Swing)에서 얼굴을 오림, 아트팀 그림으로 교체 (11/30, C-69)"),
-        ("1챕터 방망이 오답 2 (나무 숟가락)", "Chapter5/Ch1_Bat_Wrong2", CODEX + " 임시 그림"),
-        ("1챕터 방망이 오답 3 (당근)", "Chapter5/Ch1_Bat_Wrong3", CODEX + " 임시 그림"),
         ("Jipsin Original", "Chapter5/Ch5_Jipsin_Original", CODEX + " 임시 그림"),
-        ("Jipsin Wrong1", "Chapter5/Ch5_Jipsin_Wrong1", CODEX + " 임시 그림"),
-        ("Jipsin Wrong2", "Chapter5/Ch5_Jipsin_Wrong2", CODEX + " 임시 그림"),
-        ("Jipsin Wrong3", "Chapter5/Ch5_Jipsin_Wrong3", CODEX + " 임시 그림"),
         ("Bujeok Original", "Chapter5/Ch5_Bujeok_Original", BUJEOK),
-        ("Bujeok Wrong1", "Chapter5/Ch5_Bujeok_Wrong1", CODEX + " 임시 그림"),
-        ("Bujeok Wrong2", "Chapter5/Ch5_Bujeok_Wrong2", CODEX + " 임시 그림"),
-        ("Bujeok Wrong3", "Chapter5/Ch5_Bujeok_Wrong3", CODEX + " 임시 그림"),
         ("Buchae Original", "Chapter5/Ch5_Buchae_Original", CODEX + " 임시 그림"),
-        ("Buchae Wrong1", "Chapter5/Ch5_Buchae_Wrong1", CODEX + " 임시 그림"),
-        ("Buchae Wrong2", "Chapter5/Ch5_Buchae_Wrong2", CODEX + " 임시 그림"),
-        ("Buchae Wrong3", "Chapter5/Ch5_Buchae_Wrong3", CODEX + " 임시 그림"),
         ("DakpiBowl Original", "Chapter5/Ch5_DakpiBowl_Original", CODEX + " 임시 그림"),
-        ("DakpiBowl Wrong1", "Chapter5/Ch5_DakpiBowl_Wrong1", CODEX + " 임시 그림"),
-        ("DakpiBowl Wrong2", "Chapter5/Ch5_DakpiBowl_Wrong2", CODEX + " 임시 그림"),
-        ("DakpiBowl Wrong3", "Chapter5/Ch5_DakpiBowl_Wrong3", CODEX + " 임시 그림"),
         ("Gamtu Original", "Chapter5/Ch5_Gamtu_Original", CODEX + " 임시 그림"),
-        ("Gamtu Wrong1", "Chapter5/Ch5_Gamtu_Wrong1", CODEX + " 임시 그림"),
-        ("Gamtu Wrong2", "Chapter5/Ch5_Gamtu_Wrong2", CODEX + " 임시 그림"),
-        ("Gamtu Wrong3", "Chapter5/Ch5_Gamtu_Wrong3", CODEX + " 임시 그림"),
         ("PatBag Original", "Chapter5/Ch5_PatBag_Original", CODEX + " 임시 그림"),
-        ("PatBag Wrong1", "Chapter5/Ch5_PatBag_Wrong1", CODEX + " 임시 그림"),
-        ("PatBag Wrong2", "Chapter5/Ch5_PatBag_Wrong2", CODEX + " 임시 그림"),
-        ("PatBag Wrong3", "Chapter5/Ch5_PatBag_Wrong3", CODEX + " 임시 그림"),
     ]),
 ]
 
@@ -252,11 +211,11 @@ if _rows:
     TREE.append(("판정 조합별 오답 그림 (C-57)", "ResultPanel/ReturnedItem", _rows))
 
 STAGES = [
-    ("1단계 방망이", "Stage1_Bat", "Bat", 1, "대파", TEAM),
-    ("2단계 가방", "Stage2_Bag", "Bag", 2, "항아리", TEAM),
-    ("3단계 돗자리", "Stage3_Mat", "Mat", 3, "파전", TEAM),
-    ("4단계 김밥", "Stage4_Gimbap", "Gimbap", 4, "고무신", TEAM),
-    ("5단계 친구", "Stage5_Friend", "Friend", 5, "허수아비", "기획서 그림 19 캐릭터 시트"),
+    ("1단계 방망이", "Ch1_Bat", "Bat", 1, "대파", TEAM),
+    ("2단계 가방", "Ch1_Bag", "Bag", 2, "항아리", TEAM),
+    ("3단계 돗자리", "Ch1_Mat", "Mat", 3, "파전", TEAM),
+    ("4단계 김밥", "Ch1_Gimbap", "Gimbap", 4, "고무신", TEAM),
+    ("5단계 친구", "Ch1_Friend", "Friend", 5, "허수아비", "기획서 그림 19 캐릭터 시트"),
 ]
 
 # 옛 종이 그림 ZIP의 검사 규격 (apply_art_zip.py 호환용). 모두 수령했어요.

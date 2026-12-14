@@ -14,7 +14,7 @@
 // 서버 → 게임 : { "ok": true, "text": "<AI 가 쓴 판정 JSON>" }  또는  { "ok": false, "error": "..." }
 //
 // 다른 용도로 못 쓰게 막는 것들
-//   - 프롬프트는 서버가 정해요 (stages.json : Unity 의 StageData 에서 내보낸 것). 게임은 단계 번호와 그림만 보내요.
+//   - 프롬프트는 서버가 정해요 (stages.json : Unity 의 ItemData 에서 내보낸 것). 게임은 단계 번호와 그림만 보내요.
 //   - 허락한 주소(ALLOWED_ORIGINS)의 웹 게임에서 온 요청만 받아요.
 //   - 그림 크기 제한, 같은 사람(IP)이 1분에 너무 많이 보내면 거절 (JUDGE_LIMIT).
 import stages from "./stages.json";

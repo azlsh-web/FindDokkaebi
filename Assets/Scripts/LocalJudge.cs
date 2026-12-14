@@ -13,14 +13,14 @@ using UnityEngine;
 //   1) 쪽지에서 잉크가 들어가는 정사각형을 잘라 128x128 칸으로 줄이고,
 //      칸마다 HSV(색상·채도·밝기)로 "흰색/검정/빨강/노랑/파랑/초록/주황/보라/갈색" 중 하나로 분류해요.
 //   2) 모양 계산 도구 : 그림이 있는 칸(잉크), 선으로 닫힌 안쪽(구멍), 덩어리(연결된 칸들), 줄 단위 길이 …
-//   3) 특징마다 StageData 의 Feature.check 에 적힌 계산을 해서 present(그림)/absent(빠뜨림)를 정해요.
+//   3) 특징마다 ItemData 의 Feature.check 에 적힌 계산을 해서 present(그림)/absent(빠뜨림)를 정해요.
 //
 // ※ 규칙으로 하는 판정이라 AI 보다 서툰 그림에 약해요. 기준 숫자는 아래 각 함수의 const 로 조절해요.
 // ※ 좌표 : x 는 왼쪽→오른쪽, y 는 아래→위 (텍스처 기준). 그래서 "위쪽" = y 가 큰 쪽이에요.
 public static class LocalJudge
 {
     /// <summary>자동 플레이 테스트에서만 사용 : 정해진 결과를 돌려주게 할 때 (게임에서는 항상 null)</summary>
-    public static Func<StageData, OpenAIJudge.Verdict> TestOverride;
+    public static Func<ItemData, OpenAIJudge.Verdict> TestOverride;
 
     const int N = 128;              // 줄인 칸 수 (가로·세로)
     const int White = 0, Black = 1; // 칸 분류 번호. 2부터는 InkColor + 1
@@ -28,7 +28,7 @@ public static class LocalJudge
     // ───────────── 바깥에서 부르는 함수 ─────────────
 
     /// <summary>그림을 판정해서 특징마다 그렸는지(present)와 이유(notes)를 돌려줘요.</summary>
-    public static OpenAIJudge.Verdict Judge(StageData stage, Texture2D drawing)
+    public static OpenAIJudge.Verdict Judge(ItemData stage, Texture2D drawing)
     {
         if (TestOverride != null) return TestOverride(stage);
 
@@ -367,24 +367,6 @@ public static class LocalJudge
                 all = nx >= 0 && ny >= 0 && nx < N && ny < N && mask[ny * N + nx];
             }
             t[y * N + x] = all;
-        }
-        return t;
-    }
-
-    // 칸 마스크를 상하좌우로 1칸씩 두껍게 (작은 틈 메우기)
-    static bool[] Thicken(bool[] mask)
-    {
-        var t = new bool[N * N];
-        for (int y = 0; y < N; y++)
-        for (int x = 0; x < N; x++)
-        {
-            if (!mask[y * N + x]) continue;
-            for (int dy = -1; dy <= 1; dy++)
-            for (int dx = -1; dx <= 1; dx++)
-            {
-                int nx = x + dx, ny = y + dy;
-                if (nx >= 0 && ny >= 0 && nx < N && ny < N) t[ny * N + nx] = true;
-            }
         }
         return t;
     }

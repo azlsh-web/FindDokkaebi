@@ -14,7 +14,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 RESULT = os.path.join(ROOT, "Temp", "SelfTest", "result.txt")
 CODE = ("Assets/Scripts/", "Assets/Editor/")
-BUILDERS = ("Assets/Editor/MvpSceneBuilder", "Assets/Editor/LobbySceneBuilder")
+BUILDERS = ("Assets/Editor/SceneBuilder", "Assets/Editor/LobbySceneBuilder")
 sys.stdout.reconfigure(encoding="utf-8")
 
 
@@ -46,7 +46,7 @@ def check_tests(files):
         print(f"[검사] 게임 코드 {len(code)}개 : 전체 테스트 PASS 확인")
         return True
     print(f"[검사] {problem}")
-    print("       Unity 를 켠 채로 Temp/mvp_selftest.flag 를 빈 파일로 만들면 전체 테스트가 돌아요 (Docs/4_기술/문서_도구.md).")
+    print("       Unity 를 켠 채로 Temp/selftest.flag 를 빈 파일로 만들면 전체 테스트가 돌아요 (Docs/4_기술/문서_도구.md).")
     if os.environ.get("SKIP_TEST_CHECK") == "1":
         print("[검사] SKIP_TEST_CHECK=1 이라서 이번만 커밋을 막지 않아요.")
         return True
@@ -57,7 +57,7 @@ def check_tests(files):
 def check_scene(files):
     scenes = [f for f in files if f.endswith(".unity")]
     if scenes and not any(f.startswith(BUILDERS) for f in files):
-        print("[검사] 경고 : 씬 파일이 바뀌었는데 씬 조립 도구(MvpSceneBuilder · LobbySceneBuilder)는 그대로예요.")
+        print("[검사] 경고 : 씬 파일이 바뀌었는데 씬 조립 도구(SceneBuilder · LobbySceneBuilder)는 그대로예요.")
         print("       씬은 손으로 고치지 않고 조립 도구로 만들어요. 일부러 다시 조립한 거면 괜찮아요 : " + ", ".join(scenes))
 
 

@@ -40,9 +40,6 @@ public class PaperView : MonoBehaviour
     Vector3 startPos;
     float startScale, startAngle;
 
-    /// <summary>두 손가락으로 종이를 움직이는 중인지</summary>
-    public bool Gesturing => gesturing;
-
     /// <summary>전체 화면인지 (손가락 · 마우스로 보기를 바꾸면 꺼져요)</summary>
     public bool IsFull => full;
 

@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76559bebd3ca412438493db7848d8f3b, type: 3}
   m_Name: Ch5_Jipsin
-  m_EditorClassIdentifier: Assembly-CSharp::StageData
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
   stageNumber: 1
   targetName: "\uC9DA\uC2E0"
   colorMode: 3

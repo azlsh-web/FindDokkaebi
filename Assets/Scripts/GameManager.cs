@@ -13,8 +13,9 @@ using UnityEngine.UI;
 //   보통 챕터 (1~4) : 물건을 차례로 (1챕터 5개, 2~4챕터 3개). 2~4챕터는 방에서 시작 장면 → 물건 → 방 끝 장면
 //   챕터 안내 : 첫 물건의 첫 그리기 때 1챕터 펜(그려 보기 → 되돌리기 → 다 그렸어!), 2챕터 돋보기, 3챕터 색(붓 → 팔레트)
 //   4챕터 : 사탕 0개. 쪽지만 건네고, 물건마다 한 번만 그려요 (틀리면 바로 채점표)
-//   [시작 대화] → [떠올리기 3초] → [쪽지 쓰기 60초] → [건네기: 사탕 -1] → [판정 대기] → [결과]
-//        ↑ 다시 (이전 그림에 이어 그리기) ← (틀림 + 사탕 남음)          맞음 / 포기 / 사탕 없음 → [채점표] → 다음 물건
+//   [시작 대화] → [떠올리기 3초] → [쪽지 쓰기 60초] → [건네기: 사탕 -1] → [판정 대기] → [결과] → [채점표]
+//        ↑ 다시 (이전 그림에 이어 그리기) ← (틀림 + 사탕 남음 : 채점표 아래 다시 · 포기, C-80)    포기 · 맞음 · 사탕 없음 → 다음 물건
+//   1챕터 첫 떠올리기는 카드 위에 "3초만 보여 줄게! 잘 외워 둬!" 가 뜨고, 손을 멈춘 뒤 카드를 눌러야 3초가 시작돼요 (C-79)
 //   5번째 물건 뒤 → [끝 장면] → 로비의 챕터 선택
 //
 //   저주 챕터 (5) : 3단계, 주인공 하트 3개 (챕터 전체), 사탕 없음, 기회는 한 번씩
@@ -45,6 +46,7 @@ using UnityEngine.UI;
 //
 // 판정 : 항상 자동이에요. 도깨비의 찾는 동작은 한 바퀴씩 반복하고, 응답이 오면 그 바퀴를 마치고 넘어가요.
 //   AI 오류가 나면 간식을 돌려주고, 그리던 그림 그대로 다시 제출하게 해요.
+//   같은 물건에서 AI 오류가 연달아 두 번째면, 기획서 6장 대체 기술인 계산식 판정(LocalJudge)으로 대신해요 (C-81).
 //
 // 대사는 GameScript, 소리는 Sfx 에 있어요.
 //
@@ -58,7 +60,7 @@ using UnityEngine.UI;
 public partial class GameManager : MonoBehaviour
 {
     enum State { Title, Chapter, Dialogue, Observe, Draw, Give, Judge, Result, Compare, Ending }
-    enum ResultPhase { Dokkaebi, Boy, Gift, Choose, Error }
+    enum ResultPhase { Dokkaebi, Boy, Gift, Error }
 
     // ───────────── Inspector 에서 연결하는 것들 ─────────────
 
@@ -154,6 +156,13 @@ public partial class GameManager : MonoBehaviour
     [SerializeField] RectTransform observeCountEdge;
     [SerializeField] GameObject observeBoy;         // 말풍선을 떠올리는 주인공
     [SerializeField] GameObject observeDokkaebi;    // 1단계는 도깨비가 떠올려요
+    [SerializeField] RectTransform observeCard;     // 말풍선 카드 (1챕터 첫 떠올리기는 이걸 눌러야 3초가 시작돼요)
+    [SerializeField] GameObject observeHint;        // 카드 위 규칙 한 줄 "3초만 보여 줄게! 잘 외워 둬!" (C-79)
+    [SerializeField] RectTransform observeHighlight;    // 카드 둘레를 도는 도깨비불 셋 (누를 곳)
+    [SerializeField] RectTransform[] observeFires;
+    [SerializeField] float observeMinWait = 1f;     // 화면이 뜬 뒤 이만큼 지나야 카드를 받아요
+    [SerializeField] float observeQuietWait = 0.8f; // 마지막 터치 뒤 이만큼 손을 멈춰야 카드를 받아요 (대사를 막 넘기던 손에 같이 넘어가지 않게)
+    [SerializeField] float observeVanishSeconds = 0.35f;    // 3초 끝 : 그림이 떠올린 사람 머리로 쏙 빨려 들어가는 시간 (3초 안에 포함)
 
     [Header("그리기 화면")]
     [SerializeField] TMP_Text drawTitle;
@@ -180,7 +189,7 @@ public partial class GameManager : MonoBehaviour
     [SerializeField] GameObject resultSparkles;     // 성공했을 때 반짝임
     [SerializeField] Image resultDokkaebi;
     [SerializeField] SimpleAnim resultDokkaebiAnim;
-    [SerializeField] GameObject choiceRow;          // 다시 · 포기
+    [SerializeField] GameObject choiceRow;          // 채점표 종이 아래쪽의 다시 · 포기 (C-80)
     [SerializeField] RectTransform giftMagnifier;   // 무료 기회 : 도깨비가 건네서 맨 위 돋보기로 날아가요
 
     [Header("채점표")]
@@ -190,6 +199,8 @@ public partial class GameManager : MonoBehaviour
     [SerializeField] TMP_Text[] scoreTexts;
     [SerializeField] GameObject[] scoreCircles;     // 맞으면 초록 동그라미
     [SerializeField] GameObject[] scoreSlashes;     // 틀리면 빨간 빗금
+    [SerializeField] GameObject compareArrow;       // 오른쪽 아래 → (누르면 다음). 다시 · 포기를 고를 때는 숨어요
+    [SerializeField] GameObject compareTap;         // 화면 전체 터치 (다음 물건으로). 다시 · 포기를 고를 때는 꺼요
 
     [Header("이야기 종료 화면 : 물건 (방망이, 가방, 돗자리, 김밥, 친구 순)과 끝까지 남은 간식")]
     [SerializeField] DialogueBox endingBox;
@@ -311,7 +322,7 @@ public partial class GameManager : MonoBehaviour
     int hearts;             // 주인공 하트 (요청 물건을 고르거나 맞설 물건을 틀리면 -1, 0이면 게임오버)
     int dokkaebiHp;         // 도깨비 HP (맞설 물건에 성공하면 -1, 3단계를 다 이기면 0)
     Coroutine dokkaebiHpRoutine;
-    StageData chosen;       // 이번 단계에 고른 물건
+    ItemData chosen;       // 이번 단계에 고른 물건
     bool chosenCounter;     // 고른 것이 맞설 물건인지
     bool curseTaken;        // 이번 결과는 요청 물건을 골라 빼앗긴 것인지
     bool leftIsCounter;     // 고르기 화면 왼쪽이 맞설 물건인지 (좌우를 섞어요)
@@ -329,10 +340,16 @@ public partial class GameManager : MonoBehaviour
     bool[] cleared;
     Sprite[] itemsFound;    // 단계별로 마지막에 받은 물건 (이야기 종료 장면에 놓여요)
     int judgeTicket;        // 제출할 때마다 +1. 늦게 도착한 옛 판정 결과를 버리는 데 써요.
+    int judgeErrors;        // 이 물건에서 AI 판정이 연달아 실패한 횟수. 2번째부터는 계산식 판정으로 대신해요 (C-81)
     float judgeStartTime;
     bool snackIntroPending; // 단계 첫 그리기 때만 간식이 들어와요
     int dialogueLine;
     int lastCount;
+    bool observeWaiting;    // 1챕터 첫 떠올리기 : 카드를 누르기 전이라 3초가 멈춰 있어요 (C-79)
+    bool recallTaught;      // 이번 1챕터에서 규칙을 이미 보여 줬는지 (챕터를 새로 시작하면 다시 보여요)
+    float observeShownAt, observeLastTap;
+    Vector3 observeImageHome;
+    bool scoreChoosing;     // 채점표에서 다시 · 포기를 고르는 중 (C-80)
     int outcome;            // 0 전부 맞음, 1 일부 틀림, 2 전부 틀림
     bool[] lastPresent;
     bool batLost;           // 1단계를 못 찾음 : 이야기가 끝날 때까지 도깨비가 빈손이에요
@@ -343,14 +360,14 @@ public partial class GameManager : MonoBehaviour
     Vector2 boyTargetPos, boyTargetSize;
     Vector2 boyAnchorShift;     // 씬에서 주인공 자리 기준이 위쪽이 아닐 때(긴 폰용 가운데 기준) 더할 값
 
-    StageData[] stages => chapter.items;
+    ItemData[] stages => chapter.items;
     bool IsCurse => chapter != null && chapter.rule == ChapterRule.Curse;
     bool BatItem => chapter != null && chapter.number == 1 && stageIndex == 0;    // 1챕터 첫 물건 = 도깨비 방망이
     bool RoomChapter => chapter != null && !IsCurse && chapter.number != 1;        // 2~4챕터 : 방 시작 · 끝 장면
     // 방 대화 배경음 : 3챕터 저녁, 4챕터 밤 (C-65, 임시 곡), 나머지는 아침 방
     string RoomBgm => chapter == null ? Sfx.BgmRoom : chapter.number == 3 ? Sfx.BgmEvening : chapter.number == 4 ? Sfx.BgmNight : Sfx.BgmRoom;
     bool PenGuide => chapter.guide == ChapterGuide.Pen;
-    StageData Stage => IsCurse ? chosen : stages[stageIndex];
+    ItemData Stage => IsCurse ? chosen : stages[stageIndex];
 
     void Start()
     {
@@ -368,7 +385,16 @@ public partial class GameManager : MonoBehaviour
         }
         else if (state == State.Observe)
         {
+            if (observeWaiting)
+            {
+                // 카드가 살살 커졌다 작아지고, 도깨비불 셋이 카드 둘레를 돌아요 (누르기 전까지 3초가 멈춰 있어요)
+                observeCard.localScale = Vector3.one * (1f + 0.025f * Mathf.Sin(Time.unscaledTime * 4f));
+                Rect r = observeCard.rect;
+                SpinFires(observeFires, r.width * 0.5f + 20f, r.height * 0.5f + 20f);
+                return;
+            }
             timeLeft -= Time.deltaTime;
+            if (timeLeft < observeVanishSeconds) ObserveVanish(1f - Mathf.Max(0f, timeLeft) / observeVanishSeconds);
             int count = Mathf.Clamp(Mathf.CeilToInt(timeLeft), 1, 3);   // 가운데 숫자 하나가 3 → 2 → 1
             if (count != lastCount)
             {
@@ -422,6 +448,8 @@ public partial class GameManager : MonoBehaviour
         magnifierButton.gameObject.SetActive(chapter.hasMagnifier);     // 1챕터에는 돋보기가 없어요
         ApplyMood(chapter.dokkaebiMood);
         guideShown = false;
+        recallTaught = false;
+        scoreChoosing = false;
         hearts = heartsPerCurse;
         dokkaebiHp = stages.Length;
         if (dokkaebiHpRoutine != null) StopCoroutine(dokkaebiHpRoutine);

@@ -1,9 +1,10 @@
-# 5챕터 부적 그림 8장 만들기 (C-73)
-#   원본 : Tools/art_temp/source/Bujeok_1130/original.png (네모) · circle.png (동그라미), 사용자가 Gemini 앱으로 만든 흰 배경 그림
+# 5챕터 부적 그림 8장 만들기 (C-73, C-82 무늬를 빨간 글씨로)
+#   원본 : Tools/art_temp/source/Bujeok_1213/original.png (네모) · circle.png (동그라미), Antigravity CLI(agy) 그림 도구로 만든 흰 배경 그림 (C-82)
+#          (예전 C-73 원본은 source/Bujeok_1130, 사용자가 Gemini 앱으로 만든 그림)
 #   결과 : Assets/Sprites/Chapter5/Ch5_Bujeok_Original.png + Ch5_Bujeok_Wrong_{OOX..XXX}.png (1024×1024, 투명 배경)
 #   O/X 순서 : F1 네모 외곽 · F2 안쪽 무늬 · F3 갈색 테두리
 #     F1 X = 동그라미 그림, F2 X = 안쪽 무늬를 종이색으로 지움, F3 X = 테두리를 파랑으로
-#   두 그림의 색을 맞춰요 : 종이 노랑 · 테두리 갈색은 네모 그림 색, 무늬도 테두리와 같은 갈색 (무늬 색은 판정 안 함)
+#   두 그림의 색을 맞춰요 : 종이 노랑 · 테두리 갈색은 네모 그림 색, 무늬는 부적 글씨처럼 빨강 (C-82, 무늬 색은 판정 안 함)
 # 실행 : py -3 Tools/art_temp/make_bujeok_variants.py
 import os
 import numpy as np
@@ -11,12 +12,13 @@ from PIL import Image
 from scipy import ndimage
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SRC = os.path.join(ROOT, "Tools", "art_temp", "source", "Bujeok_1130")
+SRC = os.path.join(ROOT, "Tools", "art_temp", "source", "Bujeok_1213")
 OUT = os.path.join(ROOT, "Assets", "Sprites", "Chapter5")
 
 PAPER = np.array([251, 189, 78], float)     # 종이 노랑 (네모 그림)
 BROWN = np.array([114, 68, 32], float)      # 테두리 갈색 (네모 그림)
 BLUE = np.array([47, 107, 224], float)      # 틀린 테두리 색
+RED = np.array([214, 38, 32], float)        # 부적 글씨 빨강 (C-82)
 CANVAS, SIZE = 1024, 820                     # 예전 부적과 같은 캔버스 · 긴 변 크기
 
 
@@ -62,7 +64,7 @@ def render(path, erase_pattern, border):
     t = mix(ring_src)
     out = np.where(ring_zone[..., None], PAPER + (border - PAPER) * t, out)
     tp = mix(pat_src)
-    pat_color = PAPER if erase_pattern else PAPER + (BROWN - PAPER) * tp
+    pat_color = PAPER if erase_pattern else PAPER + (RED - PAPER) * tp
     out = np.where(pat_zone[..., None], pat_color, out)
 
     # 바깥 가장자리 : 흰 배경과 섞인 테두리 → 테두리 색 + 반투명

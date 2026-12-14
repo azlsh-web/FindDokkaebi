@@ -1,6 +1,6 @@
 # 시작 화면 부품 오리기 : 완성 그림(그림 11)과 빈 방 배경(StartBG)의 차이로 물건만 떼어 내요.
 #   python cut_title_parts.py <FindDokkaebi 폴더>
-#   좌표는 시안 그림(2248x3952) 픽셀이에요. MvpSceneBuilder 의 시작 화면도 같은 좌표에 올려요.
+#   좌표는 시안 그림(2248x3952) 픽셀이에요. SceneBuilder 의 시작 화면도 같은 좌표에 올려요.
 import os, shutil, sys
 import numpy as np
 from PIL import Image, ImageFilter

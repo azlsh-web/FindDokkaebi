@@ -7,7 +7,7 @@ using UnityEngine;
 //   챕터가 오를수록 기준이 하나씩 늘어나요 (1 형태 → 2 +무늬 → 3 +원색 → 4 +두 색 섞기 → 5 +세 색 섞기).
 // - 보통 챕터(1~4) : 물건을 차례로 찾아요 (1챕터 5개, 2~4챕터 3개).
 // - 저주 챕터(5) : 단계마다 [도깨비가 요청한 물건]과 [맞설 물건] 중 하나를 골라 그려요. 하트 3개.
-// - 파일 : Assets/Data/Chapter1_Picnic ~ Chapter5_Curse (씬 만들기 때 MvpSceneBuilder 가 만들어요)
+// - 파일 : Assets/Data/Chapter1_Picnic ~ Chapter5_Curse (씬 만들기 때 SceneBuilder 가 만들어요)
 
 /// <summary>챕터 첫 물건의 첫 그리기 때 도깨비가 보여 주는 안내 (챕터마다 하나씩 새로 배워요)</summary>
 public enum ChapterGuide
@@ -61,8 +61,8 @@ public class ChapterData : ScriptableObject
     public Sprite darkBackground;       // 저주 챕터 : 흑화 뒤 어두운 숲
 
     [Header("물건 (보통 챕터는 차례로, 저주 챕터는 단계마다 요청 · 맞설 물건 한 쌍)")]
-    public StageData[] items;
-    public StageData[] counterItems;    // 저주 챕터만 : items[i] 와 짝이 되는 맞설 물건
+    public ItemData[] items;
+    public ItemData[] counterItems;    // 저주 챕터만 : items[i] 와 짝이 되는 맞설 물건
 
     public int ItemCount => items == null ? 0 : items.Length;
     /// <summary>다시 그릴 수 있는 챕터인지 (사탕이 있어야 다시 그려요)</summary>
