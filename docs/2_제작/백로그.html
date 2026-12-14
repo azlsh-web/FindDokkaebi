@@ -1,6 +1,6 @@
 <!doctype html><html lang='ko'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>나중에 할 일 (BACKLOG) · 찾아라! 도깨비</title><link rel='stylesheet' href='../style.css'></head><body><div class='wrap'><a class='back' href='../index.html'>← 문서 목록</a><article class='doc'><h1 id="나중에-할-일-backlog">나중에 할 일 (BACKLOG)</h1>
 <blockquote>
-<p><strong>상태</strong> 최신 · <strong>담당</strong> 개발 · <strong>마지막 갱신</strong> 2026-12-13</p>
+<p><strong>상태</strong> 최신 · <strong>담당</strong> 개발 · <strong>마지막 갱신</strong> 2026-12-14</p>
 </blockquote>
 <p>지금 작업이 끝난 뒤에 할 일을 적어 둬요. 시작할 때 사용자와 다시 정해요.
 끝난 일의 자세한 내용은 <a href="Docs/2_제작/결정_기록.html">결정 기록</a>에 있어요.</p>
@@ -10,7 +10,7 @@
 은이(아트)가 영상을 챕터별로 편집하고 자막을 달아요. 포스터 · 포스트모템 초안(12/15)과 제작 리포트 PPT 초안(12/15)은 다른 팀원 몫이에요.</p>
 <h3 id="팀장과-정할-것">팀장과 정할 것</h3>
 <ul>
-<li><strong>5챕터 새 엔딩 (팀장 요청):</strong> 요청 물건(짚신 · 부채 · 감투)도 그리게 하고, 셋 다 요청대로 그리면 하트가 깎이는 대신 다른 엔딩(예: 도깨비 왕). 하트는 못 그렸을 때만 깎여요. 정할 것 : 요청 물건을 잘 그리면 다음 단계로 가는지, 섞어서 고르면 어떤 엔딩인지, 새 엔딩의 내용(친구는 어떻게 되는지), 엔딩 그림을 누가 그리는지.</li>
+<li>~~<strong>5챕터 새 엔딩 (팀장 요청)</strong>~~ → <strong>12/14 안 넣기로 함 (사용자 결정).</strong> 지금 버전(C-82 부적까지)으로 제출해요. 요청 내용 : 요청 물건(짚신 · 부채 · 감투)도 그리게 하고, 셋 다 요청대로 그리면 하트 대신 다른 엔딩(예: 도깨비 왕).</li>
 <li><strong>플레이 영상 편집 방식:</strong> 공고에 "영상에 없는 내용은 구현 안 된 것으로 본다"가 있어요. 편집본(챕터별 + 자막)과 함께 원본 전체 영상도 올릴지.</li>
 </ul>
 <h3 id="정하지-않고-하는-일-세션마다-하나-같은-unity-를-쓰니-차례로">정하지 않고 하는 일 (세션마다 하나, 같은 Unity 를 쓰니 차례로)</h3>
@@ -18,9 +18,9 @@
 <li>[x] <strong>부적을 부적처럼 (C-82, 12/13):</strong> 무늬를 실제 부적 같은 빨간 붓글씨로. 판정 기준은 그대로.</li>
 <li>[x] <strong>세션 A · 녹음 고치기 (12/13) :</strong> 11/25 영상은 2~5챕터가 무음, 1챕터는 -42 LUFS 였어요. 녹화기는 이제 녹화하는 동안 에디터 소리 끄기를 풀고 아주 작은 볼륨을 키우고, 가장 큰 소리를 <code>audio_peak.txt</code> 에 남겨요(-60dB 아래면 경고). <code>이름@초</code> 로 짧게 찍을 수 있어요. <code>make_play_video.py</code> 는 영상마다 -24 LUFS · 가장 큰 순간 -3dB 아래로 맞춰요(팀 피드백 "소리가 너무 큼", 11/18 영상은 -22 LUFS). 시험 녹화 <code>1챕터@40</code> : 가장 큰 소리 -14.5 dB → 영상 -24.0 LUFS, true peak -8.3 dB.</li>
 <li>[x] <strong>세션 B · 07 창 모드 빌드 준비 (12/13, C-83) :</strong> <code>Temp/windows.flag</code>(메뉴 Tools → 찾아라도깨비 → PC(Windows) 창 모드 빌드) → <code>Builds/Windows/FindDokkaebi.exe</code>. 1920×1080 창 모드 · 창 크기 고정, 시험 빌드 성공(686MB, 2분 20초), 끝나면 웹 플랫폼으로 돌아가요. Game 창 1920×1080 플로우 사진 300장 : 세로 화면이 가운데에 그대로 있고 양옆은 배경이 더 보여요, 잘리는 곳 없음 → 배경 채우기는 안 해요. 묶을 때 <code>FindDokkaebi_BurstDebugInformation_DoNotShip</code> 폴더는 빼요.</li>
-<li>[ ] <strong>세션 C · 5챕터 새 엔딩 :</strong> 팀장 답을 받은 뒤. 흐름 · 엔딩 장면 · 대사(대사 수정표) · 그림(agy) · 결과 그림 · 테스트 · 녹화 계획까지, 웹 배포.</li>
-<li>[ ] <strong>세션 D · 최종 녹화 + 스크린샷 (04 · 05) :</strong> 1 ~ 4챕터, 5챕터 해피 · 게임오버 · 새 엔딩을 녹화기로 하나씩. 스크린샷은 영상에서 1080×1920 으로 15~20장, <code>(스샷) 설명.jpg</code>. 은이에게 넘길 묶음.</li>
-<li>[ ] <strong>세션 E · 06 · 07 마무리 :</strong> 마지막 버전으로 <code>GameProject.zip</code>(git 에 올라간 파일만, Library · Logs · obj 없음), <code>Game Build.zip</code>(<code>windows.flag</code> 로 다시 빌드한 창 모드 실행 파일, BurstDebugInformation 폴더 빼고), main 머지(사용자 허락 뒤 <code>--admin</code>).</li>
+<li>~~세션 C · 5챕터 새 엔딩~~ : 안 함 (위 12/14 결정).</li>
+<li>[x] <strong>세션 D · 최종 녹화 + 스크린샷 (04 · 05, 12/14) :</strong> 녹화기로 6개를 하나씩 찍었어요 : 1챕터 9.1분 · 2챕터 9.2분 · 3챕터 8.4분 · 4챕터 4.5분 · 5챕터 해피 5.0분 · 게임오버 3.4분 (모두 시작 화면 또는 챕터 선택부터 엔딩 뒤 로비까지). 가장 큰 소리 -6.1 ~ -7.9 dB, 영상은 모두 -24 LUFS. 스크린샷 20장은 녹화 원본 장면(1080×1920)에서 골라 <code>(스샷) 01 시작 화면.jpg</code> 처럼 번호 + 설명. 결과는 <code>Builds/제출_1219/04 · 05</code> (git 제외). 파이썬은 numpy · Pillow 가 있는 <code>py</code> 로 돌려요 (msys64 python 에는 없음).</li>
+<li>[x] <strong>세션 E · 06 · 07 (12/14) :</strong> <code>Game Build.zip</code> (<code>windows.flag</code> 다시 빌드, 81초, 125MB, BurstDebugInformation 폴더 없음), <code>GameProject.zip</code> (이 커밋을 <code>git archive</code> 로 묶음 = git 에 올라간 파일만, Library · Logs · obj · Temp 없음). 결과는 <code>Builds/제출_1219/06 · 07</code>. 남은 것 : main 머지 (사용자 허락 뒤 <code>--admin</code>), 구글드라이브 업로드 (사용자).</li>
 </ul>
 <h2 id="정할-것">정할 것</h2>
 <ul>
