@@ -115,10 +115,10 @@ static partial class SelfTest
 
     // Canvas 아래에서 이름 경로로 찾기 (꺼져 있는 오브젝트도 찾을 수 있어요)
     //   게임 화면들은 Canvas/Frame(시안 크기 화면) 안에, 시작·일시정지 화면은 Canvas 바로 아래에 있어요.
+    //   PC 실행 파일 화면(PcPhoneFrame, C-84)을 켜고 찍을 때는 모두 Canvas/PhoneArea 안으로 옮겨져 있어요.
     internal static Transform Find(string path)
     {
-        Transform canvas = GameObject.Find("Canvas").transform;
-        Transform t = canvas.Find("Frame/" + path) ?? canvas.Find(path);
+        Transform t = TryFind(path);
         if (t == null) throw new Exception("오브젝트 없음: " + path);
         return t;
     }
@@ -127,6 +127,8 @@ static partial class SelfTest
     internal static Transform TryFind(string path)
     {
         Transform canvas = GameObject.Find("Canvas").transform;
+        Transform area = canvas.Find("PhoneArea");
+        if (area != null) canvas = area;
         return canvas.Find("Frame/" + path) ?? canvas.Find(path);
     }
 
